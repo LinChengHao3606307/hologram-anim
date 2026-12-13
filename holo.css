@@ -1,0 +1,425 @@
+/*!
+ * holo.css —— 播放器外壳样式
+ * 画面本身只画在画布里（纯黑底）；这里只管画布之外的界面。
+ * 界面不使用任何彩色：颜色只属于动画本身。
+ */
+
+:root {
+  color-scheme: dark;
+  --holo-ink: #ededed;
+  --holo-dim: #909090;
+  --holo-faint: #5e5e5e;
+  --holo-line: #2a2a2a;
+  --holo-fill: #181818;
+  --holo-panel: rgba(0, 0, 0, .88);
+  --holo-font: "Bahnschrift", "Segoe UI Variable Text", "Segoe UI", system-ui, "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans SC", sans-serif;
+}
+
+html,
+body {
+  height: 100%;
+  margin: 0;
+  background: #000;
+  overflow: hidden;
+}
+body {
+  color: var(--holo-ink);
+  font-family: var(--holo-font);
+  font-size: 15px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  caret-color: transparent;
+  overscroll-behavior: none;
+}
+
+.holo {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  overflow: hidden;
+  background: #000;
+}
+
+/* ------------------------------ 舞台 ------------------------------ */
+
+.holo-vp {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  overflow: hidden;
+  touch-action: none;
+  cursor: grab;
+}
+.holo-stage {
+  position: absolute;
+  left: 0;
+  top: 0;
+  transform-origin: 0 0;
+}
+.holo-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.holo.is-gallery .holo-vp,
+.holo.is-gallery .holo-chrome { display: none; }
+.holo.is-play .holo-gallery { display: none; }
+.holo.is-idle .holo-vp { cursor: none; }
+
+/* ------------------------------ 工具栏 ------------------------------ */
+
+.holo-chrome {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  pointer-events: none;
+  opacity: 1;
+  visibility: visible;
+  transition: opacity .2s ease;
+}
+.holo-pill,
+.holo-help,
+.holo-notice { pointer-events: auto; }
+.holo.is-idle .holo-chrome {
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity .2s ease, visibility 0s .2s;
+}
+
+.holo-pill {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 4px;
+  background: var(--holo-panel);
+  border: 1px solid var(--holo-line);
+  border-radius: 12px;
+}
+.holo-top {
+  position: absolute;
+  top: 16px;
+  left: 16px;
+  right: 16px;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+}
+.holo-bottom {
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  bottom: 18px;
+  display: flex;
+  justify-content: center;
+  pointer-events: none;
+}
+.holo-bar {
+  pointer-events: auto;
+  max-width: 100%;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: none;
+}
+.holo-bar::-webkit-scrollbar { display: none; }
+
+.holo-btn {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 34px;
+  min-width: 34px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--holo-ink);
+  font: inherit;
+  font-size: 14px;
+  text-decoration: none;
+  cursor: pointer;
+}
+.holo-btn:hover:not(:disabled) { background: var(--holo-fill); }
+.holo-btn[aria-pressed="true"] { background: #272727; color: #fff; }
+.holo-btn:disabled { opacity: .35; cursor: default; }
+.holo-btn:focus-visible {
+  outline: 1px solid var(--holo-ink);
+  outline-offset: 1px;
+}
+.holo-icon {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.holo-sep {
+  flex: none;
+  width: 1px;
+  height: 20px;
+  margin: 0 5px;
+  background: var(--holo-line);
+}
+
+/* 左下角那个会跟着画面一起转、一起翻的字母 */
+.holo-orient {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  margin: 0 2px;
+  border: 1px solid var(--holo-line);
+  border-radius: 6px;
+  font-weight: 700;
+  font-size: 15px;
+  line-height: 1;
+}
+.holo-orient i {
+  display: block;
+  font-style: normal;
+  transform-origin: 50% 50%;
+}
+.holo-zoom {
+  flex: none;
+  min-width: 3.4em;
+  text-align: center;
+  font-size: 13px;
+  color: var(--holo-dim);
+  font-variant-numeric: tabular-nums;
+}
+.holo-scene-label {
+  padding: 0 10px 0 6px;
+  font-size: 14px;
+  white-space: nowrap;
+}
+
+/* ------------------------------ 快捷键面板、提示 ------------------------------ */
+
+.holo-help {
+  position: absolute;
+  top: 66px;
+  right: 16px;
+  width: 280px;
+  max-width: calc(100% - 32px);
+  padding: 14px 16px 12px;
+  background: var(--holo-panel);
+  border: 1px solid var(--holo-line);
+  border-radius: 12px;
+}
+.holo-help h2 {
+  margin: 0 0 8px;
+  font-size: 14px;
+  font-weight: 600;
+}
+.holo-help-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+.holo-help-table th {
+  padding: 4px 14px 4px 0;
+  text-align: left;
+  font-weight: 400;
+  white-space: nowrap;
+  vertical-align: top;
+}
+.holo-help-table td {
+  padding: 4px 0;
+  text-align: left;
+  color: var(--holo-dim);
+}
+
+.holo-notice {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  max-width: 32em;
+  padding: 14px 18px;
+  background: var(--holo-panel);
+  border: 1px solid var(--holo-line);
+  border-radius: 12px;
+  text-align: center;
+  line-height: 1.6;
+}
+
+/* ------------------------------ 画廊 ------------------------------ */
+
+.holo-gallery {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  box-sizing: border-box;
+  padding: 56px 64px 72px;
+}
+.holo-gallery-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 24px;
+  margin: 0 0 56px;
+}
+.holo-gallery-intro {
+  max-width: 40em;
+}
+.holo-gallery-head h1 {
+  margin: 0;
+  font-size: 30px;
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: .01em;
+}
+.holo-gallery-head p {
+  margin: 12px 0 0;
+  color: var(--holo-dim);
+  font-size: 15px;
+  line-height: 1.75;
+}
+.holo-items {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 40px 56px;
+}
+.holo-item {
+  display: block;
+  width: 192px;
+  color: inherit;
+  text-decoration: none;
+}
+.holo-item-frame {
+  position: relative;
+  display: block;
+  height: 0;
+  padding-bottom: 56.25%;
+}
+.holo-item-canvas {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: #000;
+}
+.holo-item-canvas.is-pixel {
+  image-rendering: crisp-edges;
+  image-rendering: pixelated;
+}
+.holo-item-canvas.is-broken { background: #0d0d0d; }
+
+/* 取景框：像给全息画面对焦一样，指针移上去时四角出现白色角标 */
+.holo-item-frame::before {
+  content: "";
+  position: absolute;
+  top: -10px;
+  right: -10px;
+  bottom: -10px;
+  left: -10px;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity .16s ease;
+  background:
+    linear-gradient(var(--holo-ink), var(--holo-ink)) left top / 14px 1px no-repeat,
+    linear-gradient(var(--holo-ink), var(--holo-ink)) left top / 1px 14px no-repeat,
+    linear-gradient(var(--holo-ink), var(--holo-ink)) right top / 14px 1px no-repeat,
+    linear-gradient(var(--holo-ink), var(--holo-ink)) right top / 1px 14px no-repeat,
+    linear-gradient(var(--holo-ink), var(--holo-ink)) left bottom / 14px 1px no-repeat,
+    linear-gradient(var(--holo-ink), var(--holo-ink)) left bottom / 1px 14px no-repeat,
+    linear-gradient(var(--holo-ink), var(--holo-ink)) right bottom / 14px 1px no-repeat,
+    linear-gradient(var(--holo-ink), var(--holo-ink)) right bottom / 1px 14px no-repeat;
+}
+.holo-item:hover .holo-item-frame::before,
+.holo-item:focus-visible .holo-item-frame::before { opacity: 1; }
+.holo-item:focus-visible {
+  outline: 1px solid var(--holo-ink);
+  outline-offset: 2px;
+}
+
+.holo-item-name {
+  display: block;
+  margin-top: 16px;
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 1.3;
+}
+.holo-item-zh {
+  display: block;
+  margin-top: 2px;
+  color: var(--holo-dim);
+  font-size: 14px;
+}
+.holo-item-desc {
+  display: block;
+  max-width: 30em;
+  margin-top: 12px;
+  color: var(--holo-dim);
+  font-size: 14px;
+  line-height: 1.7;
+}
+.holo-item-desc.is-error { color: var(--holo-ink); }
+.holo-item-meta {
+  display: block;
+  margin-top: 8px;
+  color: var(--holo-faint);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+.holo-empty {
+  max-width: 40em;
+  margin: 0;
+  color: var(--holo-dim);
+  line-height: 1.75;
+}
+
+/* 大屏上预览放大一档：192×108 整数 ×2，128×72 整数 ×3 */
+@media (min-width: 1000px) and (min-height: 800px) {
+  .holo-item { width: 384px; }
+}
+
+@media (max-width: 860px) {
+  .holo-btn-label { display: none; }
+}
+
+@media (max-width: 720px) {
+  .holo-gallery { padding: 32px 24px 48px; }
+  .holo-gallery-head { margin-bottom: 36px; gap: 12px; }
+  .holo-gallery-head h1 { font-size: 24px; }
+  .holo-scene-label {
+    max-width: 36vw;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .holo-top { top: 10px; left: 10px; right: 10px; }
+  .holo-bottom { bottom: 10px; left: 10px; right: 10px; }
+  .holo-help { top: 58px; right: 10px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .holo-chrome,
+  .holo-item-frame::before { transition: none; }
+}

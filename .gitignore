@@ -1,0 +1,11 @@
+# 编辑器 / 系统
+.DS_Store
+Thumbs.db
+*.swp
+
+# 本地工具与验证产物（不随仓库发布）
+.claude/
+
+# 依赖与构建产物（本项目为零依赖，留作保险）
+node_modules/
+dist/
