@@ -329,10 +329,31 @@
     dorsal: { x0: 2, x1: 5, yMax: 0, amp: 0.65, freq: 1.8, step: 0.4 },
     pecFin: { x: 5, y: 2, len: 1, color: '#e8ffff', shade: '#28ecff', freq: 2.2, baseAngle: 2.4, sweep: 0.8 }
   });
+  // 粉红河豚：原图静态轮廓的整个下半身与尾柄呈下弯姿态（尾叶比躯干中线低约 2.6px）。
+  // 动态游泳时先沿整个后半身（x < 25，约占体长 60%）施加拉直中位偏置 unbend，
+  // 再绕水平体轴做对称的上下海豚式波浪推进（上扬与下压幅值均衡），同时前躯配轻微反向点头。
   var BOTO_LIVING = Holo.makeLivingSprite(BOTO_ROWS, BOTO_PAL, {
-    tail: { cols: 16, amp: 2.4, waveLen: 2.6, power: 1.4, swayX: 0.7 },
-    dorsal: { x0: 15, x1: 28, yMax: 1, amp: 0.8, freq: 1.25, step: 0.22 },
-    pectoral: { x0: 21, x1: 32, y0: 7, y1: 10, dx: 2.4, dy: 1.4, freq: 1.25, phaseOff: 0.5 }
+    pectoral: { x0: 21, x1: 32, y0: 7, y1: 10, dx: 2.4, dy: 1.4, freq: 1.25, phaseOff: 0.5 },
+    transform: function (x, y, phase, ampScale) {
+      var pivot = 25;
+      if (x < pivot) {
+        var f = (pivot - x) / pivot;
+        // 抵消原图后半身与尾叶的静态下垂，使中位姿态拉平至水平体轴
+        var unbend = -2.65 * Math.pow(f, 1.55);
+        // 全下半身行波式上下拍水：中段到尾叶整体顺滑上拱与下压
+        var wave = Math.sin(phase - f * 2.15) * 3.6 * ampScale * Math.pow(f, 1.25);
+        var dy = unbend + wave;
+        // 弯曲极大值时沿体轴轻微前收，避免像素拉长
+        var dx = Math.round(Math.min(1, Math.abs(wave) / 3.6) * 1.1 * f);
+        return [dx, Math.round(dy)];
+      }
+      // 前躯与长吻配合下半身推进做极轻微反向俯仰，泳姿更自然
+      if (y <= 7) {
+        var ff = (x - pivot) / 16;
+        return [0, Math.round(-Math.sin(phase) * 0.75 * ampScale * ff)];
+      }
+      return null;
+    }
   });
 
   /* ======================== 亚马逊洪泛林河床地貌 ======================== */
@@ -1354,9 +1375,9 @@
     if (!v) return;
     var d = v.depth || Holo.DEPTH_LAYERS[2];
     if (v.type === 'boto') {
-      var y = clamp(v.baseY + Math.sin(v.phase * 0.42 + v.ph) * 3.0 * d.scale, 8, 52);
+      var y = clamp(v.baseY + Math.sin(v.phase * 0.42 + v.ph) * 3.0 * d.scale, 10, 52);
       var fade = Holo.edgeFade(v.x, 42 * d.scale, W, 24);
-      Holo.drawScaledLayer(g, v.x, y, 42, 11, 5, d.scale, d.alpha * fade, function (ctx, ox, oy) {
+      Holo.drawScaledLayer(g, v.x, y, 42, 11, 8, d.scale, d.alpha * fade, function (ctx, ox, oy) {
         BOTO_LIVING.draw(ctx, ox, oy, {
           flipX: v.dir < 0,
           phase: v.phase
