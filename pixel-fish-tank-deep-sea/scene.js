@@ -238,48 +238,14 @@
   });
   var SUB_SPRITE = sp(SUB_ROWS, SUB_PAL);
 
-  /* ============================== 玄武岩海床、热液火山、沉船与宝箱 ============================== */
+  /* ============================== 多样玄武岩火山、热液烟囱、沉船、宝箱与巨型管虫 ============================== */
 
-  // 连续落地的深渊玄武岩海床线：所有火山、沉船、宝箱、管虫均稳稳扎根于此，彻底消除悬空感
+  // 连续落地的深渊玄武岩海床线：所有火山、烟囱、沉船、宝箱、管虫均稳稳扎根于此，彻底消除悬空感
   function surf(x) {
     return 98 + Math.sin(x * 0.045) * 1.4 + Math.cos(x * 0.11) * 0.9;
   }
 
-  /**
-   * 稳稳扎根海床底部的火山锥：山坡一直向下延伸到画幅底部 H，
-   * 不再在半空截断；热液口火山可传入 vent=true 在山顶绘出微亮热液口。
-   */
-  function ridge(g, rng, cx, h, w, vent) {
-    var topY = Math.round(surf(cx)) - h;
-    var bottomY = H;
-    var span = Math.max(1, bottomY - topY);
-    for (var y = topY; y < bottomY; y++) {
-      var f = (y - topY) / span;
-      var half = Math.round((w * 0.5) * (0.20 + 0.95 * Math.pow(f, 0.92)));
-      for (var i = -half; i <= half; i++) {
-        var x = cx + i;
-        if (x < 0 || x >= W) continue;
-        var c;
-        if (vent && y === topY && Math.abs(i) <= Math.max(1, half - 1)) {
-          c = Math.abs(i) <= 1 ? '#ff7c3a' : '#c84b28';
-        } else if (vent && y === topY + 1 && Math.abs(i) <= 1) {
-          c = '#7a2b1c';
-        } else if (y === topY || i === -half) {
-          c = '#516a87';
-        } else if (y < topY + 2) {
-          c = '#304159';
-        } else if (i >= half - 1) {
-          c = '#111926';
-        } else {
-          c = rng() < 0.09 ? '#304159' : (f > 0.72 ? '#141e2c' : '#1b2638');
-        }
-        g.fillStyle = c;
-        g.fillRect(x, y, 1, 1);
-      }
-    }
-  }
-
-  /** 连续暗玄武岩海床地基：填满 surf(x) 到画幅底边 H，让整片深渊火山山脉牢牢落地。 */
+  /** 连续暗玄武岩海床地基：填满 surf(x) 到画幅底边 H，让整片深渊地形牢牢落地。 */
   function fillBed(g, rng, yOffset, pal) {
     for (var x = 0; x < W; x++) {
       var top = Math.round(surf(x)) + yOffset;
@@ -294,17 +260,186 @@
     }
   }
 
-  /** 125m 极远景（z=0）：落地的深渊远山海脊剪影。 */
+  /**
+   * 1. 不对称锯齿火山 / 裂隙海山（jaggedSeamount）：
+   *    左右坡度各异、带台阶状玄武岩陡崖与不规则缺口峰顶，可选蜿蜒炽热岩浆裂纹，绝非雷同三角锥。
+   */
+  function jaggedSeamount(g, rng, cx, h, w, opts) {
+    opts = opts || {};
+    var topY = Math.round(surf(cx)) - h;
+    var bottomY = H;
+    var span = Math.max(1, bottomY - topY);
+    var skewL = opts.skewL || rng.range(0.65, 1.35);
+    var skewR = opts.skewR || rng.range(0.65, 1.35);
+    var lean = opts.lean || rng.range(-0.22, 0.22);
+    var ph1 = rng() * TAU, ph2 = rng() * TAU;
+    var crackOff = rng.range(-0.25, 0.25);
+
+    for (var y = topY; y < bottomY; y++) {
+      var f = (y - topY) / span;
+      var shift = lean * (bottomY - y);
+      var terraceL = Math.sin(y * 0.42 + ph1) * 1.4 + Math.cos(y * 0.95 + ph2) * 0.7;
+      var terraceR = Math.cos(y * 0.38 + ph2) * 1.5 + Math.sin(y * 0.88 + ph1) * 0.8;
+      var halfL = Math.max(1, Math.round(w * 0.5 * skewL * (0.14 + 0.92 * Math.pow(f, 0.84)) + terraceL * f));
+      var halfR = Math.max(1, Math.round(w * 0.5 * skewR * (0.14 + 0.92 * Math.pow(f, 0.84)) + terraceR * f));
+      var xStart = Math.round(cx + shift - halfL);
+      var xEnd = Math.round(cx + shift + halfR);
+      var crackX = Math.round(cx + shift + crackOff * halfR + Math.sin(y * 0.45 + ph1) * 1.6);
+
+      for (var x = xStart; x <= xEnd; x++) {
+        if (x < 0 || x >= W) continue;
+        // 顶部不对称火山口缺口
+        if (opts.caldera && y === topY && Math.abs(x - (cx + shift)) <= 1) continue;
+        var c;
+        if (opts.vent && y === topY + 1 && Math.abs(x - (cx + shift)) <= 1) {
+          c = Math.abs(x - (cx + shift)) < 0.6 ? '#ff963c' : '#c94322';
+        } else if (opts.vent && y === topY + 2 && Math.abs(x - (cx + shift)) <= 1) {
+          c = '#7a2518';
+        } else if (opts.fissure && y > topY + 3 && y < bottomY - 4 && x === crackX) {
+          c = (y % 3 === 0) ? '#ff7c34' : '#9c2d1c';
+        } else if (x === xStart || (y === topY && x <= cx + shift)) {
+          c = '#546e8c';
+        } else if (x === xStart + 1 && rng() < 0.55) {
+          c = '#384c66';
+        } else if (x >= xEnd - 1) {
+          c = '#101824';
+        } else {
+          var stria = ((x * 5 + y * 3) & 15) === 0;
+          c = stria ? '#2e4057' : (f > 0.72 ? '#131d2b' : (rng() < 0.08 ? '#2a3b52' : '#1b2638'));
+        }
+        g.fillStyle = c;
+        g.fillRect(x, y, 1, 1);
+      }
+    }
+  }
+
+  /**
+   * 2. 多塔热液黑烟囱（blackSmokerChimney）：
+   *    深海标志性的层叠硫化物烟囱群——高低错落的主副烟囱塔 + 外突矿物帽檐 + 炽热裂口喉管。
+   */
+  function blackSmokerChimney(g, rng, cx, h, w, subTowers) {
+    var baseY = Math.round(surf(cx)) + 2;
+    // 先铺宽厚不规则矿堆底座（稳稳扎根到画幅底部 H）
+    jaggedSeamount(g, rng, cx, Math.round(h * 0.48), w, { skewL: 1.1, skewR: 0.95, lean: rng.range(-0.1, 0.1) });
+
+    var towers = [{ dx: 0, th: h, tw: 5, vent: true }];
+    if (subTowers) {
+      for (var s = 0; s < subTowers.length; s++) towers.push(subTowers[s]);
+    }
+    for (var ti = 0; ti < towers.length; ti++) {
+      var tw = towers[ti];
+      var tx = cx + tw.dx;
+      var topY = baseY - tw.th;
+      var ph = rng() * TAU;
+      for (var y = topY; y < H; y++) {
+        var f = clamp((y - topY) / Math.max(1, baseY - topY), 0, 1);
+        // 烟囱特征：每隔 3~5 像素向外鼓出一圈粗糙矿石帽檐（法兰结构）
+        var flange = ((y - topY) % 4 === 2 && f > 0.12 && f < 0.85) ? 1 : 0;
+        var half = Math.max(1, Math.round(tw.tw * 0.5 * (0.65 + 0.75 * f) + flange));
+        var wobble = Math.round(Math.sin(y * 0.35 + ph) * 0.7);
+        for (var dx = -half; dx <= half; dx++) {
+          var x = tx + dx + wobble;
+          if (x < 0 || x >= W) continue;
+          var c;
+          if (tw.vent && y === topY && Math.abs(dx) <= 1) {
+            c = dx === 0 ? '#ffa44a' : '#d14c26';
+          } else if (tw.vent && y === topY + 1 && dx === 0) {
+            c = '#822818';
+          } else if (dx === -half) {
+            c = flange ? '#637e9e' : '#4a627d';
+          } else if (dx === half) {
+            c = '#0f1621';
+          } else if (flange && y % 2 === 0) {
+            c = '#384c66';
+          } else {
+            c = rng() < 0.12 ? '#2e4159' : '#1b2638';
+          }
+          g.fillStyle = c;
+          g.fillRect(x, y, 1, 1);
+        }
+      }
+    }
+  }
+
+  /**
+   * 3. 阶梯玄武岩柱断崖（basaltColumns）：
+   *    数根高低错落的六棱柱状玄武岩断块，顶面平削微斜，带竖直节理暗纹，构筑深海海沟地质层次。
+   */
+  function basaltColumns(g, rng, cx, maxH, count, colW) {
+    var baseY = Math.round(surf(cx)) + 2;
+    var cw = colW || 4;
+    var startX = cx - Math.round((count * cw) * 0.5);
+    for (var i = 0; i < count; i++) {
+      var u = (i / Math.max(1, count - 1)) * 2 - 1;
+      var ch = Math.round(maxH * (1 - 0.42 * u * u) * rng.range(0.76, 1.12));
+      var topY = baseY - ch;
+      var x0 = startX + i * cw;
+      var slant = rng.int(-1, 1);
+      for (var dx = 0; dx < cw; dx++) {
+        var x = x0 + dx;
+        if (x < 0 || x >= W) continue;
+        var yTop = topY + (dx > cw * 0.5 ? slant : 0);
+        for (var y = yTop; y < H; y++) {
+          var c;
+          if (y === yTop) c = '#5c7899';
+          else if (dx === 0) c = '#425975';
+          else if (dx === cw - 1) c = '#101724';
+          else if (y === yTop + 1) c = '#30435c';
+          else c = ((y + i * 3) % 7 === 0) ? '#293a50' : '#1a2536';
+          g.fillStyle = c;
+          g.fillRect(x, y, 1, 1);
+        }
+      }
+    }
+  }
+
+  /**
+   * 4. 枕状熔岩丘（pillowLavaMound）：
+   *    洋中脊特有的圆润叠堆枕状玄武岩丘，石缝深处透出微弱暗红冷却余热。
+   */
+  function pillowLavaMound(g, rng, cx, rx, ry, hotSeams) {
+    var by = Math.round(surf(cx)) + 2;
+    var lobes = [
+      { ox: -rx * 0.45, oy: 1, lr: rx * 0.52, lh: ry * 0.72 },
+      { ox: rx * 0.42,  oy: 1, lr: rx * 0.50, lh: ry * 0.68 },
+      { ox: 0,          oy: -1, lr: rx * 0.58, lh: ry * 0.96 }
+    ];
+    for (var l = 0; l < lobes.length; l++) {
+      var lb = lobes[l];
+      for (var dy = -Math.ceil(lb.lh); dy <= H - by; dy++) {
+        for (var dx = -Math.ceil(lb.lr); dx <= Math.ceil(lb.lr); dx++) {
+          var y = Math.round(by + lb.oy + dy);
+          if (y >= H) continue;
+          if (dy < 0) {
+            var d2 = (dx * dx) / (lb.lr * lb.lr) + (dy * dy) / (lb.lh * lb.lh);
+            if (d2 > 1) continue;
+            var c;
+            if (d2 > 0.78 && dy < -lb.lh * 0.45 && dx < lb.lr * 0.3) c = '#516a87';
+            else if (hotSeams && d2 > 0.82 && dy > -lb.lh * 0.28) c = '#8c2a1a';
+            else if (dx > lb.lr * 0.45) c = '#121a26';
+            else c = rng() < 0.10 ? '#2e4057' : '#1c283b';
+            g.fillStyle = c;
+            g.fillRect(Math.round(cx + lb.ox + dx), y, 1, 1);
+          } else {
+            g.fillStyle = dx > lb.lr * 0.4 ? '#101824' : '#172233';
+            g.fillRect(Math.round(cx + lb.ox + dx), y, 1, 1);
+          }
+        }
+      }
+    }
+  }
+
+  /** 125m 极远景（z=0）：落地的深渊远山——阶梯柱断崖、宽斜火山脊与远处烟囱剪影，各不相同。 */
   function buildFarAbyss(rng) {
     var cv = Holo.el('canvas');
     cv.width = W; cv.height = H;
     var g = cv.getContext('2d');
     g.globalAlpha = 0.34;
     fillBed(g, rng, -5, ['#394e69', '#253447', '#182332', '#111824']);
-    ridge(g, rng, 58, 24, 34, false);
-    ridge(g, rng, 100, 18, 28, false);
-    ridge(g, rng, 136, 26, 36, false);
-    var farDots = [[57, 83], [62, 88], [99, 88], [135, 81], [139, 87]];
+    jaggedSeamount(g, rng, 54, 24, 38, { skewL: 1.3, skewR: 0.75, lean: -0.15, caldera: true });
+    basaltColumns(g, rng, 102, 19, 6, 4);
+    jaggedSeamount(g, rng, 144, 27, 40, { skewL: 0.8, skewR: 1.25, lean: 0.14 });
+    var farDots = [[51, 82], [58, 88], [99, 86], [142, 80], [149, 87]];
     for (var i = 0; i < farDots.length; i++) {
       g.fillStyle = i % 2 === 0 ? '#4e78c8' : '#7a52b8';
       g.fillRect(farDots[i][0], farDots[i][1], 1, 1);
@@ -313,17 +448,17 @@
     return cv;
   }
 
-  /** 64m 远中景（z=1）：落地的远中暗玄武岩火山峰与幽紫矿物光斑。 */
+  /** 64m 远中景（z=1）：远中景黑烟囱塔、枕状熔岩丘与不对称断崖，彻底告别千篇一律。 */
   function buildMidFarAbyss(rng) {
     var cv = Holo.el('canvas');
     cv.width = W; cv.height = H;
     var g = cv.getContext('2d');
     g.globalAlpha = 0.50;
     fillBed(g, rng, -2, ['#3d526e', '#26354a', '#192434', '#121a26']);
-    ridge(g, rng, 50, 15, 22, false);
-    ridge(g, rng, 94, 13, 18, false);
-    ridge(g, rng, 160, 16, 24, false);
-    var midDots = [[49, 90], [52, 94], [93, 92], [159, 89], [163, 93]];
+    blackSmokerChimney(g, rng, 48, 17, 22, [{ dx: 6, th: 11, tw: 3, vent: false }]);
+    pillowLavaMound(g, rng, 96, 13, 9, false);
+    basaltColumns(g, rng, 162, 16, 5, 4);
+    var midDots = [[47, 89], [52, 94], [95, 92], [160, 88], [165, 93]];
     for (var i = 0; i < midDots.length; i++) {
       g.fillStyle = i % 2 === 0 ? '#38c8ff' : '#a864ff';
       g.fillRect(midDots[i][0], midDots[i][1], 1, 1);
@@ -332,14 +467,14 @@
     return cv;
   }
 
-  /** 1m 近景（z=4）：左右底角扎根底边的玄武岩崖角与亮蓝荧光晶簇。 */
+  /** 1m 近景（z=4）：左侧阶梯玄武岩柱崖角 + 右侧裂隙枕状岩礁与荧光晶簇。 */
   function buildNearAbyss(rng) {
     var cv = Holo.el('canvas');
     cv.width = W; cv.height = H;
     var g = cv.getContext('2d');
-    ridge(g, rng, 9, 17, 24, false);
-    ridge(g, rng, 183, 18, 24, false);
-    var nearDots = [[7, 89], [11, 93], [14, 97], [181, 88], [185, 93], [178, 96]];
+    basaltColumns(g, rng, 9, 18, 5, 4);
+    jaggedSeamount(g, rng, 184, 20, 28, { skewL: 1.25, skewR: 0.7, lean: 0.18, fissure: true });
+    var nearDots = [[7, 88], [11, 93], [14, 97], [179, 89], [184, 93], [176, 97]];
     for (var i = 0; i < nearDots.length; i++) {
       g.fillStyle = i % 2 === 0 ? '#3ef2ff' : '#ff6ee8';
       g.fillRect(nearDots[i][0], nearDots[i][1], 1, 1);
@@ -453,29 +588,35 @@
     }
   }
 
-  // 27m 主景（z=2）：稳稳落地的玄武岩海床、热液火山锥、古老沉船与荧光菌斑，只画一次。
+  // 27m 主景（z=2）：稳稳落地的玄武岩海床、双塔黑烟囱、枕状熔岩丘、裂隙火山、古老沉船与荧光菌斑。
   function buildFloor(rng) {
     var cv = Holo.el('canvas');
     cv.width = W;
     cv.height = H;
     var g = cv.getContext('2d');
 
-    // 先铺连续玄武岩海床地基，再把火山锥扎根在海床上
+    // 先铺连续玄武岩海床地基，再把各异热液地貌牢牢扎根于海床
     fillBed(g, rng, 0, ['#435875', '#27364c', '#182332', '#101824']);
 
-    ridge(g, rng, 28, 17, 24, true);
-    ridge(g, rng, 46, 10, 16, false);
-    ridge(g, rng, 148, 19, 26, true);
-    ridge(g, rng, 168, 11, 16, false);
+    // 左侧：多塔热液黑烟囱（主烟囱 x=27 高耸突出 + 左右两座错落副烟囱，告别统一三角锥）
+    blackSmokerChimney(g, rng, 27, 25, 28, [
+      { dx: -7, th: 15, tw: 3, vent: false },
+      { dx: 8,  th: 17, tw: 4, vent: true }
+    ]);
+    // 左中：低矮枕状熔岩丘（带炽热石缝）
+    pillowLavaMound(g, rng, 50, 10, 8, true);
+    // 右侧：不对称裂隙大火山（带歪斜陡壁、火山口缺口与坡面熔岩裂纹）+ 旁侧柱状玄武岩断块
+    jaggedSeamount(g, rng, 148, 22, 30, { skewL: 1.2, skewR: 0.85, lean: -0.10, vent: true, fissure: true, caldera: true });
+    basaltColumns(g, rng, 169, 13, 4, 3);
 
     // 坐落在中央海床上的古老沉船（x=64..104）
     drawStaticShipwreck(g, 64, Math.round(surf(84)) - 1);
 
     // 岩脊与海床上的荧光菌斑与热液矿物冷光
     var spots = [
-      [27, 87], [31, 91], [24, 94], [45, 93], [48, 96],
-      [58, 98], [130, 97], [147, 85], [151, 90], [144, 93],
-      [167, 92], [170, 96], [34, 98], [154, 96]
+      [25, 86], [31, 91], [22, 94], [48, 94], [55, 96],
+      [60, 98], [130, 97], [146, 86], [151, 90], [142, 93],
+      [166, 91], [171, 95], [36, 98], [155, 96]
     ];
     for (var i = 0; i < spots.length; i++) {
       g.fillStyle = i % 3 === 0 ? '#2ef0ff' : (i % 3 === 1 ? '#7892ff' : '#d866ff');
@@ -484,36 +625,114 @@
     return cv;
   }
 
-  // 热液口旁微发光的深海管虫丛（分布在 27m 与 1m 层）
-  var TUBEWORMS = [
-    { z: 2, alpha: 0.85, x: 37,  h: 7,  ph: 0.4 }, { z: 2, alpha: 0.85, x: 40,  h: 9,  ph: 1.8 }, { z: 2, alpha: 0.85, x: 42,  h: 6, ph: 3.1 },
-    { z: 2, alpha: 0.85, x: 138, h: 8,  ph: 1.1 }, { z: 2, alpha: 0.85, x: 141, h: 10, ph: 2.5 }, { z: 2, alpha: 0.85, x: 144, h: 6, ph: 4.0 },
-    { z: 4, alpha: 1.00, x: 18,  h: 9,  ph: 0.9 }, { z: 4, alpha: 1.00, x: 21,  h: 7,  ph: 2.3 },
-    { z: 4, alpha: 1.00, x: 172, h: 10, ph: 1.6 }, { z: 4, alpha: 1.00, x: 175, h: 7,  ph: 3.4 }
+  // 巨型深海热液管虫群落（Riftia pachyptila）：
+  // 疏密有致地分布在 64m / 27m / 8m / 1m 四层热液烟囱脚下、沉船旁与玄武岩裂隙间，
+  // 既让黑烟囱、枕状岩、裂隙火山完整透气，又让象牙白节段管身与鲜红鳃羽随上升流呼吸摇曳。
+  var TUBEWORM_COLONIES = [
+    // 64m 远中景管虫簇（附着在远烟囱与右断崖脚）
+    { z: 1, alpha: 0.48, yOff: -4, cx: 46, thick: 1, worms: [
+      { ox: -2, h: 8,  lean: -0.22, ph: 0.3 }, { ox: 0, h: 11, lean: -0.04, ph: 1.5 },
+      { ox: 2,  h: 9,  lean: 0.16,  ph: 2.8 }
+    ]},
+    { z: 1, alpha: 0.48, yOff: -4, cx: 158, thick: 1, worms: [
+      { ox: -2, h: 9,  lean: -0.18, ph: 0.9 }, { ox: 0, h: 12, lean: 0.04,  ph: 2.2 },
+      { ox: 2,  h: 8,  lean: 0.22,  ph: 3.7 }
+    ]},
+    // 27m 主景巨型管虫群（依偎左黑烟囱右侧裙边与右火山裂隙热液口）
+    { z: 2, alpha: 0.92, yOff: -1, cx: 40, thick: 2, worms: [
+      { ox: -4, h: 10, lean: -0.28, ph: 0.4 }, { ox: -2, h: 14, lean: -0.12, ph: 1.6 },
+      { ox: 0,  h: 16, lean: 0.02,  ph: 2.9 }, { ox: 3,  h: 13, lean: 0.18,  ph: 4.1 },
+      { ox: 5,  h: 9,  lean: 0.32,  ph: 5.3 }
+    ]},
+    { z: 2, alpha: 0.92, yOff: -1, cx: 135, thick: 2, worms: [
+      { ox: -5, h: 10, lean: -0.30, ph: 0.7 }, { ox: -2, h: 14, lean: -0.14, ph: 1.9 },
+      { ox: 0,  h: 17, lean: -0.02, ph: 3.2 }, { ox: 3,  h: 14, lean: 0.14,  ph: 4.5 },
+      { ox: 5,  h: 10, lean: 0.28,  ph: 5.7 }
+    ]},
+    // 8m 近中景小丛管虫（点缀在沉船船首左前与宝箱右侧，不挡沉船与枕状岩）
+    { z: 3, alpha: 0.94, yOff: 0, cx: 59, thick: 1, worms: [
+      { ox: -2, h: 9,  lean: -0.22, ph: 1.2 }, { ox: 0, h: 12, lean: -0.04, ph: 2.5 },
+      { ox: 2,  h: 10, lean: 0.16,  ph: 3.8 }
+    ]},
+    { z: 3, alpha: 0.94, yOff: 0, cx: 126, thick: 1, worms: [
+      { ox: -2, h: 9,  lean: -0.20, ph: 1.1 }, { ox: 0, h: 13, lean: 0.02,  ph: 2.7 },
+      { ox: 2,  h: 10, lean: 0.20,  ph: 4.3 }
+    ]},
+    // 1m 前景特写巨型管虫簇（贴近镜头的左右玄武岩崖脚）
+    { z: 4, alpha: 1.00, yOff: 1, cx: 17, thick: 2, worms: [
+      { ox: -4, h: 10, lean: -0.24, ph: 0.8 }, { ox: -1, h: 15, lean: -0.08, ph: 2.2 },
+      { ox: 2,  h: 13, lean: 0.10,  ph: 3.6 }, { ox: 4,  h: 9,  lean: 0.26,  ph: 5.1 }
+    ]},
+    { z: 4, alpha: 1.00, yOff: 1, cx: 173, thick: 2, worms: [
+      { ox: -4, h: 11, lean: -0.26, ph: 1.3 }, { ox: -1, h: 15, lean: -0.08, ph: 2.8 },
+      { ox: 2,  h: 17, lean: 0.08,  ph: 4.2 }, { ox: 5,  h: 12, lean: 0.24,  ph: 5.5 }
+    ]}
   ];
 
   // 深海发光海鞭（分布在 125m / 64m / 8m 层，保证五个景深层皆有景物）
   var SEAWHIPS = [
     { z: 0, alpha: 0.34, yOff: -8, x: 78,  h: 11, ph: 0.5, c: ['#203666', '#4576b8'] },
     { z: 0, alpha: 0.34, yOff: -8, x: 116, h: 10, ph: 2.1, c: ['#382466', '#724eb8'] },
-    { z: 1, alpha: 0.50, yOff: -5, x: 64,  h: 13, ph: 1.2, c: ['#1f507a', '#48b8ff'] },
-    { z: 1, alpha: 0.50, yOff: -5, x: 126, h: 12, ph: 2.9, c: ['#4c287a', '#b66eff'] },
+    { z: 1, alpha: 0.50, yOff: -5, x: 66,  h: 13, ph: 1.2, c: ['#1f507a', '#48b8ff'] },
+    { z: 1, alpha: 0.50, yOff: -5, x: 124, h: 12, ph: 2.9, c: ['#4c287a', '#b66eff'] },
     { z: 3, alpha: 0.88, yOff: -1, x: 86,  h: 14, ph: 0.8, c: ['#1e6f94', '#54f2ff'] },
-    { z: 3, alpha: 0.88, yOff: -1, x: 110, h: 13, ph: 2.4, c: ['#6e288c', '#ff70e8'] }
+    { z: 3, alpha: 0.88, yOff: -1, x: 106, h: 13, ph: 2.4, c: ['#6e288c', '#ff70e8'] }
   ];
 
   function drawTubewormsAt(g, z, t) {
-    for (var i = 0; i < TUBEWORMS.length; i++) {
-      var w = TUBEWORMS[i];
-      if (w.z !== z) continue;
-      var base = Math.round(surf(w.x)) - 2;
-      g.globalAlpha = w.alpha;
-      for (var j = 0; j < w.h; j++) {
-        var f = j / w.h;
-        var sx = Math.round(w.x + Math.sin(t * 1.4 + w.ph + j * 0.25) * f * 1.2);
-        var sy = base - j;
-        g.fillStyle = j >= w.h - 2 ? '#ff4a6e' : (j === w.h - 3 ? '#c8e4ff' : '#4a627d');
-        g.fillRect(sx, sy, 1, 1);
+    for (var ci = 0; ci < TUBEWORM_COLONIES.length; ci++) {
+      var col = TUBEWORM_COLONIES[ci];
+      if (col.z !== z) continue;
+      var base = Math.round(surf(col.cx)) + col.yOff;
+      g.globalAlpha = col.alpha;
+      for (var wi = 0; wi < col.worms.length; wi++) {
+        var w = col.worms[wi];
+        var tubeH = w.h - 2;
+        var tipX = col.cx + w.ox, tipY = base - tubeH;
+        // 1. 略微弯曲扇散的象牙白节段管身（带深色几丁质环纹）
+        for (var j = 0; j <= tubeH; j++) {
+          var f = j / Math.max(1, tubeH);
+          var bend = w.lean * j * (0.65 + 0.55 * f);
+          var sway = Math.sin(t * 1.15 + w.ph + j * 0.16) * f * f * 0.9;
+          var sx = Math.round(col.cx + w.ox + bend + sway);
+          var sy = base - j;
+          if (j === tubeH) { tipX = sx; tipY = sy; }
+          var ring = (j > 0 && j % 3 === 0);
+          if (col.thick >= 2 && f < 0.85) {
+            g.fillStyle = ring ? '#7a8ca3' : '#cfdced';
+            g.fillRect(sx, sy, 1, 1);
+            g.fillStyle = ring ? '#415066' : '#7b8fa8';
+            g.fillRect(sx + 1, sy, 1, 1);
+          } else {
+            g.fillStyle = ring ? '#6a7c94' : '#bccde0';
+            g.fillRect(sx, sy, 1, 1);
+          }
+        }
+        // 管口浅白翻领
+        g.fillStyle = '#e8f2fc';
+        g.fillRect(tipX, tipY, col.thick >= 2 ? 2 : 1, 1);
+
+        // 2. 鲜红羽毛状鳃羽冠（缓慢呼吸舒展，偶尔短促缩回管内再绽放）
+        var cycle = Math.sin(t * 0.42 + w.ph * 1.7);
+        var bloom = cycle < -0.82 ? 0.35 : 1.0;
+        var pSway = Math.round(Math.sin(t * 2.1 + w.ph) * 0.85);
+        var px = tipX + pSway;
+        var py = tipY - 1;
+        g.fillStyle = '#d41538';
+        g.fillRect(px, py, col.thick >= 2 ? 2 : 1, 1);
+        if (bloom > 0.6) {
+          g.fillStyle = '#ff385c';
+          g.fillRect(px, py - 1, col.thick >= 2 ? 2 : 1, 1);
+          if (col.thick >= 2) {
+            g.fillRect(px - 1, py - 1, 1, 1);
+            g.fillRect(px + 2, py - 1, 1, 1);
+            g.fillStyle = '#ff9eb5';
+            g.fillRect(px, py - 2, 2, 1);
+          } else {
+            g.fillStyle = '#ff9eb5';
+            g.fillRect(px, py - 2, 1, 1);
+          }
+        }
       }
       g.globalAlpha = 1;
     }
@@ -1325,15 +1544,17 @@
           if (p.x < 3) p.x = W - 4; else if (p.x > W - 3) p.x = 4;
         }
 
-        // 热液火山口与宝箱零星浮起的微亮气泡
+        // 热液黑烟囱口、火山口与宝箱零星浮起的微亮气泡
         plumeT -= dt;
         if (plumeT <= 0) {
-          plumeT = rng.range(0.22, 0.55);
+          plumeT = rng.range(0.18, 0.45);
           var pick = rng();
-          if (pick < 0.44) {
-            plumes.push({ x: 28 + rng.range(-1, 1), y: 81, vy: rng.range(8, 14), life: rng.range(1.8, 3.2), age: 0, ph: rng() * TAU, c: '#4ad8ff' });
+          if (pick < 0.34) {
+            plumes.push({ x: 27 + rng.range(-1, 1), y: 74, vy: rng.range(8, 14), life: rng.range(1.8, 3.2), age: 0, ph: rng() * TAU, c: '#4ad8ff' });
+          } else if (pick < 0.56) {
+            plumes.push({ x: 35 + rng.range(-1, 1), y: 82, vy: rng.range(7, 12), life: rng.range(1.5, 2.8), age: 0, ph: rng() * TAU, c: '#78e6ff' });
           } else if (pick < 0.88) {
-            plumes.push({ x: 148 + rng.range(-1, 1), y: 79, vy: rng.range(8, 14), life: rng.range(1.8, 3.2), age: 0, ph: rng() * TAU, c: '#4ad8ff' });
+            plumes.push({ x: 147 + rng.range(-1, 1), y: 76, vy: rng.range(8, 14), life: rng.range(1.8, 3.2), age: 0, ph: rng() * TAU, c: '#4ad8ff' });
           } else {
             // 宝箱偶尔冒出一颗金色微泡
             plumes.push({ x: 115 + rng.range(-2, 2), y: 90, vy: rng.range(7, 11), life: rng.range(1.6, 2.6), age: 0, ph: rng() * TAU, c: '#ffe070' });
@@ -1399,18 +1620,19 @@
         drawSeawhipsAt(g, 0, t);
         drawDepthLayer(g, 0, t);
 
-        // ---- 图层 1（64m 远中景）：远中暗玄武岩火山峰 + 64m 海鞭 + 64m 生物 ----
+        // ---- 图层 1（64m 远中景）：远中黑烟囱、枕状岩、断崖 + 64m 管虫与海鞭 + 64m 生物 ----
         g.drawImage(midFarAbyss, 0, 0);
+        drawTubewormsAt(g, 1, t);
         drawSeawhipsAt(g, 1, t);
         drawDepthLayer(g, 1, t);
 
-        // ---- 图层 2（27m 中景）：落地玄武岩海床、热液火山、古老沉船与发光宝箱 + 27m 管虫 + 27m 生物 ----
+        // ---- 图层 2（27m 中景）：落地玄武岩海床、多塔黑烟囱、裂隙火山、古老沉船与发光宝箱 + 27m 巨型管虫 + 27m 生物 ----
         g.drawImage(floor, 0, 0);
         drawWreckAndChestDynamic(g, t);
         drawTubewormsAt(g, 2, t);
         drawDepthLayer(g, 2, t);
 
-        // ---- 图层 3（8m 近中景）：热液口微泡 + 8m 亮海鞭 + 8m 生物 ----
+        // ---- 图层 3（8m 近中景）：热液口微泡 + 8m 亮管虫与海鞭 + 8m 生物 ----
         for (i = 0; i < plumes.length; i++) {
           p = plumes[i];
           g.globalAlpha = (1 - p.age / p.life) * 0.72;
@@ -1418,6 +1640,7 @@
           g.fillRect(Math.round(p.x + Math.sin(t * 4 + p.ph)), Math.round(p.y), 1, 1);
         }
         g.globalAlpha = 1;
+        drawTubewormsAt(g, 3, t);
         drawSeawhipsAt(g, 3, t);
         drawDepthLayer(g, 3, t);
 
