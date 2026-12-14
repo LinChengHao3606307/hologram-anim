@@ -1,0 +1,393 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>Hologram Anim · 图库采集</title>
+<style>
+  html { background: #111; color: #ddd; font: 13px/1.35 system-ui, "Microsoft YaHei", sans-serif; }
+  body { margin: 0; padding: 8px 10px 40px; }
+  header { position: sticky; top: 0; z-index: 5; background: #111; padding: 6px 0 8px; border-bottom: 1px solid #333; }
+  header h1 { font-size: 15px; margin: 0 0 4px; }
+  header .row { display: flex; gap: 14px; align-items: center; flex-wrap: wrap; }
+  #status { font-weight: 600; }
+  #status.err { color: #ff8a80; }
+  #status.ok { color: #9cf29c; }
+  button { font: inherit; padding: 3px 10px; cursor: pointer; }
+  main { column-width: 780px; column-gap: 10px; column-fill: auto; }
+  .sp { border-top: 1px solid #2a2a2a; padding: 6px 0 4px; break-inside: avoid; }
+  .sp.drawn { background: #1b2416; }
+  .sp.missing { background: #2a1515; }
+  .sp h2 { font-size: 12.5px; margin: 0 0 4px; font-weight: 600; }
+  .sp h2 .tag { color: #9cf29c; font-weight: 400; }
+  .sp h2 .err { color: #ff8a80; font-weight: 400; }
+  .cands { display: flex; flex-wrap: wrap; gap: 6px; }
+  .cand { margin: 0; width: 248px; cursor: pointer; border: 2px solid transparent; }
+  .cand img { display: block; width: 244px; height: 150px; object-fit: contain; background: #000; }
+  .cand figcaption { font-size: 10.5px; color: #aaa; height: 28px; overflow: hidden; }
+  .cand.sel { border-color: #ffd54a; }
+  .cand:hover { border-color: #64b5f6; }
+  #packlink:not([href]) { display: none; }
+</style>
+</head>
+<body>
+<header>
+  <h1 id="title">Hologram Anim · 图库采集</h1>
+  <div class="row">
+    <span id="status">loading…</span>
+    <button id="btn-lead">全部选首图</button>
+    <button id="btn-more">每个物种展开到 8 张</button>
+    <label>长边 <select id="maxside"><option>640</option><option>512</option><option>800</option></select></label>
+    <label>JPEG 质量 <select id="quality"><option>0.82</option><option>0.72</option><option>0.9</option></select></label>
+    <button id="btn-pack">打包 ZIP</button>
+    <a id="packlink" download="">DOWNLOAD-holo-gallery</a>
+  </div>
+</header>
+<main id="grid"></main>
+<script src="../zip.js"></script>
+<script>
+(function () {
+  'use strict';
+  var qs = new URLSearchParams(location.search);
+  var SET = qs.get('set');
+  var DEFAULT_CANDS = 3, limit = DEFAULT_CANDS;
+  var API = 'https://en.wikipedia.org/w/api.php';
+  var statusEl = document.getElementById('status');
+  var grid = document.getElementById('grid');
+  var set, rows = [];
+
+  var DENY = ['icon', 'logo', 'map', 'flag', 'locator', 'distribution', 'iucn', 'ambox', 'symbol',
+    'padlock', 'question', 'portal', 'stub', 'commonscat', 'commons-logo', 'wiki', 'increas', 'decreas',
+    'status', 'edit-', 'speaker', 'text-x', 'circle', 'star', 'padlock', 'folder', 'gnome'];
+
+  function setStatus(text, cls) {
+    statusEl.textContent = text;
+    statusEl.className = cls || '';
+    if (cls) statusEl.setAttribute('data-state', cls); else statusEl.removeAttribute('data-state');
+  }
+
+  // API 结果本地缓存一天：同一份清单反复刷新预览时不重复请求维基百科
+  function api(params) {
+    var u = API + '?origin=*&format=json&formatversion=2';
+    Object.keys(params).forEach(function (k) { u += '&' + encodeURIComponent(k) + '=' + encodeURIComponent(params[k]); });
+    var key = 'hg:' + u, hit = null;
+    try { hit = JSON.parse(localStorage.getItem(key) || 'null'); } catch (e) { hit = null; }
+    if (hit && Date.now() - hit.at < 86400e3) return Promise.resolve(hit.j);
+    return fetch(u).then(function (r) { return r.json(); }).then(function (j) {
+      try { localStorage.setItem(key, JSON.stringify({ at: Date.now(), j: j })); } catch (e) { /* 配额满则不缓存 */ }
+      return j;
+    });
+  }
+
+  function slug(s) { return s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''); }
+  function pad2(n) { return (n < 10 ? '0' : '') + n; }
+  function stripHtml(s) { return String(s || '').replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim(); }
+
+  /** 取一批文件的 960px 缩略图、尺寸与许可信息（只收 Commons 上的自由图片）。 */
+  function imageInfo(files) {
+    if (!files.length) return Promise.resolve([]);
+    return api({ action: 'query', prop: 'imageinfo', iiprop: 'url|size|mime|extmetadata',
+      iiextmetadatafilter: 'Artist|LicenseShortName|LicenseUrl|Credit', iiurlwidth: 960, titles: files.join('|') })
+      .then(function (j) {
+        var out = [];
+        (j.query.pages || []).forEach(function (fp) {
+          var ii = fp.imageinfo && fp.imageinfo[0];
+          if (!ii || !ii.thumburl) return;
+          if (ii.url.indexOf('/wikipedia/commons/') < 0) return;   // 只收 Commons 自由图片
+          var md = ii.extmetadata || {};
+          out.push({
+            title: fp.title, thumb: ii.thumburl, url: ii.url, w: ii.width, h: ii.height, mime: ii.mime,
+            artist: stripHtml(md.Artist && md.Artist.value), license: stripHtml(md.LicenseShortName && md.LicenseShortName.value),
+            licenseUrl: stripHtml(md.LicenseUrl && md.LicenseUrl.value)
+          });
+        });
+        return out;
+      });
+  }
+
+  /** 采集一个物种：首图 + 正文里的其它候选图，不足时再用 Commons 搜索补。 */
+  function collect(sp, i) {
+    var row = { i: i, sp: sp, page: '', cands: [], err: '', sel: 0 };
+    rows[i] = row;
+    return api({ action: 'query', redirects: 1, prop: 'pageimages|images', piprop: 'name', pilicense: 'free', imlimit: 60, titles: sp.page })
+      .then(function (j) {
+        var pg = j.query && j.query.pages && j.query.pages[0];
+        if (!pg || pg.missing) { row.err = '页面不存在：' + sp.page; return row; }
+        row.page = pg.title;
+        var lead = pg.pageimage || '';
+        var files = (pg.images || []).map(function (im) { return im.title; }).filter(function (t) {
+          return /\.(jpe?g|png)$/i.test(t);
+        });
+        if (lead && files.indexOf('File:' + lead) < 0) files.unshift('File:' + lead);
+        var words = sp.sci.toLowerCase().split(/\s+/);
+        files = files.filter(function (t) {
+          var low = t.toLowerCase();
+          return !DENY.some(function (d) { return low.indexOf(d) >= 0; });
+        });
+        // 排序：首图 > 文件名含属/种名 > 其它 > 标题像标本/古画/解剖图的
+        var NEG = ['juvenile', 'larva', 'skull', 'jaw', 'teeth', 'skeleton', 'fossil', 'egg', 'stamp', 'plate',
+          'cuvier', 'boulenger', 'bloch', 'schneider', 'jardine', 'anatomy', 'drawing', 'engrav', 'art', 'painting',
+          'museum', 'specimen', 'taxidermy', 'dish', 'cooked', 'statu', 'scheme', 'comparison'];
+        files.sort(function (a, b) {
+          function score(t) {
+            var low = t.toLowerCase();
+            if (lead && low === ('file:' + lead).toLowerCase()) return 0;
+            for (var k = 0; k < NEG.length; k++) if (low.indexOf(NEG[k]) >= 0) return 4;
+            for (var k2 = 0; k2 < words.length; k2++) if (low.indexOf(words[k2]) >= 0) return 1;
+            return 2;
+          }
+          return score(a) - score(b);
+        });
+        files = files.slice(0, 12);
+        row.all = files;
+        return imageInfo(files).then(function (list) {
+          row.cands = list;
+          // 正文里图太少（或清单点名 search）时，再到 Commons 按学名搜一轮补候选
+          if (!sp.search && row.cands.length >= 3) return row;
+          return api({ action: 'query', list: 'search', srnamespace: 6, srlimit: 8, srsearch: sp.search || (sp.sci + ' filetype:bitmap') })
+            .then(function (j3) {
+              var seen = {};
+              row.cands.forEach(function (c) { seen[c.title] = 1; });
+              var more = ((j3.query || {}).search || []).map(function (s) { return s.title; })
+                .filter(function (t) { return /\.(jpe?g|png)$/i.test(t) && !seen[t]; }).slice(0, 6);
+              if (!more.length) return row;
+              return imageInfo(more).then(function (list2) { row.cands = row.cands.concat(list2); return row; });
+            });
+        }).then(function () {
+          if (!row.cands.length) row.err = '没有可用图片';
+          // 清单里点名的 pick（文件名片段）优先，保证图库可复现
+          if (sp.pick) {
+            var hit = -1;
+            row.cands.forEach(function (c, k) { if (hit < 0 && c.title.indexOf(sp.pick) >= 0) hit = k; });
+            if (hit >= 0) row.sel = hit; else row.err = 'pick 未命中：' + sp.pick;
+          }
+          return row;
+        });
+      })
+      .catch(function (e) { row.err = String(e); return row; });
+  }
+
+  function render() {
+    var html = '';
+    rows.forEach(function (r) {
+      var sp = r.sp;
+      html += '<section class="sp' + (sp.specimen ? ' drawn' : '') + (r.err ? ' missing' : '') + '" data-i="' + r.i + '">';
+      html += '<h2>#' + pad2(r.i + 1) + ' ' + sp.sci + ' · ' + (sp.common || '') + ' · ' + (sp.zh || '');
+      if (sp.specimen) html += ' <span class="tag">[已画：' + sp.specimen + ']</span>';
+      if (r.err) html += ' <span class="err">' + r.err + '</span>';
+      html += '</h2><div class="cands">';
+      r.cands.slice(0, limit).forEach(function (c, k) {
+        html += '<figure class="cand' + (k === r.sel ? ' sel' : '') + '" data-i="' + r.i + '" data-c="' + k + '">' +
+          '<img loading="lazy" src="' + c.thumb + '" alt="">' +
+          '<figcaption>' + k + ' · ' + c.title.replace(/^File:/, '').slice(0, 34) + ' · ' + c.w + '×' + c.h + ' · ' + c.license + '</figcaption></figure>';
+      });
+      html += '</div></section>';
+    });
+    grid.innerHTML = html;
+  }
+
+  var makeZip = window.HoloZip.makeZip;   // 实现在 ../zip.js，与 export.html 共用
+
+  /** 下载 960px 缩略图并等比缩到 maxside 以内，压成 JPEG（透明 PNG 垫白底）。失败重试一次。 */
+  function shrink(c, maxSide, quality) {
+    function attempt() {
+      return fetch(c.thumb).then(function (r) {
+        if (!r.ok) throw new Error('HTTP ' + r.status);
+        return r.blob();
+      }).then(createImageBitmap).then(function (bm) {
+        var sc = Math.min(1, maxSide / Math.max(bm.width, bm.height));
+        var cv = document.createElement('canvas');
+        cv.width = Math.max(1, Math.round(bm.width * sc));
+        cv.height = Math.max(1, Math.round(bm.height * sc));
+        var g = cv.getContext('2d');
+        if (c.mime === 'image/png') { g.fillStyle = '#fff'; g.fillRect(0, 0, cv.width, cv.height); }
+        g.imageSmoothingQuality = 'high';
+        g.drawImage(bm, 0, 0, cv.width, cv.height);
+        return new Promise(function (res) { cv.toBlob(function (b) { res({ blob: b, w: cv.width, h: cv.height }); }, 'image/jpeg', quality); });
+      });
+    }
+    return attempt().catch(function () {
+      return new Promise(function (r) { setTimeout(r, 800); }).then(attempt);
+    });
+  }
+
+  /** 把每个物种的前 per 张候选（onlySel 时只取当前选中的那张）拼成带编号的联系表，方便人工一次审完。 */
+  function packCands(per, onlySel) {
+    var TW = 256, TH = 192, LH = 20, COLS = 6, PER_SHEET = COLS * 7;
+    var tiles = [];
+    rows.forEach(function (r) {
+      if (onlySel) { if (r.cands[r.sel]) tiles.push({ r: r, c: r.cands[r.sel], k: r.sel }); return; }
+      r.cands.slice(0, per || 8).forEach(function (c, k) { tiles.push({ r: r, c: c, k: k }); });
+    });
+    setStatus('联系表：0 / ' + tiles.length);
+    var next = 0, got = 0;
+    function grab() {
+      if (next >= tiles.length) return Promise.resolve();
+      var t = tiles[next++];
+      return fetch(t.c.thumb).then(function (r) { return r.blob(); }).then(createImageBitmap).then(function (bm) {
+        t.bm = bm;
+      }).catch(function () { t.bm = null; }).then(function () {
+        got++; setStatus('联系表：' + got + ' / ' + tiles.length);
+        return grab();
+      });
+    }
+    var pool = [];
+    for (var w0 = 0; w0 < 6; w0++) pool.push(grab());
+    return Promise.all(pool).then(function () {
+      var sheets = [], files = [];
+      for (var s = 0; s * PER_SHEET < tiles.length; s++) {
+        var part = tiles.slice(s * PER_SHEET, (s + 1) * PER_SHEET);
+        var rowsN = Math.ceil(part.length / COLS);
+        var cv = document.createElement('canvas');
+        cv.width = COLS * (TW + 2); cv.height = rowsN * (TH + LH + 4) + 22;
+        var g = cv.getContext('2d');
+        g.fillStyle = '#161616'; g.fillRect(0, 0, cv.width, cv.height);
+        g.font = '13px Consolas, monospace';
+        part.forEach(function (t, n) {
+          var x = (n % COLS) * (TW + 2) + 1, y = Math.floor(n / COLS) * (TH + LH + 4) + 22;
+          g.fillStyle = t.r.sp.specimen ? '#243018' : '#222'; g.fillRect(x, y, TW, TH + LH);
+          if (t.bm) {
+            var sc = Math.min(TW / t.bm.width, TH / t.bm.height);
+            var w = Math.round(t.bm.width * sc), h = Math.round(t.bm.height * sc);
+            g.drawImage(t.bm, x + ((TW - w) >> 1), y + ((TH - h) >> 1), w, h);
+          }
+          if (t.k === t.r.sel) { g.strokeStyle = '#ffd54a'; g.lineWidth = 3; g.strokeRect(x + 1.5, y + 1.5, TW - 3, TH + LH - 3); }
+          g.fillStyle = t.k === t.r.sel ? '#ffd54a' : '#ddd';
+          g.fillText(pad2(t.r.i + 1) + '.' + t.k + ' ' + t.c.title.replace(/^File:/, '').slice(0, 27), x + 4, y + TH + 15);
+        });
+        g.fillStyle = '#eee'; g.font = 'bold 14px Consolas, monospace';
+        g.fillText(set.title + ' · sheet ' + (s + 1) + ' · 标签 = 物种序号.候选序号（黄框 = 当前选中）', 6, 15);
+        var name = 'sheet-' + pad2(s + 1) + '.jpg';
+        sheets.push(cv.toDataURL('image/jpeg', 0.86));
+        files.push(name);
+      }
+      var enc = new TextEncoder();
+      var info = rows.map(function (r) {
+        return { i: r.i, sci: r.sp.sci, page: r.page, cands: r.cands.map(function (c) { return { title: c.title, license: c.license, artist: c.artist }; }) };
+      });
+      var out = sheets.map(function (u, n2) { return { name: files[n2], data: HoloZip.u8FromBase64(u) }; });
+      out.push({ name: 'cands.json', data: new Uint8Array(enc.encode(JSON.stringify(info))) });
+      var zip = makeZip(out);
+      var a = document.getElementById('packlink');
+      a.href = URL.createObjectURL(zip);
+      a.download = 'holo-cands-' + set.id + (onlySel ? '-sel' : '') + '.zip';
+      a.textContent = 'DOWNLOAD-holo-cands-' + set.id + (onlySel ? '-sel' : '') + '.zip';
+      setStatus('候选联系表就绪：' + a.download + '（' + sheets.length + ' 张）', 'ok');
+      return a.download;
+    });
+  }
+
+  function pack() {
+    var maxSide = +document.getElementById('maxside').value;
+    var quality = +document.getElementById('quality').value;
+    var files = [], manifest = [], failed = [];
+    var next = 0, done = 0;
+    function worker() {
+      if (next >= rows.length) return Promise.resolve();
+      var r = rows[next++];
+      var c = r.cands[r.sel];
+      if (!c) { failed.push(r.sp.sci); return worker(); }
+      return shrink(c, maxSide, quality).then(function (o) {
+        var id = pad2(r.i + 1) + '-' + slug(r.sp.sci);
+        var name = id + '.jpg';
+        return o.blob.arrayBuffer().then(function (ab) {
+          files.push({ name: name, data: new Uint8Array(ab) });
+          manifest.push({
+            id: id, index: r.i + 1, file: name, sci: r.sp.sci, common: r.sp.common || '', zh: r.sp.zh || '',
+            page: 'https://en.wikipedia.org/wiki/' + encodeURIComponent(r.page.replace(/ /g, '_')),
+            file_title: c.title,
+            source: 'https://commons.wikimedia.org/wiki/' + encodeURIComponent(c.title.replace(/ /g, '_')),
+            artist: c.artist, license: c.license, license_url: c.licenseUrl,
+            orig: [c.w, c.h], size: [o.w, o.h],
+            specimen: r.sp.specimen || null, shape_group: r.sp.shape || null
+          });
+          done++;
+          setStatus('打包中 ' + done + ' / ' + rows.length);
+        });
+      }).catch(function (e) {
+        failed.push(r.sp.sci + ': ' + e);
+      }).then(worker);
+    }
+    var pool = [];
+    for (var w0 = 0; w0 < 4; w0++) pool.push(worker());
+    return Promise.all(pool).then(function () {
+      manifest.sort(function (a, b) { return a.index - b.index; });
+      files.sort(function (a, b) { return a.name < b.name ? -1 : a.name > b.name ? 1 : 0; });
+      var md = ['# ' + set.title + ' · 图库来源', '', '图片来自 Wikimedia Commons（自由许可），仅作物种原型参考。', ''];
+      manifest.forEach(function (m) {
+        md.push('- **' + m.id + '** · ' + m.sci + ' · ' + m.zh + ' · ' + m.license + ' · ' + m.artist + ' · [来源](' + m.source + ')');
+      });
+      var enc = new TextEncoder();
+      var str = function (s) { return new Uint8Array(enc.encode(s)); };
+      files.unshift({ name: 'SOURCES.md', data: str(md.join('\n') + '\n') });
+      files.unshift({ name: 'manifest.json', data: str(JSON.stringify({ set: set.id, title: set.title, built: new Date().toISOString().slice(0, 10), species: manifest }, null, 2) + '\n') });
+      var zip = makeZip(files);
+      var a = document.getElementById('packlink');
+      a.href = URL.createObjectURL(zip);
+      a.download = 'holo-gallery-' + set.id + '.zip';
+      a.textContent = 'DOWNLOAD-holo-gallery-' + set.id + '.zip';
+      var note = failed.length ? '（失败 ' + failed.length + '：' + failed.join('; ') + '）' : '';
+      setStatus('ZIP 就绪：' + a.download + '（' + manifest.length + ' 张，' + Math.round(zip.size / 1024) + ' KB）' + note, failed.length ? 'err' : 'ok');
+      return { download: a.download, count: manifest.length, failed: failed };
+    });
+  }
+
+  function loadScript(src) {
+    return new Promise(function (res, rej) {
+      var s = document.createElement('script');
+      s.src = src; s.onload = res; s.onerror = function () { rej(new Error('无法加载 ' + src)); };
+      document.head.appendChild(s);
+    });
+  }
+
+  window.HG = {
+    select: function (map) {                 // { 物种序号(0 起): 候选序号 }
+      Object.keys(map).forEach(function (k) { rows[+k].sel = +map[k]; });
+      render();
+      return rows.map(function (r) { return r.sel; }).join('');
+    },
+    more: function (n) { limit = n || 8; render(); },
+    report: function () {
+      return rows.map(function (r) {
+        return pad2(r.i + 1) + ' ' + r.sp.sci + ' | ' + r.page + ' | cands=' + r.cands.length + ' sel=' + r.sel + (r.err ? ' | ERR ' + r.err : '');
+      }).join('\n');
+    },
+    pack: pack,
+    packCands: packCands,
+    rows: function () { return rows; }
+  };
+
+  grid.addEventListener('click', function (e) {
+    var f = e.target.closest('.cand');
+    if (!f) return;
+    rows[+f.getAttribute('data-i')].sel = +f.getAttribute('data-c');
+    render();
+  });
+  document.getElementById('btn-lead').onclick = function () { rows.forEach(function (r) { r.sel = 0; }); render(); };
+  document.getElementById('btn-more').onclick = function () { limit = 8; render(); };
+  document.getElementById('btn-pack').onclick = function () { pack().catch(function (e) { setStatus('打包失败：' + e, 'err'); }); };
+
+  if (!SET) { setStatus('缺少 ?set=<水体>', 'err'); return; }
+  loadScript(SET + '.species.js').then(function () {
+    set = window.HOLO_GALLERY_SET;
+    document.getElementById('title').textContent = 'Hologram Anim · 图库采集 · ' + set.title + '（' + set.species.length + ' 种）';
+    setStatus('采集中 0 / ' + set.species.length);
+    var next = 0, done = 0;
+    function worker() {
+      if (next >= set.species.length) return Promise.resolve();
+      var i = next++;
+      return collect(set.species[i], i).then(function () {
+        done++; setStatus('采集中 ' + done + ' / ' + set.species.length); render();
+        return worker();
+      });
+    }
+    var workers = [];
+    for (var k = 0; k < 4; k++) workers.push(worker());
+    Promise.all(workers).then(function () {
+      var bad = rows.filter(function (r) { return r.err; }).length;
+      setStatus('采集完成：' + rows.length + ' 种，' + (bad ? bad + ' 种有问题' : '全部有候选图'), bad ? 'err' : 'ok');
+    });
+  }).catch(function (e) { setStatus(String(e), 'err'); });
+})();
+</script>
+</body>
+</html>

@@ -6,11 +6,17 @@
  * 全息约束：纯黑就是无边深渊，什么都不铺。只画自带生物荧光的生命：脉动的
  * 发光水母、举着灯笼的鮟鱇鱼、列队巡游的灯笼鱼群、缓缓下沉的海雪、
  * 底部玄武岩尖脊与热液微泡，以及偶有现身的稀客（皇带鱼、发光大王乌贼）。
+ * 远处还有一条格陵兰鲨常年极慢地横穿深渊。
+ *
+ * 远近层次：近处的水母、鮟鱇鱼明亮清晰；远处的生物像素颗粒更小、颜色更暗、
+ * 透明度更低（globalAlpha），像隔着层层黑水看过去。体型过大的大王乌贼因此
+ * 被缩小并放到远景，格陵兰鲨也以低透明度缓慢巡游，画面因此多一层纵深。
  *
  * 游速按深海生态习性区分（伏击与大型生物极慢，群游小鱼更活跃）：
- *   大水母 (漂移 ~1.8 px/s，慢脉动) < 小水母 (~2.6，快脉动)
- *   < 鮟鱇鱼 (3.6~4.4，极慢悬停伏击) < 皇带鱼稀客 (5.0，丝带波浪缓游)
- *   < 大王乌贼稀客 (均速 ~7.4，间歇喷水推进) < 灯笼鱼群 (12~23，中层灵动巡游)
+ *   格陵兰鲨远景 (2.6，极慢横穿) < 大水母 (漂移 ~1.8 px/s，慢脉动)
+ *   < 小水母 (~2.6，快脉动) < 鮟鱇鱼 (3.6~4.4，极慢悬停伏击)
+ *   < 皇带鱼稀客 (5.0，丝带波浪缓游) < 大王乌贼稀客 (均速 ~7.4，间歇喷水推进)
+ *   < 灯笼鱼群 (12~23，中层灵动巡游)
  * ==========================================================================
  */
 (function (Holo) {
@@ -34,10 +40,32 @@
     l: '#2f6fb5',   // 灯笼鱼背部
     s: '#cfe9ff',   // 灯笼鱼银色腹部
     f: '#3cf2ff',   // 发光器
-    k: '#ffe066'    // 灯笼鱼亮眼
+    k: '#ffe066',   // 灯笼鱼亮眼
+    // 格陵兰鲨：远景暗板岩灰蓝，越低透明度越像隔着黑水
+    h: '#39485a',   // 暗背
+    H: '#4b5e72',   // 灰蓝体侧
+    u: '#7b90a2',   // 苍灰腹部
+    e: '#bcd4e4'    // 微亮小眼
   };
 
-  function sp(rows) { return Holo.makeSprite(rows, P); }
+  function sp(rows, pal) { return Holo.makeSprite(rows, pal || P); }
+
+  function wagTail(rows, tailCols, dy) {
+    var h = rows.length, w = rows[0].length, out = [], y, x;
+    for (y = 0; y < h; y++) {
+      var line = '';
+      for (x = 0; x < w; x++) {
+        if (x < tailCols) {
+          var sy = y - dy;
+          line += (sy >= 0 && sy < h) ? rows[sy].charAt(x) : '.';
+        } else {
+          line += rows[y].charAt(x);
+        }
+      }
+      out.push(line);
+    }
+    return out;
+  }
 
   // 鮟鱇鱼（朝右）：大嘴利齿，身体靠一圈冷蓝轮廓光勾出来；钓竿和灯笼动态画
   var ANGLER_A = [
@@ -67,20 +95,93 @@
     '............ccc....'
   ];
 
-  // 灯笼鱼：腹部一排发光器
+  // 灯笼鱼（Myctophum punctatum，15×5）：细长暗金属银灰梭形体 + 招牌超大亮眼 + 细尾柄叉尾 + 腹侧一排电光青发光器
+  var LANTERN_PAL = { d: '#303846', b: '#4a576b', s: '#7d92aa', w: '#d8eeff', f: '#54ffff', k: '#10141c' };
   var LANTERN_A = [
-    '..llllk',
-    'llllsss',
-    '.f.f.f.'
+    '.......ddddd...',
+    's....ddbbbbwbd.',
+    '.sbbbssssswkwsd',
+    's...bdfdfdfdfbd',
+    '.......bb......'
   ];
   var LANTERN_B = [
-    '..llllk',
-    '.lllsss',
-    '..f.f.f'
+    '.......ddddd...',
+    '.s...ddbbbbwbd.',
+    's.bbbssssswkwsd',
+    '.s..bdfdfdfdfbd',
+    '.......bb......'
   ];
 
-  var ANGLER_FRAMES = [sp(ANGLER_A), sp(ANGLER_B)];
-  var LANTERN_FRAMES = [sp(LANTERN_A), sp(LANTERN_B)];
+  /* ================== 格陵兰鲨（Somniosus microcephalus，62 × 17，远景低透明度） ================== */
+
+  var GREENLAND_PAL = { a: '#4b5563', b: '#576272', c: '#647080', d: '#727f90', e: '#808e9e', f: '#909eae', g: '#a0aebc', h: '#b2bfc9', i: '#c3cfd8', j: '#d4dee6', E: '#e4f4ff' };
+  var GREENLAND_ROWS = [
+    '..............................fef.............................',
+    '..............................ffffc...........................',
+    'c............................feeefdc..........................',
+    'eccb.........................fdeddedaaaaaaaaaab...............',
+    '.ddecb..........fdcb........dbaabbaaaaabbbbbaaabbaab..........',
+    '..eefeca........dcccdbaaaaabaaabbbbccccccccccccbbabbbbbbb.....',
+    '...eegfdcb.....ecdbbaaabbbbcccddccdddddcccccccaaaabcccccbbbbb.',
+    '....feggeedb..baababbbccccddedeeeeeeddddcccbabcbbccccccEdbddee',
+    '.....eehgfdcccccdddeddeeeeeeffeffeeeddcbbbaacccdcdecdddddeghhf',
+    '.....ecdhhhhgggfgggfggggggggffffffedddcbbbbbbefeeefdfffggiihg.',
+    '......dbfhihghgghhhhhhhhgffffffffeeedeeeeeecaacdeefggiiiihf...',
+    '......dddfg..........ggffgffhhhhhhhihhhhhgdaaaabfhiihijihg....',
+    '.....fddec............fefgfhiiiijjjjjjjjifcaaaadghhgggf.......',
+    '......e................fddff.ggghhiiijjiigcaaacdf.............',
+    '........................ee...............gdbab................',
+    '..........................................eccc................',
+    '..........................................ge..................'
+  ];
+
+  // 大王乌贼（Architeuthis dux，48 × 15，外套膜与宽大菱形箭头尾鳍朝右，展开腕足与两条带棒端长触腕朝左拖曳）
+  var SQUID_PAL = { d: '#7a222c', r: '#b83842', m: '#d9585e', p: '#eb8a88', s: '#f5bdb8', w: '#fce4df', K: '#14121c', W: '#f0f8ff' };
+  var SQUID_ROWS = [
+    '..rrr....mmmmm..................................',
+    '.rppppmmm.....mr................................',
+    'pp..............rr......................rr......',
+    '......d...drrrrr..r....................rmmr.....',
+    '.......ddd......rrrr.......rrrrrrrrr..rmppmr....',
+    '............rrrm...rrrrrr.rppppppppprrrrpppmrr..',
+    '.......ddddr....mmmmmmpWmrmssssssssspppprrrpmmr.',
+    '.....................mmKmrmwwwwwwwwwwwwwppppppmr',
+    '.......ddddr....mmmmmmmmmdmpppppppppppppdddpmmr.',
+    '............rrrm...rrdddd.rpppppppppddddpppmrr..',
+    '.......ddd......rrrd.......ddddddddd..rmppmr....',
+    '......d...drrrrr..d....................rmmr.....',
+    'mm..............dd......................rr......',
+    '.dmmmmrrr.....rd................................',
+    '..ddd....rrrrr..................................'
+  ];
+
+  // 活体动态精灵：逐像素驱动尾鳍摆波、背鳍/臀鳍起伏与胸鳍划水，
+  // 盲测标本导出时传 { straight: true } 即绘制静态原图，零退化。
+  var ANGLER_LIVING = Holo.makeLivingSprite(ANGLER_A, P, {
+    tail: { cols: 7, amp: 1.5, waveLen: 2.1, power: 1.25, swayX: 0.6 },
+    dorsal: { x0: 5, x1: 14, yMax: 2, amp: 0.85, freq: 1.55, step: 0.26, swayX: 0.7 },
+    pecFin: { x: 10, y: 7, len: 3, color: '#3d5c94', shade: '#24365e', hi: '#7fc4ff', freq: 1.85, baseAngle: 2.55, sweep: 0.78 },
+    // 伏击呼吸时下颌以口角(x=11)为轴前张微动，无缝隙不断裂
+    transform: function (x, y, phase, ampScale) {
+      if (x >= 12 && y >= 7) {
+        var jf = (x - 11) / 7;
+        return [0, Math.round(Math.max(0, Math.sin(phase * 0.5)) * 1.25 * ampScale * jf)];
+      }
+      return null;
+    }
+  });
+  var LANTERN_LIVING = Holo.makeLivingSprite(LANTERN_A, LANTERN_PAL, {
+    tail: { cols: 5, amp: 1.05, waveLen: 1.6, power: 1.15 },
+    dorsal: { x0: 7, x1: 11, yMax: 0, amp: 0.7, freq: 1.8, step: 0.35 },
+    anal: { x0: 7, x1: 8, yMin: 4, amp: 0.7, freq: 1.8, step: 0.4 },
+    pecFin: { x: 10, y: 3, len: 2, color: '#7d92aa', shade: '#303846', hi: '#d8eeff', freq: 2.2, baseAngle: 2.45, sweep: 0.78 }
+  });
+  var GREENLAND_LIVING = Holo.makeLivingSprite(GREENLAND_ROWS, GREENLAND_PAL, {
+    tail: { cols: 20, amp: 2.4, waveLen: 2.6, power: 1.35, swayX: 0.9 },
+    dorsal: { x0: 15, x1: 36, yMax: 4, amp: 1.0, freq: 1.2, step: 0.2, swayX: 1.0 },
+    anal: { x0: 21, x1: 29, yMin: 12, amp: 0.9, freq: 1.2, step: 0.25, swayX: 0.8 },
+    pectoral: { x0: 39, x1: 48, y0: 13, y1: 16, dx: 2.3, dy: 1.3, freq: 1.15, phaseOff: 0.7 }
+  });
 
   /* ============================== 玄武岩海床与热液口 ============================== */
 
@@ -102,7 +203,59 @@
     }
   }
 
-  /** 宽屏深海玄武岩尖脊、热液烟囱与荧光菌斑，只画一次。 */
+  /** 125m 极远景（z=0）：深渊远山海脊与隐约热液柱剪影。 */
+  function buildFarAbyss(rng) {
+    var cv = Holo.el('canvas');
+    cv.width = W; cv.height = H;
+    var g = cv.getContext('2d');
+    g.globalAlpha = 0.34;
+    ridge(g, rng, 60, 22, 30);
+    ridge(g, rng, 102, 16, 24);
+    ridge(g, rng, 134, 24, 32);
+    // 远山零星幽蓝微光点
+    var farDots = [[58, 86], [63, 90], [101, 90], [133, 84], [137, 89]];
+    for (var i = 0; i < farDots.length; i++) {
+      g.fillStyle = i % 2 === 0 ? '#4e78c8' : '#7a52b8';
+      g.fillRect(farDots[i][0], farDots[i][1], 1, 1);
+    }
+    g.globalAlpha = 1;
+    return cv;
+  }
+
+  /** 64m 远中景（z=1）：远中景暗玄武岩尖峰与幽紫矿物光斑。 */
+  function buildMidFarAbyss(rng) {
+    var cv = Holo.el('canvas');
+    cv.width = W; cv.height = H;
+    var g = cv.getContext('2d');
+    g.globalAlpha = 0.50;
+    ridge(g, rng, 52, 14, 18);
+    ridge(g, rng, 94, 12, 16);
+    ridge(g, rng, 160, 15, 20);
+    var midDots = [[51, 92], [54, 95], [93, 93], [159, 90], [163, 94]];
+    for (var i = 0; i < midDots.length; i++) {
+      g.fillStyle = i % 2 === 0 ? '#38c8ff' : '#a864ff';
+      g.fillRect(midDots[i][0], midDots[i][1], 1, 1);
+    }
+    g.globalAlpha = 1;
+    return cv;
+  }
+
+  /** 1m 近景（z=4）：左右底角贴近镜头的玄武岩崖角与亮蓝荧光晶簇。 */
+  function buildNearAbyss(rng) {
+    var cv = Holo.el('canvas');
+    cv.width = W; cv.height = H;
+    var g = cv.getContext('2d');
+    ridge(g, rng, 9, 17, 22);
+    ridge(g, rng, 183, 18, 22);
+    var nearDots = [[7, 90], [11, 94], [14, 97], [181, 88], [185, 93], [178, 96]];
+    for (var i = 0; i < nearDots.length; i++) {
+      g.fillStyle = i % 2 === 0 ? '#3ef2ff' : '#ff6ee8';
+      g.fillRect(nearDots[i][0], nearDots[i][1], 1, 1);
+    }
+    return cv;
+  }
+
+  // 27m 主景（z=2）：宽屏深海玄武岩尖脊、热液烟囱与荧光菌斑，只画一次。
   function buildFloor(rng) {
     var cv = Holo.el('canvas');
     cv.width = W;
@@ -129,16 +282,30 @@
     return cv;
   }
 
-  // 热液口旁微发光的深海管虫丛（轻微摇曳）
+  // 热液口旁微发光的深海管虫丛（分布在 27m 与 1m 层）
   var TUBEWORMS = [
-    { x: 37, h: 7, ph: 0.4 }, { x: 40, h: 9, ph: 1.8 }, { x: 42, h: 6, ph: 3.1 },
-    { x: 138, h: 8, ph: 1.1 }, { x: 141, h: 10, ph: 2.5 }, { x: 144, h: 6, ph: 4.0 }
+    { z: 2, alpha: 0.85, x: 37,  h: 7,  ph: 0.4 }, { z: 2, alpha: 0.85, x: 40,  h: 9,  ph: 1.8 }, { z: 2, alpha: 0.85, x: 42,  h: 6, ph: 3.1 },
+    { z: 2, alpha: 0.85, x: 138, h: 8,  ph: 1.1 }, { z: 2, alpha: 0.85, x: 141, h: 10, ph: 2.5 }, { z: 2, alpha: 0.85, x: 144, h: 6, ph: 4.0 },
+    { z: 4, alpha: 1.00, x: 18,  h: 9,  ph: 0.9 }, { z: 4, alpha: 1.00, x: 21,  h: 7,  ph: 2.3 },
+    { z: 4, alpha: 1.00, x: 172, h: 10, ph: 1.6 }, { z: 4, alpha: 1.00, x: 175, h: 7,  ph: 3.4 }
   ];
 
-  function drawTubeworms(g, t) {
+  // 深海发光海鞭（分布在 125m / 64m / 8m 层，保证五个景深层皆有景物）
+  var SEAWHIPS = [
+    { z: 0, alpha: 0.34, yOff: -8, x: 78,  h: 11, ph: 0.5, c: ['#203666', '#4576b8'] },
+    { z: 0, alpha: 0.34, yOff: -8, x: 116, h: 10, ph: 2.1, c: ['#382466', '#724eb8'] },
+    { z: 1, alpha: 0.50, yOff: -5, x: 64,  h: 13, ph: 1.2, c: ['#1f507a', '#48b8ff'] },
+    { z: 1, alpha: 0.50, yOff: -5, x: 126, h: 12, ph: 2.9, c: ['#4c287a', '#b66eff'] },
+    { z: 3, alpha: 0.88, yOff: -1, x: 86,  h: 14, ph: 0.8, c: ['#1e6f94', '#54f2ff'] },
+    { z: 3, alpha: 0.88, yOff: -1, x: 110, h: 13, ph: 2.4, c: ['#6e288c', '#ff70e8'] }
+  ];
+
+  function drawTubewormsAt(g, z, t) {
     for (var i = 0; i < TUBEWORMS.length; i++) {
       var w = TUBEWORMS[i];
+      if (w.z !== z) continue;
       var base = Math.round(surf(w.x)) - 2;
+      g.globalAlpha = w.alpha;
       for (var j = 0; j < w.h; j++) {
         var f = j / w.h;
         var sx = Math.round(w.x + Math.sin(t * 1.4 + w.ph + j * 0.25) * f * 1.2);
@@ -146,44 +313,73 @@
         g.fillStyle = j >= w.h - 2 ? '#ff4a6e' : (j === w.h - 3 ? '#c8e4ff' : '#4a627d');
         g.fillRect(sx, sy, 1, 1);
       }
+      g.globalAlpha = 1;
+    }
+  }
+
+  function drawSeawhipsAt(g, z, t) {
+    for (var i = 0; i < SEAWHIPS.length; i++) {
+      var s = SEAWHIPS[i];
+      if (s.z !== z) continue;
+      var base = Math.round(surf(s.x)) + s.yOff;
+      g.globalAlpha = s.alpha;
+      for (var j = 0; j < s.h; j++) {
+        var f = j / s.h;
+        var sx = Math.round(s.x + Math.sin(t * 1.3 + s.ph - j * 0.28) * f * f * 3.0);
+        var sy = base - j;
+        var tipPulse = j >= s.h - 2 && Math.sin(t * 3.2 + s.ph) > 0.2;
+        g.fillStyle = tipPulse ? '#e8ffff' : (f > 0.6 ? s.c[1] : s.c[0]);
+        g.fillRect(sx, sy, 1, 1);
+      }
+      g.globalAlpha = 1;
     }
   }
 
   /* ============================== 发光水母 ============================== */
 
-  function makeJelly(rng, x, y, r, pal) {
-    // 越大的水母脉动越缓慢沉稳，小水母更轻盈活跃
+  function makeJelly(rng, x, y, r, pal, depth) {
     var rate = r >= 7 ? rng.range(1.25, 1.5) : rng.range(1.85, 2.25);
-    var drift = r >= 7 ? 1.8 : 2.6;
+    var drift = r >= 7 ? 2.1 : 2.8;
     return {
       x: x, y: y, r: r, pal: pal,
-      vx: rng.range(-drift, drift), vy: 0,
+      depth: depth || Holo.pickDepth(rng),
+      vx: rng.sign() * rng.range(drift * 0.7, drift), vy: 0,
       drift: drift,
       phase: rng() * TAU,
       rate: rate,
-      sway: rng() * TAU
+      sway: rng() * TAU,
+      alpha: 1
     };
   }
 
-  function updateJelly(j, dt, t) {
-    j.phase += dt * j.rate;
+  function updateJelly(j, dt, t, rng) {
+    var d = j.depth;
+    j.phase += dt * j.rate * (0.65 + 0.35 * d.speed);
     var beat = Math.sin(j.phase);
     var thrust = beat > 0.25 ? (beat - 0.25) * (j.r >= 7 ? 7.2 : 9.2) : -1.7;
     j.vy += (thrust - j.vy * 2.2) * dt;
-    j.y -= j.vy * dt;
-    j.x += (j.vx + Math.sin(t * 0.65 + j.sway) * 1.3) * dt;
+    j.y -= j.vy * d.speed * dt;
+    j.x += (j.vx + Math.sin(t * 0.65 + j.sway) * 1.1) * d.speed * dt;
 
-    if (j.x < X_MIN + j.r + 4) { j.x = X_MIN + j.r + 4; j.vx = Math.abs(j.vx) || j.drift * 0.7; }
-    if (j.x > X_MAX - j.r - 4) { j.x = X_MAX - j.r - 4; j.vx = -(Math.abs(j.vx) || j.drift * 0.7); }
     if (j.y < 14) { j.y = 14; j.vy = -1.1; }
     if (j.y > 68) { j.y = 68; j.vy = 2.4; }
+
+    var sw = (j.r * 2 + 4) * d.scale;
+    if ((j.vx > 0 && j.x - sw * 0.5 > W + 6) || (j.vx < 0 && j.x + sw * 0.5 < -6)) {
+      j.depth = Holo.pickDepth(rng);
+      var nd = j.depth;
+      var dir = rng.sign();
+      var nsw = (j.r * 2 + 4) * nd.scale;
+      j.vx = dir * rng.range(j.drift * 0.7, j.drift);
+      j.x = dir > 0 ? -nsw * 0.5 - 4 : W + nsw * 0.5 + 4;
+      j.y = rng.range(16, 56);
+    }
   }
 
-  function drawJelly(g, j, t) {
+  function drawJellyCore(g, j, cx, cy, t) {
     var beat = Math.sin(j.phase);
-    var rx = j.r * (1 - 0.16 * beat);
-    var ry = j.r * (0.72 + 0.18 * beat);
-    var cx = Math.round(j.x), cy = Math.round(j.y);
+    var rx = j.r * (1 - 0.21 * beat);
+    var ry = j.r * (0.70 + 0.22 * beat);
     var pulse = (t * 1.5 + j.sway) % 1;
 
     var irx = Math.ceil(rx), iry = Math.ceil(ry);
@@ -213,7 +409,7 @@
       var tlen = Math.round(len * (k % 2 === 0 ? 1 : 0.78));
       for (var i = 1; i <= tlen; i++) {
         var f = i / tlen;
-        var sw = Math.sin(t * 2.6 + j.sway + k * 1.1 - i * 0.32) * (1.2 + f * 2.5);
+        var sw = Math.sin(t * 2.9 + j.sway + k * 1.1 - i * 0.34) * (1.4 + f * 3.0);
         var tx = Math.round(cx + ox + sw);
         var ty = cy + 1 + i;
         var twave = Math.max(0, 1 - Math.abs(f - pulse) * 3.5);
@@ -224,36 +420,55 @@
     }
   }
 
+  function drawJelly(g, j, t) {
+    if (j.straight) {
+      g.globalAlpha = j.alpha == null ? 1 : j.alpha;
+      drawJellyCore(g, j, Math.round(j.x), Math.round(j.y), t);
+      g.globalAlpha = 1;
+      return;
+    }
+    var d = j.depth || Holo.DEPTH_LAYERS[4];
+    var bw = j.r * 2 + 10, bh = j.r * 3 + 12;
+    var left = j.x - (bw * 0.5) * d.scale;
+    var top = j.y - (j.r + 3) * d.scale;
+    var fade = Holo.edgeFade(left, bw * d.scale, W, 24);
+    Holo.drawScaledLayer(g, left, top, bw, bh, 2, d.scale, d.alpha * fade, function (ctx, ox, oy) {
+      drawJellyCore(ctx, j, Math.round(ox + bw * 0.5), Math.round(oy + j.r + 3), t);
+    });
+  }
+
   /* ================================ 鮟鱇鱼 ================================ */
 
-  function makeAngler(rng, x, y, speed, yMin, yMax) {
+  function makeAngler(rng, x, y, speed, yMin, yMax, depth) {
     return {
       x: x, y: y, dir: rng.sign(), speed: speed,
+      depth: depth || Holo.pickDepth(rng),
       yMin: yMin, yMax: yMax,
       phase: rng() * TAU, bob: rng() * TAU,
       targetY: y, targetT: rng.range(3, 6),
-      turnT: rng.range(10, 18), turn: 0, turned: false
+      turnT: rng.range(12, 24), turn: 0, turned: false
     };
   }
 
   function updateAngler(a, dt, rng) {
+    var d = a.depth;
+    var sw = ANGLER_LIVING.w * d.scale;
     a.targetT -= dt;
     if (a.targetT <= 0) {
       a.targetT = rng.range(3.5, 7);
       a.targetY = rng.range(a.yMin, a.yMax);
     }
-    a.y += (a.targetY - a.y) * Math.min(1, dt * 0.6);
+    a.y += (a.targetY - a.y) * Math.min(1, dt * 0.6 * d.speed);
 
     if (a.turn <= 0) {
       a.turnT -= dt;
-      var atEdge = (a.dir > 0 && a.x + 20 > X_MAX - 6) || (a.dir < 0 && a.x < X_MIN + 6);
-      if (atEdge || a.turnT <= 0) {
+      if (a.turnT <= 0 && a.x > 30 && a.x + sw < W - 30) {
         a.turn = TURN;
-        a.turnT = rng.range(10, 19);
+        a.turnT = rng.range(14, 26);
       }
     }
 
-    var v = a.speed;
+    var v = a.speed * d.speed;
     if (a.turn > 0) {
       a.turn -= dt;
       var p = 1 - Math.max(0, a.turn) / TURN;
@@ -263,31 +478,47 @@
       a.turned = false;
     }
     a.x += a.dir * v * dt;
-    a.phase += dt * (3.6 + Math.abs(v) * 0.35);
+    a.phase += dt * (3.0 * (0.65 + 0.35 * d.speed) + Math.abs(v) * 0.35);
+
+    // 游出画幅渐隐消失后，重抽新的 1m~125m 固定景深层入场
+    if ((a.dir > 0 && a.x > W + 6) || (a.dir < 0 && a.x + sw < -6)) {
+      a.depth = Holo.pickDepth(rng);
+      a.dir = rng.sign();
+      var nsw = ANGLER_LIVING.w * a.depth.scale;
+      a.x = a.dir > 0 ? -nsw - 4 : W + 4;
+      a.y = rng.range(a.yMin, a.yMax);
+      a.targetY = a.y;
+      a.turn = 0;
+      a.turned = false;
+      a.turnT = rng.range(12, 24);
+    }
   }
 
-  function drawAngler(g, a, t) {
-    var frame = Math.floor(a.phase / Math.PI) % 2;
-    var spr = ANGLER_FRAMES[frame];
-    var sx = 1;
-    if (a.turn > 0) {
-      var p = 1 - Math.max(0, a.turn) / TURN;
-      sx = Math.max(0.14, Math.abs(Math.cos(p * Math.PI)));
-    }
-    var y = a.y + Math.sin(t * 1.3 + a.bob) * 1.1;
-    spr.draw(g, a.x, y, { flipX: a.dir < 0, scaleX: sx });
+  function drawAnglerCore(g, a, ox, oy, sx, t) {
+    ANGLER_LIVING.draw(g, ox, oy, {
+      flipX: a.dir < 0,
+      scaleX: sx,
+      phase: a.phase,
+      straight: !!a.straight
+    });
     if (sx < 0.85) return;
 
-    var w = spr.w;
+    var w = ANGLER_LIVING.w;
     function at(xi, yi) {
-      return [Math.round(a.x + (a.dir > 0 ? xi : w - 1 - xi)), Math.round(y + yi)];
+      return [Math.round(ox + (a.dir > 0 ? xi : w - 1 - xi)), Math.round(oy + yi)];
     }
+    var swayX = a.straight ? 0 : Math.sin(t * 2.9 + a.bob) * 1.7;
+    var swayY = a.straight ? 0 : Math.cos(t * 2.2 + a.bob) * 0.9;
     g.fillStyle = '#7fc4ff';
-    [at(10, -1), at(11, -2), at(12, -3), at(13, -4)].forEach(function (q) { g.fillRect(q[0], q[1], 1, 1); });
+    for (var seg = 1; seg <= 4; seg++) {
+      var sf = seg / 4;
+      var rp = at(10 + seg + swayX * sf * sf * 0.65, -seg + swayY * sf * sf * 0.5);
+      g.fillRect(rp[0], rp[1], 1, 1);
+    }
 
-    var bulb = at(15 + Math.round(Math.sin(t * 2.6 + a.bob)), -4);
-    var glow = 0.6 + 0.4 * Math.sin(t * 4.2 + a.bob);
-    g.fillStyle = mix('#2a1800', '#ff9e24', glow * 0.6);
+    var bulb = at(15 + swayX, -4 + swayY);
+    var glow = 0.55 + 0.45 * Math.sin(t * 4.4 + a.bob);
+    g.fillStyle = mix('#2a1800', '#ff9e24', glow * 0.65);
     g.fillRect(bulb[0] - 2, bulb[1], 1, 1);
     g.fillRect(bulb[0] + 2, bulb[1], 1, 1);
     g.fillRect(bulb[0], bulb[1] - 2, 1, 1);
@@ -298,13 +529,101 @@
     g.fillRect(bulb[0], bulb[1], 1, 1);
   }
 
+  function drawAngler(g, a, t) {
+    var sx = 1;
+    if (a.turn > 0) {
+      var p = 1 - Math.max(0, a.turn) / TURN;
+      sx = Math.max(0.14, Math.abs(Math.cos(p * Math.PI)));
+    }
+    var y = a.y + (a.straight ? 0 : Math.sin(t * 1.3 + a.bob) * 1.1);
+    if (a.straight) {
+      drawAnglerCore(g, a, a.x, y, sx, t);
+      return;
+    }
+    var d = a.depth || Holo.DEPTH_LAYERS[4];
+    var fade = Holo.edgeFade(a.x, ANGLER_LIVING.w * d.scale, W, 24);
+    Holo.drawScaledLayer(g, a.x, y, ANGLER_LIVING.w, ANGLER_LIVING.h, 8, d.scale, d.alpha * fade, function (ctx, ox, oy) {
+      drawAnglerCore(ctx, a, ox, oy, sx, t);
+    });
+  }
+
+  /* ============================ 格陵兰鲨（五层任意景深巡游） ============================ */
+
+  function makeGreenland(rng, depth) {
+    var d = depth || Holo.pickDepth(rng);
+    var dir = rng.sign();
+    var sw = 62 * d.scale;
+    return {
+      x: dir > 0 ? rng.range(-sw - 12, -sw - 4) : rng.range(W + 4, W + 20),
+      y: rng.range(16, 46),
+      dir: dir,
+      depth: d,
+      speed: 3.4 * rng.range(0.9, 1.1),
+      alpha: 1,
+      phase: rng() * TAU,
+      bob: rng() * TAU,
+      targetY: rng.range(16, 46),
+      targetT: rng.range(6, 12)
+    };
+  }
+
+  function updateGreenland(s, dt, rng) {
+    var d = s.depth;
+    var sw = 62 * d.scale;
+    s.y += (s.targetY - s.y) * Math.min(1, dt * 0.22 * d.speed);
+    s.targetT -= dt;
+    if (s.targetT <= 0) {
+      s.targetT = rng.range(8, 16);
+      s.targetY = rng.range(14, 46);
+    }
+    s.x += s.dir * s.speed * d.speed * dt;
+    s.phase += dt * (1.8 + 0.8 * d.speed);
+
+    // 完全游出边界渐隐后，重抽新的 1m~125m 固定景深层再入场
+    if ((s.dir > 0 && s.x > W + 8) || (s.dir < 0 && s.x + sw < -8)) {
+      s.depth = Holo.pickDepth(rng);
+      s.dir = rng.sign();
+      var nsw = 62 * s.depth.scale;
+      s.x = s.dir > 0 ? -nsw - 6 : W + 6;
+      s.y = rng.range(14, 44);
+      s.targetY = s.y;
+    }
+  }
+
+  function drawGreenland(g, s, t) {
+    var y = s.y + (s.straight ? 0 : Math.sin(t * 0.55 + s.bob) * 1.4);
+    if (s.straight) {
+      g.globalAlpha = s.alpha == null ? 1 : s.alpha;
+      GREENLAND_LIVING.draw(g, s.x, y, { flipX: s.dir < 0, phase: s.phase, straight: true });
+      g.globalAlpha = 1;
+      return;
+    }
+    var d = s.depth || Holo.DEPTH_LAYERS[1];
+    var fade = Holo.edgeFade(s.x, 62 * d.scale, W, 26);
+    Holo.drawScaledLayer(g, s.x, y, 62, 17, 5, d.scale, d.alpha * fade, function (ctx, ox, oy) {
+      GREENLAND_LIVING.draw(ctx, ox, oy, {
+        flipX: s.dir < 0,
+        phase: s.phase
+      });
+    });
+  }
+
   /* ============================== 灯笼鱼群 ============================== */
 
-  function makeSchool(rng, n) {
-    var s = { tx: CX, ty: 44, timer: 0, lx: CX, ly: 44, lvx: 0, lvy: 0, fish: [] };
+  function makeSchool(rng, n, depth) {
+    var d = depth || Holo.pickDepth(rng);
+    var s = {
+      depth: d,
+      tx: CX, ty: 44, timer: 0,
+      lx: CX, ly: 44, lvx: 0, lvy: 0,
+      passT: rng.range(12, 22),
+      exitDir: 0,
+      fish: []
+    };
     for (var i = 0; i < n; i++) {
       s.fish.push({
-        x: CX + rng.range(-16, 16), y: 44 + rng.range(-7, 7), vx: rng.range(-5, 5), vy: 0,
+        x: CX + rng.range(-16, 16) * d.scale, y: 44 + rng.range(-7, 7) * d.scale,
+        vx: rng.range(-5, 5) * d.speed, vy: 0,
         ox: rng.range(-15, 15), oy: rng.range(-6, 6), phase: rng() * TAU
       });
     }
@@ -312,29 +631,45 @@
   }
 
   function updateSchool(s, dt, rng) {
-    s.timer -= dt;
-    if (s.timer <= 0) {
-      s.timer = rng.range(1.8, 3.6);
-      var a = rng() * TAU, r = Math.sqrt(rng());
-      s.tx = CX + Math.cos(a) * r * 66;
-      s.ty = 44 + Math.sin(a) * r * 16;
+    var d = s.depth;
+    if (s.exitDir === 0) {
+      s.passT -= dt;
+      if (s.passT <= 0) {
+        s.exitDir = rng.sign();
+        s.tx = s.exitDir > 0 ? W + 34 : -34;
+        s.ty = clamp(s.ly + rng.range(-10, 10), 22, 66);
+      } else {
+        s.timer -= dt;
+        if (s.timer <= 0) {
+          s.timer = rng.range(1.8, 3.6);
+          var a = rng() * TAU, r = Math.sqrt(rng());
+          s.tx = clamp(CX + Math.cos(a) * r * 66, 26, W - 26);
+          s.ty = clamp(44 + Math.sin(a) * r * 16, 22, 66);
+        }
+      }
     }
-    s.lvx += (s.tx - s.lx) * dt * 4.2 - s.lvx * dt * 1.1;
-    s.lvy += (s.ty - s.ly) * dt * 4.2 - s.lvy * dt * 1.1;
+
+    var leadMax = 16 * d.speed;
+    s.lvx += (s.tx - s.lx) * dt * 4.2 * d.speed - s.lvx * dt * 1.1;
+    s.lvy += (s.ty - s.ly) * dt * 4.2 * d.speed - s.lvy * dt * 1.1;
     var lv = Math.hypot(s.lvx, s.lvy);
-    if (lv > 16) { s.lvx *= 16 / lv; s.lvy *= 16 / lv; }
+    if (lv > leadMax) { s.lvx *= leadMax / lv; s.lvy *= leadMax / lv; }
     s.lx += s.lvx * dt;
     s.ly += s.lvy * dt;
 
-    var fs = s.fish;
+    var maxV = 23 * d.speed;
+    var minV = 7 * d.speed;
+    var sep2 = 32 * d.scale * d.scale;
+    var fs = s.fish, allOut = true;
     for (var i = 0; i < fs.length; i++) {
       var f = fs[i];
-      var ax = (s.lx + f.ox - f.x) * 5, ay = (s.ly + f.oy - f.y) * 5;
+      var ax = (s.lx + f.ox * d.scale - f.x) * 5 * d.speed;
+      var ay = (s.ly + f.oy * d.scale - f.y) * 5 * d.speed;
       for (var j = 0; j < fs.length; j++) {
         if (j === i) continue;
         var o = fs[j], dx = f.x - o.x, dy = f.y - o.y, d2 = dx * dx + dy * dy;
-        if (d2 < 32 && d2 > 0.01) {
-          var push = (32 - d2) / 32 * 115 / d2;
+        if (d2 < sep2 && d2 > 0.01) {
+          var push = (sep2 - d2) / sep2 * 115 * d.scale * d.speed / d2;
           ax += dx * push;
           ay += dy * push;
         }
@@ -342,11 +677,34 @@
       f.vx += ax * dt;
       f.vy += ay * dt;
       var spv = Math.hypot(f.vx, f.vy);
-      if (spv > 23) { f.vx *= 23 / spv; f.vy *= 23 / spv; }
-      else if (spv < 7 && spv > 0.01) { f.vx *= 7 / spv; f.vy *= 7 / spv; }
+      if (spv > maxV) { f.vx *= maxV / spv; f.vy *= maxV / spv; }
+      else if (spv < minV && spv > 0.01) { f.vx *= minV / spv; f.vy *= minV / spv; }
       f.x += f.vx * dt;
       f.y += f.vy * dt;
-      f.phase += dt * (7.5 + spv * 0.52);
+      f.phase += dt * (6.5 * (0.65 + 0.35 * d.speed) + spv * 0.52);
+      if (s.exitDir > 0 ? f.x < W + 16 : f.x > -16) allOut = false;
+    }
+
+    // 整群游出边界渐隐后，重抽新的 1m~125m 固定景深层再整群淡入
+    if (s.exitDir !== 0 && allOut) {
+      s.depth = Holo.pickDepth(rng);
+      var nd = s.depth;
+      var enterFrom = rng.sign();
+      var sx0 = enterFrom > 0 ? -18 : W + 18;
+      var sy0 = rng.range(24, 62);
+      s.lx = sx0; s.ly = sy0;
+      s.lvx = enterFrom * 11 * nd.speed; s.lvy = 0;
+      s.tx = clamp(CX + rng.range(-40, 40), 34, W - 34);
+      s.ty = sy0;
+      s.exitDir = 0;
+      s.passT = rng.range(12, 22);
+      s.timer = rng.range(2.0, 3.6);
+      for (i = 0; i < fs.length; i++) {
+        fs[i].x = sx0 + fs[i].ox * nd.scale * 0.8;
+        fs[i].y = sy0 + fs[i].oy * nd.scale * 0.8;
+        fs[i].vx = enterFrom * 10 * nd.speed;
+        fs[i].vy = 0;
+      }
     }
   }
 
@@ -369,24 +727,29 @@
         if (idx === vc.lastIdx) idx = 1 - idx;
         vc.lastIdx = idx;
         var dir = rng.sign();
+        var depth = Holo.pickDepth(rng);
         if (idx === 0) {
-          // 皇带鱼（Giant Oarfish）：54 像素长银色丝带 + 猩红背鳍冠，缓慢波浪游动
+          // 皇带鱼（Giant Oarfish）：54px 丝带 + 猩红背鳍冠，在任意 1m~125m 图层经过
+          var ow = 54 * depth.scale;
           vc.active = {
             type: 'oarfish',
+            depth: depth,
             dir: dir,
-            x: dir > 0 ? -58 : W + 4,
+            x: dir > 0 ? -ow - 6 : W + 6,
             baseY: rng.range(18, 44),
-            speed: 5.0 * rng.range(0.92, 1.08),
+            speed: 5.4 * rng.range(0.92, 1.08),
             age: 0,
             ph: rng() * TAU
           };
         } else {
-          // 发光大王乌贼（Giant Squid）：间歇喷水推进 + 躯干荧光脉动
+          // 发光大王乌贼（Giant Squid）：喷水推进，在任意 1m~125m 图层经过
+          var sqw = 48 * depth.scale;
           vc.active = {
             type: 'squid',
+            depth: depth,
             dir: dir,
-            x: dir > 0 ? -42 : W + 4,
-            baseY: rng.range(24, 58),
+            x: dir > 0 ? -sqw - 6 : W + 6,
+            baseY: rng.range(22, 54),
             speed: 7.4 * rng.range(0.92, 1.08),
             age: 0,
             ph: rng() * TAU
@@ -396,16 +759,17 @@
       return;
     }
 
+    var d = v.depth;
     v.age += dt;
     if (v.type === 'squid') {
-      // 乌贼喷水推进节奏：收缩时加速前冲，回弹时缓慢滑行
       var jet = 0.55 + 0.9 * Math.pow(Math.max(0, Math.sin(v.age * 2.1 + v.ph)), 2);
-      v.x += v.dir * v.speed * jet * dt;
+      v.x += v.dir * v.speed * jet * d.speed * dt;
     } else {
-      v.x += v.dir * v.speed * dt;
+      v.x += v.dir * v.speed * d.speed * dt;
     }
 
-    if ((v.dir > 0 && v.x > W + 16) || (v.dir < 0 && v.x < -64)) {
+    var vw = (v.type === 'oarfish' ? 54 : 48) * d.scale;
+    if ((v.dir > 0 && v.x > W + 10) || (v.dir < 0 && v.x + vw < -10)) {
       vc.active = null;
       vc.wait = rng.range(18, 30);
     }
@@ -446,81 +810,65 @@
         g.fillRect(sx, sy + 2, 1, 1);
       }
 
-      // 头部大眼与招牌向后飘拂的鲜红冠缨
+      // 头部大眼、招牌飘拂的猩红双缕冠缨与颔下飘逸红须（腹鳍长丝）
       if (i === 1) {
         g.fillStyle = '#ffd95e';
         g.fillRect(sx, sy + 1, 1, 1);
       }
       if (i === 2) {
-        for (var p = 1; p <= 6; p++) {
+        for (var p = 1; p <= 7; p++) {
           var px = sx - v.dir * p;
-          var py = sy - 1 - Math.round(p * 0.75 + Math.sin(t * 3.4 - p * 0.5) * 0.8);
+          var py = sy - 1 - Math.round(p * 0.72 + Math.sin(t * 4.2 - p * 0.62 + v.ph) * (0.6 + p * 0.22));
           g.fillStyle = p > 4 ? '#ff8fa3' : '#ff2e4c';
           g.fillRect(px, py, 1, 1);
+        }
+        // 颔下飘拂的鲜红桨状腹鳍长丝（随水流波浪摆动）
+        if (!v.straight) {
+          for (var q = 1; q <= 5; q++) {
+            var qx = sx - v.dir * q;
+            var qy = sy + 3 + Math.round(q * 0.65 + Math.sin(t * 4.6 - q * 0.7 + v.ph + 1.2) * (0.5 + q * 0.25));
+            g.fillStyle = q >= 4 ? '#ff8fa3' : '#ff364f';
+            g.fillRect(qx, qy, 1, 1);
+          }
         }
       }
     }
   }
 
-  /** 深海发光大王乌贼：菱形尾鳍 + 纺锤外套膜（带生物荧光脉冲）+ 大眼 + 拖曳腕足与两条长触腕。 */
+  /** 深海大王乌贼（48×15）：喷水收缩推进 + 宽大菱形箭头尾鳍波动 + 8 条腕足与 2 条长触腕大波浪飘曳。 */
   function drawGiantSquid(g, v, t) {
-    // 乌贼喷水前进时尖端（外套膜尾部）朝前，触腕在后拖曳
-    var dir = v.dir;
-    var baseX = Math.round(v.x + (dir > 0 ? 34 : 0)); // 外套膜尖端位置
-    var cy = Math.round(v.baseY + Math.sin(v.age * 1.4 + v.ph) * 2.0);
-    var pulse = (t * 1.8 + v.ph) % 1;
-
-    // 1) 外套膜 + 菱形尾鳍（沿 -dir 方向延展 16 像素）
-    for (var i = 0; i < 16; i++) {
-      var x = baseX - dir * i;
-      var halfH;
-      if (i < 5) halfH = Math.min(3, i);          // 菱形尾鳍展开
-      else if (i < 7) halfH = 1;                  // 鳍后收腰
-      else if (i < 14) halfH = 2;                 // 纺锤躯干
-      else halfH = 1;                             // 颈部收窄
-
-      var f = i / 15;
-      var wave = Math.max(0, 1 - Math.abs(f - pulse) * 3.8);
-      for (var dy = -halfH; dy <= halfH; dy++) {
-        var edge = Math.abs(dy) === halfH;
-        var col;
-        if (wave > 0.52 && !edge) col = '#a8f8ff';
-        else if (wave > 0.35 && edge) col = '#ff7ae6';
-        else if (edge) col = '#c24a8f';
-        else col = '#7a2564';
-        g.fillStyle = col;
-        g.fillRect(x, cy + dy, 1, 1);
-      }
-    }
-
-    // 2) 头部与发光大眼（i = 16..18）
-    for (var hi = 16; hi <= 18; hi++) {
-      var hx = baseX - dir * hi;
-      g.fillStyle = '#99347a';
-      g.fillRect(hx, cy - 1, 1, 3);
-    }
-    g.fillStyle = '#ffe566';
-    g.fillRect(baseX - dir * 17, cy - 1, 1, 1);
-    g.fillStyle = '#ffffff';
-    g.fillRect(baseX - dir * 17, cy, 1, 1);
-
-    // 3) 4 条起伏腕足 + 2 条更长的细触腕（向 -dir 后方拖曳）
-    var arms = [
-      { oy: -2, len: 13, amp: 1.5, ph: 0.2, club: false },
-      { oy: -1, len: 19, amp: 2.2, ph: 1.3, club: true },
-      { oy: 0,  len: 14, amp: 1.3, ph: 2.4, club: false },
-      { oy: 1,  len: 19, amp: 2.2, ph: 3.5, club: true },
-      { oy: 2,  len: 12, amp: 1.5, ph: 4.6, club: false }
-    ];
-    for (var k = 0; k < arms.length; k++) {
-      var ar = arms[k];
-      for (var j = 1; j <= ar.len; j++) {
-        var af = j / ar.len;
-        var ax = baseX - dir * (18 + j);
-        var ay = Math.round(cy + ar.oy + Math.sin(t * 3.6 + ar.ph - j * 0.32) * af * ar.amp);
-        if (af > 0.78 && !ar.club && (j & 1)) continue;
-        g.fillStyle = (ar.club && j >= ar.len - 2) ? '#ff9ee8' : (af < 0.5 ? '#c24a8f' : '#63c8ff');
-        g.fillRect(ax, ay, 1, 1);
+    var h = SQUID_ROWS.length, w = SQUID_ROWS[0].length;
+    var cy = v.straight ? v.baseY : (v.baseY + Math.sin(v.age * 1.4 + v.ph) * 2.2);
+    var jetSqueeze = v.straight ? 0 : Math.pow(Math.max(0, Math.sin(v.age * 2.1 + v.ph)), 2);
+    var pulse = (t * 1.7 + v.ph) % 1;
+    for (var col = 0; col < w; col++) {
+      var tentFrac = col < 21 ? (1 - col / 21) : 0;
+      var wave = (v.straight || !tentFrac) ? 0
+        : Math.round(Math.sin(t * 4.4 + v.ph - tentFrac * 3.8) * (0.6 + tentFrac * 2.2));
+      var sx = Math.round(v.x + (v.dir > 0 ? col : (w - 1 - col)));
+      var mantleGlow = (!v.straight && col >= 26 && col <= 41)
+        ? Math.max(0, 1 - Math.abs((col - 26) / 15 - pulse) * 4.2) : 0;
+      for (var row = 0; row < h; row++) {
+        var ch = SQUID_ROWS[row].charAt(col);
+        if (ch === '.') continue;
+        var extraY = 0;
+        if (!v.straight) {
+          if (col >= 36 && (row <= 4 || row >= 10)) {
+            // 菱形尾鳍外缘像翼片一样轻柔波动
+            var finEdge = Math.abs(row - 7) / 7;
+            extraY = Math.round(Math.sin(t * 4.8 + col * 0.45 + v.ph) * 1.5 * finEdge);
+          } else if (col >= 26 && col <= 41 && jetSqueeze > 0.35) {
+            // 喷水时外套膜向中轴轻微收缩
+            extraY = row < 6 ? 1 : (row > 8 ? -1 : 0);
+          } else if (tentFrac > 0.15) {
+            // 喷水时腕足略收束，滑行时舒展张开
+            var spread = (0.45 - jetSqueeze) * 1.35 * tentFrac;
+            extraY = Math.round((row < 7 ? -spread : (row > 7 ? spread : 0)));
+          }
+        }
+        var sy = Math.round(cy + row + wave + extraY);
+        g.fillStyle = ((mantleGlow > 0.6 || jetSqueeze > 0.72) && (ch === 's' || ch === 'w')) ? '#ffdcf4' : SQUID_PAL[ch];
+        g.fillRect(sx, sy, 1, 1);
       }
     }
   }
@@ -528,8 +876,18 @@
   function drawVisitor(g, vc, t) {
     var v = vc.active;
     if (!v) return;
-    if (v.type === 'oarfish') drawOarfish(g, v, t);
-    else drawGiantSquid(g, v, t);
+    var d = v.depth || Holo.DEPTH_LAYERS[2];
+    if (v.type === 'oarfish') {
+      var ofade = Holo.edgeFade(v.x, 54 * d.scale, W, 24);
+      Holo.drawScaledLayer(g, v.x, v.baseY, 54, 10, 10, d.scale, d.alpha * ofade, function (ctx, ox, oy) {
+        drawOarfish(ctx, { x: ox, baseY: oy, dir: v.dir, ph: v.ph, straight: false }, t);
+      });
+    } else {
+      var sfade = Holo.edgeFade(v.x, 48 * d.scale, W, 24);
+      Holo.drawScaledLayer(g, v.x, v.baseY, 48, 15, 7, d.scale, d.alpha * sfade, function (ctx, ox, oy) {
+        drawGiantSquid(ctx, { x: ox, baseY: oy, dir: v.dir, age: v.age, ph: v.ph, straight: false }, t);
+      });
+    }
   }
 
   /* ================================ 登记 ================================ */
@@ -538,7 +896,7 @@
     id: 'pixel-fish-tank-deep-sea',
     name: 'Deep Sea Tank',
     nameZh: '像素鱼缸 · 深海',
-    description: '漆黑深渊里的生物荧光：脉动的发光水母、举着灯笼慢游伏击的鮟鱇鱼、灯笼鱼群、热液烟囱与海雪，偶有皇带鱼或发光大王乌贼掠过深渊。',
+    description: '漆黑深渊里的生物荧光：近处脉动的发光水母与举着灯笼伏击的鮟鱇鱼，中景灯笼鱼群，远景一条低透明度的格陵兰鲨极慢横穿；热液烟囱与海雪之间，偶有皇带鱼或缩小远置的发光大王乌贼掠过。',
     width: W,
     height: H,
     fps: 30,
@@ -546,18 +904,22 @@
 
     create: function (env) {
       var rng = env.rng;
+      var farAbyss = buildFarAbyss(rng);
+      var midFarAbyss = buildMidFarAbyss(rng);
       var floor = buildFloor(rng);
+      var nearAbyss = buildNearAbyss(rng);
       var jellies = [
-        makeJelly(rng, 42, 30, 8, ['#1a659e', '#3ef0ff', '#e8ffff']),
-        makeJelly(rng, 108, 24, 6, ['#70248c', '#ff5ce0', '#ffe3fa']),
-        makeJelly(rng, 152, 42, 7, ['#1b4f9c', '#5ea8ff', '#e0f0ff']),
-        makeJelly(rng, 76, 50, 5, ['#482994', '#a875ff', '#f0e6ff'])
+        makeJelly(rng, 42, 30, 8, ['#1a659e', '#3ef0ff', '#e8ffff'], Holo.DEPTH_LAYERS[4]),
+        makeJelly(rng, 108, 24, 6, ['#70248c', '#ff5ce0', '#ffe3fa'], Holo.DEPTH_LAYERS[2]),
+        makeJelly(rng, 152, 42, 7, ['#1b4f9c', '#5ea8ff', '#e0f0ff'], Holo.DEPTH_LAYERS[3]),
+        makeJelly(rng, 76, 50, 5, ['#482994', '#a875ff', '#f0e6ff'], Holo.DEPTH_LAYERS[0])
       ];
       var anglers = [
-        makeAngler(rng, 48, 66, 3.6, 56, 76),
-        makeAngler(rng, 132, 54, 4.4, 44, 66)
+        makeAngler(rng, 48, 66, 3.6, 56, 76, Holo.DEPTH_LAYERS[4]),
+        makeAngler(rng, 132, 54, 4.4, 44, 66, Holo.DEPTH_LAYERS[2])
       ];
-      var school = makeSchool(rng, 12);
+      var school = makeSchool(rng, 12, Holo.DEPTH_LAYERS[3]);
+      var shark = makeGreenland(rng, Holo.DEPTH_LAYERS[1]);
       var visitor = makeVisitorCtrl(rng);
       var snow = [], plumes = [];
       var plumeT = 0, i, p;
@@ -572,9 +934,10 @@
       }
 
       function update(dt, t) {
-        for (i = 0; i < jellies.length; i++) updateJelly(jellies[i], dt, t);
+        for (i = 0; i < jellies.length; i++) updateJelly(jellies[i], dt, t, rng);
         for (i = 0; i < anglers.length; i++) updateAngler(anglers[i], dt, rng);
         updateSchool(school, dt, rng);
+        updateGreenland(shark, dt, rng);
         updateVisitor(visitor, dt, rng);
 
         for (i = 0; i < snow.length; i++) {
@@ -604,6 +967,41 @@
         }
       }
 
+      function drawLanternSchool(g, t) {
+        var d = school.depth;
+        var fs = school.fish;
+        var minV = 5.5 * d.speed;
+        for (var j = 0; j < fs.length; j++) {
+          var f = fs[j];
+          var lsx = clamp(Math.abs(f.vx) / Math.max(1, minV), 0.2, 1);
+          var fx = f.x - (15 * d.scale) * 0.5;
+          var fy = f.y - (5 * d.scale) * 0.5;
+          var fade = Holo.edgeFade(fx, 15 * d.scale, W, 24);
+          Holo.drawScaledLayer(g, fx, fy, 15, 5, 3, d.scale, d.alpha * fade, function (ctx, ox, oy) {
+            LANTERN_LIVING.draw(ctx, ox, oy, {
+              flipX: f.vx < 0,
+              scaleX: lsx,
+              phase: f.phase
+            });
+            if (lsx > 0.75) {
+              var pi = Math.floor(t * 7 + j * 1.7) % 4;
+              var pcol = 6 + pi * 2;
+              var px = Math.round(ox + (f.vx < 0 ? (14 - pcol) : pcol));
+              ctx.fillStyle = '#e8ffff';
+              ctx.fillRect(px, Math.round(oy + 3), 1, 1);
+            }
+          });
+        }
+      }
+
+      function drawDepthLayer(g, z, t) {
+        if (shark.depth.z === z) drawGreenland(g, shark, t);
+        if (visitor.active && visitor.active.depth.z === z) drawVisitor(g, visitor, t);
+        if (school.depth.z === z) drawLanternSchool(g, t);
+        for (var j = 0; j < anglers.length; j++) if (anglers[j].depth.z === z) drawAngler(g, anglers[j], t);
+        for (j = 0; j < jellies.length; j++) if (jellies[j].depth.z === z) drawJelly(g, jellies[j], t);
+      }
+
       function draw(g, t) {
         // 海雪
         for (i = 0; i < snow.length; i++) {
@@ -614,10 +1012,22 @@
         }
         g.globalAlpha = 1;
 
-        g.drawImage(floor, 0, 0);
-        drawTubeworms(g, t);
+        // ---- 图层 0（125m 极远景）：深渊远山剪影 + 远发光海鞭 + 125m 生物 ----
+        g.drawImage(farAbyss, 0, 0);
+        drawSeawhipsAt(g, 0, t);
+        drawDepthLayer(g, 0, t);
 
-        // 热液微泡
+        // ---- 图层 1（64m 远中景）：远中暗玄武岩尖峰 + 64m 海鞭 + 64m 生物 ----
+        g.drawImage(midFarAbyss, 0, 0);
+        drawSeawhipsAt(g, 1, t);
+        drawDepthLayer(g, 1, t);
+
+        // ---- 图层 2（27m 中景）：主玄武岩海床与荧光菌斑 + 27m 管虫 + 27m 生物 ----
+        g.drawImage(floor, 0, 0);
+        drawTubewormsAt(g, 2, t);
+        drawDepthLayer(g, 2, t);
+
+        // ---- 图层 3（8m 近中景）：热液口微泡 + 8m 亮海鞭 + 8m 生物 ----
         for (i = 0; i < plumes.length; i++) {
           p = plumes[i];
           g.globalAlpha = (1 - p.age / p.life) * 0.72;
@@ -625,30 +1035,27 @@
           g.fillRect(Math.round(p.x + Math.sin(t * 4 + p.ph)), Math.round(p.y), 1, 1);
         }
         g.globalAlpha = 1;
+        drawSeawhipsAt(g, 3, t);
+        drawDepthLayer(g, 3, t);
 
-        // 深海稀客（中后景掠过）
-        drawVisitor(g, visitor, t);
-
-        // 灯笼鱼群
-        var fs = school.fish;
-        for (i = 0; i < fs.length; i++) {
-          var f = fs[i];
-          var frame = Math.floor(f.phase / Math.PI) % 2;
-          LANTERN_FRAMES[frame].draw(g, f.x - 3.5, f.y - 1.5, {
-            flipX: f.vx < 0,
-            scaleX: clamp(Math.abs(f.vx) / 5.5, 0.2, 1)
-          });
-        }
-
-        // 鮟鱇鱼
-        for (i = 0; i < anglers.length; i++) drawAngler(g, anglers[i], t);
-
-        // 水母：小的在后，大的在前
-        var order = jellies.slice().sort(function (p2, q) { return p2.r - q.r; });
-        for (i = 0; i < order.length; i++) drawJelly(g, order[i], t);
+        // ---- 图层 4（1m 贴近前景）：1m 生物 + 近景玄武岩崖角与亮红管虫 ----
+        drawDepthLayer(g, 4, t);
+        g.drawImage(nearAbyss, 0, 0);
+        drawTubewormsAt(g, 4, t);
       }
 
-      return { update: update, draw: draw };
+      // 盲测标本：按场景同一画法单独画在透明画布上（不加远景透明度衰减），
+      // 供 tools/verify/export.html 导出剪影 / 彩色图。shape:false 的小鱼不做剪影验收。
+      var specimens = {
+        angler:    { label: '深海鮟鱇鱼', draw: function (g) { drawAngler(g, { x: 70, y: 44, dir: 1, phase: 0, turn: 0, bob: 0, straight: true }, 0); } },
+        jelly:     { label: '发光水母', draw: function (g) { drawJelly(g, { x: 96, y: 38, r: 8, pal: ['#70248c', '#ff5ce0', '#ffe3fa'], phase: 0.4, sway: 0, alpha: 1, straight: true }, 0); } },
+        lantern:   { label: '灯笼鱼', shape: false, draw: function (g) { LANTERN_LIVING.draw(g, 80, 40, { straight: true }); } },
+        greenland: { label: '格陵兰鲨', draw: function (g) { drawGreenland(g, { x: 60, y: 44, dir: 1, alpha: 1, phase: 0, bob: 0, straight: true }, 0); } },
+        oarfish:   { label: '皇带鱼', draw: function (g) { drawOarfish(g, { x: 64, baseY: 46, dir: 1, ph: 0, straight: true }, 0); } },
+        squid:     { label: '大王乌贼', draw: function (g) { drawGiantSquid(g, { x: 70, baseY: 46, dir: 1, age: 0, ph: 0, straight: true }, 0); } }
+      };
+
+      return { update: update, draw: draw, specimens: specimens };
     }
   });
 })(window.Holo);

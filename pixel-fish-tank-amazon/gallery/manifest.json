@@ -1,0 +1,1015 @@
+{
+  "set": "amazon",
+  "title": "亚马逊",
+  "built": "2026-12-13",
+  "species": [
+    {
+      "id": "01-arapaima-gigas",
+      "index": 1,
+      "file": "01-arapaima-gigas.jpg",
+      "sci": "Arapaima gigas",
+      "common": "arapaima",
+      "zh": "巨骨舌鱼",
+      "page": "https://en.wikipedia.org/wiki/Arapaima",
+      "file_title": "File:Arapaima-full.jpg",
+      "source": "https://commons.wikimedia.org/wiki/File%3AArapaima-full.jpg",
+      "artist": "Superbass",
+      "license": "CC BY-SA 3.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
+      "orig": [
+        5180,
+        1633
+      ],
+      "size": [
+        640,
+        202
+      ],
+      "specimen": "arapaima",
+      "shape_group": null
+    },
+    {
+      "id": "02-pygocentrus-nattereri",
+      "index": 2,
+      "file": "02-pygocentrus-nattereri.jpg",
+      "sci": "Pygocentrus nattereri",
+      "common": "red-bellied piranha",
+      "zh": "红腹食人鱼",
+      "page": "https://en.wikipedia.org/wiki/Red-bellied_piranha",
+      "file_title": "File:Pygocentrus nattereri - Karlsruhe Zoo 01.jpg",
+      "source": "https://commons.wikimedia.org/wiki/File%3APygocentrus_nattereri_-_Karlsruhe_Zoo_01.jpg",
+      "artist": "H. Zell",
+      "license": "CC BY-SA 3.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
+      "orig": [
+        6000,
+        4000
+      ],
+      "size": [
+        640,
+        427
+      ],
+      "specimen": "piranha",
+      "shape_group": "serrasalmidae"
+    },
+    {
+      "id": "03-phractocephalus-hemioliopterus",
+      "index": 3,
+      "file": "03-phractocephalus-hemioliopterus.jpg",
+      "sci": "Phractocephalus hemioliopterus",
+      "common": "redtail catfish",
+      "zh": "红尾护头鲿",
+      "page": "https://en.wikipedia.org/wiki/Redtail_catfish",
+      "file_title": "File:Phractocephalus hemioliopterus-Dixi.jpg",
+      "source": "https://commons.wikimedia.org/wiki/File%3APhractocephalus_hemioliopterus-Dixi.jpg",
+      "artist": "Monika Betley",
+      "license": "CC BY-SA 3.0",
+      "license_url": "http://creativecommons.org/licenses/by-sa/3.0/",
+      "orig": [
+        2592,
+        1944
+      ],
+      "size": [
+        640,
+        480
+      ],
+      "specimen": "redtail",
+      "shape_group": null
+    },
+    {
+      "id": "04-potamotrygon-motoro",
+      "index": 4,
+      "file": "04-potamotrygon-motoro.jpg",
+      "sci": "Potamotrygon motoro",
+      "common": "ocellate river stingray",
+      "zh": "珍珠魟",
+      "page": "https://en.wikipedia.org/wiki/Ocellate_river_stingray",
+      "file_title": "File:Pfauenaugen-Stechrochen - Ocellate river stingray - Potamotrygon motoro.jpg",
+      "source": "https://commons.wikimedia.org/wiki/File%3APfauenaugen-Stechrochen_-_Ocellate_river_stingray_-_Potamotrygon_motoro.jpg",
+      "artist": "Raimond Spekking",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+      "orig": [
+        1500,
+        805
+      ],
+      "size": [
+        640,
+        343
+      ],
+      "specimen": "ray",
+      "shape_group": "potamotrygon"
+    },
+    {
+      "id": "05-cichla-ocellaris",
+      "index": 5,
+      "file": "05-cichla-ocellaris.jpg",
+      "sci": "Cichla ocellaris",
+      "common": "peacock bass",
+      "zh": "孔雀鲈",
+      "page": "https://en.wikipedia.org/wiki/Cichla_ocellaris",
+      "file_title": "File:Cichla ocellaris Dvur zoo 1.jpg",
+      "source": "https://commons.wikimedia.org/wiki/File%3ACichla_ocellaris_Dvur_zoo_1.jpg",
+      "artist": "Karelj",
+      "license": "Public domain",
+      "license_url": "",
+      "orig": [
+        2400,
+        1607
+      ],
+      "size": [
+        640,
+        429
+      ],
+      "specimen": "tucunare",
+      "shape_group": null
+    },
+    {
+      "id": "06-colossoma-macropomum",
+      "index": 6,
+      "file": "06-colossoma-macropomum.jpg",
+      "sci": "Colossoma macropomum",
+      "common": "tambaqui",
+      "zh": "巨脂鲤",
+      "page": "https://en.wikipedia.org/wiki/Tambaqui",
+      "file_title": "File:Tambaqui (Colossoma macropomum).jpg",
+      "source": "https://commons.wikimedia.org/wiki/File%3ATambaqui_(Colossoma_macropomum).jpg",
+      "artist": "Bloopityboop",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+      "orig": [
+        4032,
+        3024
+      ],
+      "size": [
+        640,
+        480
+      ],
+      "specimen": "tambaqui",
+      "shape_group": "serrasalmidae"
+    },
+    {
+      "id": "07-paracheirodon-axelrodi",
+      "index": 7,
+      "file": "07-paracheirodon-axelrodi.jpg",
+      "sci": "Paracheirodon axelrodi",
+      "common": "cardinal tetra",
+      "zh": "宝莲灯鱼",
+      "page": "https://en.wikipedia.org/wiki/Cardinal_tetra",
+      "file_title": "File:Cardinal Paracheirodon axelrodi (3).jpg",
+      "source": "https://commons.wikimedia.org/wiki/File%3ACardinal_Paracheirodon_axelrodi_(3).jpg",
+      "artist": "CHUCAO",
+      "license": "CC BY-SA 3.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
+      "orig": [
+        3054,
+        2410
+      ],
+      "size": [
+        640,
+        505
+      ],
+      "specimen": "tetra",
+      "shape_group": "paracheirodon"
+    },
+    {
+      "id": "08-inia-geoffrensis",
+      "index": 8,
+      "file": "08-inia-geoffrensis.jpg",
+      "sci": "Inia geoffrensis",
+      "common": "Amazon river dolphin",
+      "zh": "亚马逊河豚",
+      "page": "https://en.wikipedia.org/wiki/Amazon_river_dolphin",
+      "file_title": "File:Amazon river dolphin.jpg",
+      "source": "https://commons.wikimedia.org/wiki/File%3AAmazon_river_dolphin.jpg",
+      "artist": "Michelle Bender",
+      "license": "CC BY-SA 2.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/2.0",
+      "orig": [
+        1024,
+        682
+      ],
+      "size": [
+        640,
+        426
+      ],
+      "specimen": "boto",
+      "shape_group": null
+    },
+    {
+      "id": "09-electrophorus-electricus",
+      "index": 9,
+      "file": "09-electrophorus-electricus.jpg",
+      "sci": "Electrophorus electricus",
+      "common": "electric eel",
+      "zh": "电鳗",
+      "page": "https://en.wikipedia.org/wiki/Electric_eel",
+      "file_title": "File:Lateral view of Electrophorus electricus.png",
+      "source": "https://commons.wikimedia.org/wiki/File%3ALateral_view_of_Electrophorus_electricus.png",
+      "artist": "C. David de Santana, William G. R. Crampton, Casey B. Dillman, Renata G. Frederico, Mark H. Sabaj, Raphaël Covain, Jonathan Ready, Jansen Zuanon, Renildo R. de Oliveira, Raimundo N. Mendes-Júnior, Douglas A. Bastos, Tulio F. Teixeira, Jan Mol, Willian Ohara, Natália Castro e Castro, Luiz A. Peixoto, Cleusa Nagamachi, Leandro Sousa, Luciano F. A. Montag, Frank Ribeiro, Joseph C. Waddell, Nivaldo M. Piorsky, Richard P. Vari &amp; Wolmar B. Wosiacki",
+      "license": "CC BY 4.0",
+      "license_url": "https://creativecommons.org/licenses/by/4.0",
+      "orig": [
+        900,
+        116
+      ],
+      "size": [
+        640,
+        82
+      ],
+      "specimen": "eel",
+      "shape_group": "gymnotidae"
+    },
+    {
+      "id": "10-paracheirodon-innesi",
+      "index": 10,
+      "file": "10-paracheirodon-innesi.jpg",
+      "sci": "Paracheirodon innesi",
+      "common": "neon tetra",
+      "zh": "红绿灯鱼",
+      "page": "https://en.wikipedia.org/wiki/Neon_tetra",
+      "file_title": "File:Neonsalmler Paracheirodon innesi.jpg",
+      "source": "https://commons.wikimedia.org/wiki/File%3ANeonsalmler_Paracheirodon_innesi.jpg",
+      "artist": "Holger Krisp",
+      "license": "CC BY 3.0",
+      "license_url": "https://creativecommons.org/licenses/by/3.0",
+      "orig": [
+        3000,
+        1987
+      ],
+      "size": [
+        640,
+        424
+      ],
+      "specimen": null,
+      "shape_group": "paracheirodon"
+    },
+    {
+      "id": "11-pterophyllum-scalare",
+      "index": 11,
+      "file": "11-pterophyllum-scalare.jpg",
+      "sci": "Pterophyllum scalare",
+      "common": "freshwater angelfish",
+      "zh": "神仙鱼",
+      "page": "https://en.wikipedia.org/wiki/Pterophyllum",
+      "file_title": "File:Pterophyllum scalare adult.jpg",
+      "source": "https://commons.wikimedia.org/wiki/File%3APterophyllum_scalare_adult.jpg",
+      "artist": "This illustration was made by Citron You must credit this : Citron / CC-BY-SA-3.0",
+      "license": "CC BY-SA 3.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
+      "orig": [
+        2291,
+        1599
+      ],
+      "size": [
+        640,
+        447
+      ],
+      "specimen": null,
+      "shape_group": null
+    },
+    {
+      "id": "12-symphysodon",
+      "index": 12,
+      "file": "12-symphysodon.jpg",
+      "sci": "Symphysodon",
+      "common": "discus",
+      "zh": "七彩神仙鱼",
+      "page": "https://en.wikipedia.org/wiki/Discus_(fish)",
+      "file_title": "File:Symphysodon aequifasciatus (1) 03May2010.JPG",
+      "source": "https://commons.wikimedia.org/wiki/File%3ASymphysodon_aequifasciatus_(1)_03May2010.JPG",
+      "artist": "Ingvar-fed",
+      "license": "CC BY-SA 3.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
+      "orig": [
+        3008,
+        2000
+      ],
+      "size": [
+        640,
+        425
+      ],
+      "specimen": null,
+      "shape_group": null
+    },
+    {
+      "id": "13-astronotus-ocellatus",
+      "index": 13,
+      "file": "13-astronotus-ocellatus.jpg",
+      "sci": "Astronotus ocellatus",
+      "common": "oscar",
+      "zh": "地图鱼",
+      "page": "https://en.wikipedia.org/wiki/Oscar_(fish)",
+      "file_title": "File:Two Tiger Oscar.jpg",
+      "source": "https://commons.wikimedia.org/wiki/File%3ATwo_Tiger_Oscar.jpg",
+      "artist": "Ashish Ghosh",
+      "license": "CC BY-SA 3.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
+      "orig": [
+        2816,
+        2112
+      ],
+      "size": [
+        640,
+        480
+      ],
+      "specimen": null,
+      "shape_group": null
+    },
+    {
+      "id": "14-osteoglossum-bicirrhosum",
+      "index": 14,
+      "file": "14-osteoglossum-bicirrhosum.jpg",
+      "sci": "Osteoglossum bicirrhosum",
+      "common": "silver arowana",
+      "zh": "银龙鱼",
+      "page": "https://en.wikipedia.org/wiki/Silver_arowana",
+      "file_title": "File:Osteoglossum bicirrhosum.JPG",
+      "source": "https://commons.wikimedia.org/wiki/File%3AOsteoglossum_bicirrhosum.JPG",
+      "artist": "User:Qwertzy2",
+      "license": "CC BY-SA 3.0",
+      "license_url": "http://creativecommons.org/licenses/by-sa/3.0/",
+      "orig": [
+        2108,
+        1308
+      ],
+      "size": [
+        640,
+        397
+      ],
+      "specimen": null,
+      "shape_group": null
+    },
+    {
+      "id": "15-pseudoplatystoma-fasciatum",
+      "index": 15,
+      "file": "15-pseudoplatystoma-fasciatum.jpg",
+      "sci": "Pseudoplatystoma fasciatum",
+      "common": "tiger shovelnose catfish",
+      "zh": "虎皮鸭嘴鲶",
+      "page": "https://en.wikipedia.org/wiki/Pseudoplatystoma_fasciatum",
+      "file_title": "File:Pseudoplatystoma-fasciatum.jpg",
+      "source": "https://commons.wikimedia.org/wiki/File%3APseudoplatystoma-fasciatum.jpg",
+      "artist": "Chrumps",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+      "orig": [
+        1600,
+        960
+      ],
+      "size": [
+        640,
+        384
+      ],
+      "specimen": null,
+      "shape_group": null
+    },
+    {
+      "id": "16-piaractus-brachypomus",
+      "index": 16,
+      "file": "16-piaractus-brachypomus.jpg",
+      "sci": "Piaractus brachypomus",
+      "common": "red-bellied pacu",
+      "zh": "淡水白鲳",
+      "page": "https://en.wikipedia.org/wiki/Piaractus_brachypomus",
+      "file_title": "File:Piaractus brachypomus 208962529.jpg",
+      "source": "https://commons.wikimedia.org/wiki/File%3APiaractus_brachypomus_208962529.jpg",
+      "artist": "w_endo",
+      "license": "CC0",
+      "license_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+      "orig": [
+        2048,
+        1362
+      ],
+      "size": [
+        640,
+        425
+      ],
+      "specimen": null,
+      "shape_group": "serrasalmidae"
+    },
+    {
+      "id": "17-salminus-brasiliensis",
+      "index": 17,
+      "file": "17-salminus-brasiliensis.jpg",
+      "sci": "Salminus brasiliensis",
+      "common": "golden dorado",
+      "zh": "黄金河虎",
+      "page": "https://en.wikipedia.org/wiki/Salminus_brasiliensis",
+      "file_title": "File:Salminus brasiliensis.jpg",
+      "source": "https://commons.wikimedia.org/wiki/File%3ASalminus_brasiliensis.jpg",
+      "artist": "P. Oudart",
+      "license": "Public domain",
+      "license_url": "",
+      "orig": [
+        1300,
+        554
+      ],
+      "size": [
+        640,
+        273
+      ],
+      "specimen": null,
+      "shape_group": null
+    },
+    {
+      "id": "18-hoplias-malabaricus",
+      "index": 18,
+      "file": "18-hoplias-malabaricus.jpg",
+      "sci": "Hoplias malabaricus",
+      "common": "trahira",
+      "zh": "狼鱼",
+      "page": "https://en.wikipedia.org/wiki/Hoplias_malabaricus",
+      "file_title": "File:Hoplias malabaricus1.jpg",
+      "source": "https://commons.wikimedia.org/wiki/File%3AHoplias_malabaricus1.jpg",
+      "artist": "Cláudio D. Timm",
+      "license": "CC BY 2.0",
+      "license_url": "https://creativecommons.org/licenses/by/2.0",
+      "orig": [
+        1024,
+        540
+      ],
+      "size": [
+        640,
+        337
+      ],
+      "specimen": null,
+      "shape_group": null
+    },
+    {
+      "id": "19-gymnotus-carapo",
+      "index": 19,
+      "file": "19-gymnotus-carapo.jpg",
+      "sci": "Gymnotus carapo",
+      "common": "banded knifefish",
+      "zh": "带纹裸背电鳗",
+      "page": "https://en.wikipedia.org/wiki/Banded_knifefish",
+      "file_title": "File:Gymnotus Carapo en aquarium.jpg",
+      "source": "https://commons.wikimedia.org/wiki/File%3AGymnotus_Carapo_en_aquarium.jpg",
+      "artist": "aquaportail.com",
+      "license": "CC BY 4.0",
+      "license_url": "https://creativecommons.org/licenses/by/4.0",
+      "orig": [
+        1024,
+        690
+      ],
+      "size": [
+        640,
+        431
+      ],
+      "specimen": null,
+      "shape_group": "gymnotidae"
+    },
+    {
+      "id": "20-apteronotus-albifrons",
+      "index": 20,
+      "file": "20-apteronotus-albifrons.jpg",
+      "sci": "Apteronotus albifrons",
+      "common": "black ghost knifefish",
+      "zh": "线翎电鳗",
+      "page": "https://en.wikipedia.org/wiki/Black_ghost_knifefish",
+      "file_title": "File:Black Ghost Knifefish 400.jpg",
+      "source": "https://commons.wikimedia.org/wiki/File%3ABlack_Ghost_Knifefish_400.jpg",
+      "artist": "Photo by and (c)2005 Derek Ramsey (Ram-Man)",
+      "license": "CC BY-SA 2.5",
+      "license_url": "https://creativecommons.org/licenses/by-sa/2.5",
+      "orig": [
+        400,
+        626
+      ],
+      "size": [
+        400,
+        626
+      ],
+      "specimen": null,
+      "shape_group": null
+    },
+    {
+      "id": "21-corydoras-paleatus",
+      "index": 21,
+      "file": "21-corydoras-paleatus.jpg",
+      "sci": "Corydoras paleatus",
+      "common": "peppered corydoras",
+      "zh": "多棘鼠鱼",
+      "page": "https://en.wikipedia.org/wiki/Hoplisoma_paleatum",
+      "file_title": "File:Corydoras paleatus 2007.jpg",
+      "source": "https://commons.wikimedia.org/wiki/File%3ACorydoras_paleatus_2007.jpg",
+      "artist": "Przemysław Malkowski (:user:Pmalkowski)",
+      "license": "CC BY 2.5",
+      "license_url": "https://creativecommons.org/licenses/by/2.5",
+      "orig": [
+        742,
+        495
+      ],
+      "size": [
+        640,
+        427
+      ],
+      "specimen": null,
+      "shape_group": null
+    },
+    {
+      "id": "22-hemigrammus-rhodostomus",
+      "index": 22,
+      "file": "22-hemigrammus-rhodostomus.jpg",
+      "sci": "Hemigrammus rhodostomus",
+      "common": "rummy-nose tetra",
+      "zh": "红鼻剪刀",
+      "page": "https://en.wikipedia.org/wiki/Rummy-nose_tetra",
+      "file_title": "File:Hemigrammus rhodostomus.jpg",
+      "source": "https://commons.wikimedia.org/wiki/File%3AHemigrammus_rhodostomus.jpg",
+      "artist": "Gavinevans",
+      "license": "CC BY-SA 3.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
+      "orig": [
+        2021,
+        1560
+      ],
+      "size": [
+        640,
+        494
+      ],
+      "specimen": null,
+      "shape_group": null
+    },
+    {
+      "id": "23-hyphessobrycon-erythrostigma",
+      "index": 23,
+      "file": "23-hyphessobrycon-erythrostigma.jpg",
+      "sci": "Hyphessobrycon erythrostigma",
+      "common": "bleeding heart tetra",
+      "zh": "心形灯鱼",
+      "page": "https://en.wikipedia.org/wiki/Bleeding_heart_tetra",
+      "file_title": "File:Kirschflecksalmler-M.jpg",
+      "source": "https://commons.wikimedia.org/wiki/File%3AKirschflecksalmler-M.jpg",
+      "artist": "",
+      "license": "CC BY-SA 3.0",
+      "license_url": "http://creativecommons.org/licenses/by-sa/3.0/",
+      "orig": [
+        400,
+        300
+      ],
+      "size": [
+        400,
+        300
+      ],
+      "specimen": null,
+      "shape_group": null
+    },
+    {
+      "id": "24-carnegiella-strigata",
+      "index": 24,
+      "file": "24-carnegiella-strigata.jpg",
+      "sci": "Carnegiella strigata",
+      "common": "marbled hatchetfish",
+      "zh": "斧头脂鲤",
+      "page": "https://en.wikipedia.org/wiki/Marbled_hatchetfish",
+      "file_title": "File:Carnegiella strigata lateral view.jpg",
+      "source": "https://commons.wikimedia.org/wiki/File%3ACarnegiella_strigata_lateral_view.jpg",
+      "artist": "SOK, Sven Kullander",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+      "orig": [
+        3075,
+        1299
+      ],
+      "size": [
+        640,
+        271
+      ],
+      "specimen": null,
+      "shape_group": null
+    },
+    {
+      "id": "25-apistogramma-cacatuoides",
+      "index": 25,
+      "file": "25-apistogramma-cacatuoides.jpg",
+      "sci": "Apistogramma cacatuoides",
+      "common": "cockatoo dwarf cichlid",
+      "zh": "凤尾短鲷",
+      "page": "https://en.wikipedia.org/wiki/Apistogramma_cacatuoides",
+      "file_title": "File:Cacatuoides.JPG",
+      "source": "https://commons.wikimedia.org/wiki/File%3ACacatuoides.JPG",
+      "artist": "William Kreijkes",
+      "license": "CC BY-SA 3.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
+      "orig": [
+        2048,
+        1536
+      ],
+      "size": [
+        640,
+        480
+      ],
+      "specimen": null,
+      "shape_group": null
+    },
+    {
+      "id": "26-mikrogeophagus-ramirezi",
+      "index": 26,
+      "file": "26-mikrogeophagus-ramirezi.jpg",
+      "sci": "Mikrogeophagus ramirezi",
+      "common": "ram cichlid",
+      "zh": "荷兰凤凰",
+      "page": "https://en.wikipedia.org/wiki/Ram_cichlid",
+      "file_title": "File:Mikrogeophagus ramirezi imported from Columbia.jpg",
+      "source": "https://commons.wikimedia.org/wiki/File%3AMikrogeophagus_ramirezi_imported_from_Columbia.jpg",
+      "artist": "Frank M Greco",
+      "license": "CC BY 3.0",
+      "license_url": "https://creativecommons.org/licenses/by/3.0",
+      "orig": [
+        500,
+        402
+      ],
+      "size": [
+        500,
+        402
+      ],
+      "specimen": null,
+      "shape_group": null
+    },
+    {
+      "id": "27-heros-severus",
+      "index": 27,
+      "file": "27-heros-severus.jpg",
+      "sci": "Heros severus",
+      "common": "severum",
+      "zh": "眼点丽鱼",
+      "page": "https://en.wikipedia.org/wiki/Banded_cichlid",
+      "file_title": "File:Heros severus.JPG",
+      "source": "https://commons.wikimedia.org/wiki/File%3AHeros_severus.JPG",
+      "artist": "moi même",
+      "license": "CC BY 2.5",
+      "license_url": "https://creativecommons.org/licenses/by/2.5",
+      "orig": [
+        1600,
+        1200
+      ],
+      "size": [
+        640,
+        480
+      ],
+      "specimen": null,
+      "shape_group": null
+    },
+    {
+      "id": "28-geophagus-altifrons",
+      "index": 28,
+      "file": "28-geophagus-altifrons.jpg",
+      "sci": "Geophagus altifrons",
+      "common": "pearl cichlid",
+      "zh": "珠母丽鱼",
+      "page": "https://en.wikipedia.org/wiki/Geophagus_altifrons",
+      "file_title": "File:Threadfin Eartheater, Central Water Catchment, Singapore imported from iNaturalist photo 459156281.jpg",
+      "source": "https://commons.wikimedia.org/wiki/File%3AThreadfin_Eartheater%2C_Central_Water_Catchment%2C_Singapore_imported_from_iNaturalist_photo_459156281.jpg",
+      "artist": "(c) Huey, some rights reserved (CC BY)",
+      "license": "CC BY 4.0",
+      "license_url": "https://creativecommons.org/licenses/by/4.0",
+      "orig": [
+        2048,
+        2048
+      ],
+      "size": [
+        640,
+        640
+      ],
+      "specimen": null,
+      "shape_group": null
+    },
+    {
+      "id": "29-prochilodus-lineatus",
+      "index": 29,
+      "file": "29-prochilodus-lineatus.jpg",
+      "sci": "Prochilodus lineatus",
+      "common": "curimbata",
+      "zh": "条纹厚唇脂鲤",
+      "page": "https://en.wikipedia.org/wiki/Prochilodus_lineatus",
+      "file_title": "File:Prochilodus lineatus 351939209 (cropped).jpg",
+      "source": "https://commons.wikimedia.org/wiki/File%3AProchilodus_lineatus_351939209_(cropped).jpg",
+      "artist": "dariocrosa",
+      "license": "CC0",
+      "license_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+      "orig": [
+        2048,
+        1254
+      ],
+      "size": [
+        640,
+        392
+      ],
+      "specimen": null,
+      "shape_group": null
+    },
+    {
+      "id": "30-metynnis-argenteus",
+      "index": 30,
+      "file": "30-metynnis-argenteus.jpg",
+      "sci": "Metynnis argenteus",
+      "common": "silver dollar",
+      "zh": "银板鱼",
+      "page": "https://en.wikipedia.org/wiki/Metynnis_argenteus",
+      "file_title": "File:Silver dollar - Metynnis argenteus.jpg",
+      "source": "https://commons.wikimedia.org/wiki/File%3ASilver_dollar_-_Metynnis_argenteus.jpg",
+      "artist": "Greg Hume",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+      "orig": [
+        2500,
+        2000
+      ],
+      "size": [
+        640,
+        512
+      ],
+      "specimen": null,
+      "shape_group": null
+    },
+    {
+      "id": "31-brachyplatystoma-filamentosum",
+      "index": 31,
+      "file": "31-brachyplatystoma-filamentosum.jpg",
+      "sci": "Brachyplatystoma filamentosum",
+      "common": "piraiba",
+      "zh": "长丝巨鲶",
+      "page": "https://en.wikipedia.org/wiki/Brachyplatystoma_filamentosum",
+      "file_title": "File:Piraiba full.jpg",
+      "source": "https://commons.wikimedia.org/wiki/File%3APiraiba_full.jpg",
+      "artist": "Anthropophoca",
+      "license": "CC0",
+      "license_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+      "orig": [
+        3222,
+        702
+      ],
+      "size": [
+        640,
+        139
+      ],
+      "specimen": null,
+      "shape_group": null
+    },
+    {
+      "id": "32-sorubim-lima",
+      "index": 32,
+      "file": "32-sorubim-lima.jpg",
+      "sci": "Sorubim lima",
+      "common": "lima shovelnose catfish",
+      "zh": "利氏苏油鲶",
+      "page": "https://en.wikipedia.org/wiki/Sorubim_lima",
+      "file_title": "File:Silure spatule.jpg",
+      "source": "https://commons.wikimedia.org/wiki/File%3ASilure_spatule.jpg",
+      "artist": "Sitron",
+      "license": "CC BY-SA 3.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
+      "orig": [
+        1000,
+        563
+      ],
+      "size": [
+        640,
+        360
+      ],
+      "specimen": null,
+      "shape_group": null
+    },
+    {
+      "id": "33-potamotrygon-leopoldi",
+      "index": 33,
+      "file": "33-potamotrygon-leopoldi.jpg",
+      "sci": "Potamotrygon leopoldi",
+      "common": "polka-dot stingray",
+      "zh": "黑帝王魟",
+      "page": "https://en.wikipedia.org/wiki/Xingu_River_ray",
+      "file_title": "File:White-blotched River Stingray Potamotrygon leopoldi 2284px.jpg",
+      "source": "https://commons.wikimedia.org/wiki/File%3AWhite-blotched_River_Stingray_Potamotrygon_leopoldi_2284px.jpg",
+      "artist": "Photo by and (C)2007 Derek Ramsey (Ram-Man)",
+      "license": "CC BY-SA 2.5",
+      "license_url": "https://creativecommons.org/licenses/by-sa/2.5",
+      "orig": [
+        2284,
+        1400
+      ],
+      "size": [
+        640,
+        392
+      ],
+      "specimen": null,
+      "shape_group": "potamotrygon"
+    },
+    {
+      "id": "34-hypancistrus-zebra",
+      "index": 34,
+      "file": "34-hypancistrus-zebra.jpg",
+      "sci": "Hypancistrus zebra",
+      "common": "zebra pleco",
+      "zh": "斑马异型鱼",
+      "page": "https://en.wikipedia.org/wiki/Zebra_pleco",
+      "file_title": "File:Hypancistrus Zebra Pleco Juvenile.jpg",
+      "source": "https://commons.wikimedia.org/wiki/File%3AHypancistrus_Zebra_Pleco_Juvenile.jpg",
+      "artist": "Peaceinpianos",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+      "orig": [
+        960,
+        640
+      ],
+      "size": [
+        640,
+        427
+      ],
+      "specimen": null,
+      "shape_group": null
+    },
+    {
+      "id": "35-hydrolycus-armatus",
+      "index": 35,
+      "file": "35-hydrolycus-armatus.jpg",
+      "sci": "Hydrolycus armatus",
+      "common": "payara",
+      "zh": "大牙脂鲤",
+      "page": "https://en.wikipedia.org/wiki/Hydrolycus_armatus",
+      "file_title": "File:Hydrolycus armatus cropped.jpg",
+      "source": "https://commons.wikimedia.org/wiki/File%3AHydrolycus_armatus_cropped.jpg",
+      "artist": "Secundus Zephyrus",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+      "orig": [
+        2757,
+        1295
+      ],
+      "size": [
+        640,
+        301
+      ],
+      "specimen": null,
+      "shape_group": null
+    },
+    {
+      "id": "36-synbranchus-marmoratus",
+      "index": 36,
+      "file": "36-synbranchus-marmoratus.jpg",
+      "sci": "Synbranchus marmoratus",
+      "common": "swamp eel",
+      "zh": "花纹合鳃鳗",
+      "page": "https://en.wikipedia.org/wiki/Synbranchus_marmoratus",
+      "file_title": "File:Synbranchus marmoratus1.jpg",
+      "source": "https://commons.wikimedia.org/wiki/File%3ASynbranchus_marmoratus1.jpg",
+      "artist": "Paul Louis Oudart",
+      "license": "Public domain",
+      "license_url": "",
+      "orig": [
+        1800,
+        997
+      ],
+      "size": [
+        640,
+        355
+      ],
+      "specimen": null,
+      "shape_group": null
+    },
+    {
+      "id": "37-sotalia-fluviatilis",
+      "index": 37,
+      "file": "37-sotalia-fluviatilis.jpg",
+      "sci": "Sotalia fluviatilis",
+      "common": "tucuxi",
+      "zh": "土库河豚",
+      "page": "https://en.wikipedia.org/wiki/Tucuxi",
+      "file_title": "File:Sotalia fluviatilis Bruxelles 15 09 2013.jpg",
+      "source": "https://commons.wikimedia.org/wiki/File%3ASotalia_fluviatilis_Bruxelles_15_09_2013.jpg",
+      "artist": "Vassil",
+      "license": "CC0",
+      "license_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+      "orig": [
+        4688,
+        1776
+      ],
+      "size": [
+        640,
+        243
+      ],
+      "specimen": null,
+      "shape_group": null
+    },
+    {
+      "id": "38-pteronura-brasiliensis",
+      "index": 38,
+      "file": "38-pteronura-brasiliensis.jpg",
+      "sci": "Pteronura brasiliensis",
+      "common": "giant otter",
+      "zh": "巨獭",
+      "page": "https://en.wikipedia.org/wiki/Giant_otter",
+      "file_title": "File:018 Giant otter eating a fish in Encontro das Águas State Park Photo by Giles Laurent.jpg",
+      "source": "https://commons.wikimedia.org/wiki/File%3A018_Giant_otter_eating_a_fish_in_Encontro_das_%C3%81guas_State_Park_Photo_by_Giles_Laurent.jpg",
+      "artist": "Giles Laurent",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+      "orig": [
+        2761,
+        1841
+      ],
+      "size": [
+        640,
+        427
+      ],
+      "specimen": null,
+      "shape_group": null
+    },
+    {
+      "id": "39-eunectes-murinus",
+      "index": 39,
+      "file": "39-eunectes-murinus.jpg",
+      "sci": "Eunectes murinus",
+      "common": "green anaconda",
+      "zh": "绿水蚺",
+      "page": "https://en.wikipedia.org/wiki/Green_anaconda",
+      "file_title": "File:Sucuri verde.jpg",
+      "source": "https://commons.wikimedia.org/wiki/File%3ASucuri_verde.jpg",
+      "artist": "MKAMPIS",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+      "orig": [
+        3456,
+        2592
+      ],
+      "size": [
+        640,
+        480
+      ],
+      "specimen": null,
+      "shape_group": null
+    },
+    {
+      "id": "40-melanosuchus-niger",
+      "index": 40,
+      "file": "40-melanosuchus-niger.jpg",
+      "sci": "Melanosuchus niger",
+      "common": "black caiman",
+      "zh": "黑鳄",
+      "page": "https://en.wikipedia.org/wiki/Black_caiman",
+      "file_title": "File:Black Caiman, V6G8 5J4, Santa Rosa de Yacuma, Bolivia imported from iNaturalist photo 440537301.png",
+      "source": "https://commons.wikimedia.org/wiki/File%3ABlack_Caiman%2C_V6G8_5J4%2C_Santa_Rosa_de_Yacuma%2C_Bolivia_imported_from_iNaturalist_photo_440537301.png",
+      "artist": "(c) Slunky, some rights reserved (CC BY)",
+      "license": "CC BY 4.0",
+      "license_url": "https://creativecommons.org/licenses/by/4.0",
+      "orig": [
+        1920,
+        1280
+      ],
+      "size": [
+        640,
+        427
+      ],
+      "specimen": null,
+      "shape_group": null
+    },
+    {
+      "id": "41-podocnemis-expansa",
+      "index": 41,
+      "file": "41-podocnemis-expansa.jpg",
+      "sci": "Podocnemis expansa",
+      "common": "Arrau turtle",
+      "zh": "巨侧颈龟",
+      "page": "https://en.wikipedia.org/wiki/Arrau_turtle",
+      "file_title": "File:Tortuga-arrau.jpg",
+      "source": "https://commons.wikimedia.org/wiki/File%3ATortuga-arrau.jpg",
+      "artist": "Luisovalles",
+      "license": "CC BY-SA 3.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
+      "orig": [
+        3000,
+        2000
+      ],
+      "size": [
+        640,
+        427
+      ],
+      "specimen": null,
+      "shape_group": null
+    },
+    {
+      "id": "42-trichechus-inunguis",
+      "index": 42,
+      "file": "42-trichechus-inunguis.jpg",
+      "sci": "Trichechus inunguis",
+      "common": "Amazonian manatee",
+      "zh": "亚马逊海牛",
+      "page": "https://en.wikipedia.org/wiki/Amazonian_manatee",
+      "file_title": "File:Trichechus inunguis.jpg",
+      "source": "https://commons.wikimedia.org/wiki/File%3ATrichechus_inunguis.jpg",
+      "artist": "KCO3",
+      "license": "Public domain",
+      "license_url": "",
+      "orig": [
+        2592,
+        1944
+      ],
+      "size": [
+        640,
+        480
+      ],
+      "specimen": null,
+      "shape_group": null
+    }
+  ]
+}

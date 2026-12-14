@@ -1,0 +1,631 @@
+{
+  "set": "deep-sea",
+  "title": "深海",
+  "built": "2026-12-13",
+  "species": [
+    {
+      "id": "01-melanocetus-johnsonii",
+      "index": 1,
+      "file": "01-melanocetus-johnsonii.jpg",
+      "sci": "Melanocetus johnsonii",
+      "common": "humpback anglerfish",
+      "zh": "深海鮟鱇鱼",
+      "page": "https://en.wikipedia.org/wiki/Humpback_anglerfish",
+      "file_title": "File:Humpback anglerfish.png",
+      "source": "https://commons.wikimedia.org/wiki/File%3AHumpback_anglerfish.png",
+      "artist": "",
+      "license": "Public domain",
+      "license_url": "",
+      "orig": [
+        505,
+        473
+      ],
+      "size": [
+        505,
+        473
+      ],
+      "specimen": "angler",
+      "shape_group": null
+    },
+    {
+      "id": "02-pelagia-noctiluca",
+      "index": 2,
+      "file": "02-pelagia-noctiluca.jpg",
+      "sci": "Pelagia noctiluca",
+      "common": "mauve stinger",
+      "zh": "夜光游水母",
+      "page": "https://en.wikipedia.org/wiki/Pelagia_noctiluca",
+      "file_title": "File:Mauve Stinger jellyfish.jpg",
+      "source": "https://commons.wikimedia.org/wiki/File%3AMauve_Stinger_jellyfish.jpg",
+      "artist": "Emma Birdsey",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+      "orig": [
+        2208,
+        1656
+      ],
+      "size": [
+        640,
+        480
+      ],
+      "specimen": "jelly",
+      "shape_group": "jellyfish"
+    },
+    {
+      "id": "03-myctophum-punctatum",
+      "index": 3,
+      "file": "03-myctophum-punctatum.jpg",
+      "sci": "Myctophum punctatum",
+      "common": "spotted lanternfish",
+      "zh": "灯笼鱼",
+      "page": "https://en.wikipedia.org/wiki/Myctophum_punctatum",
+      "file_title": "File:Myctophum punctatum2.jpg",
+      "source": "https://commons.wikimedia.org/wiki/File%3AMyctophum_punctatum2.jpg",
+      "artist": "HulloThere",
+      "license": "CC BY 4.0",
+      "license_url": "https://creativecommons.org/licenses/by/4.0",
+      "orig": [
+        3179,
+        1459
+      ],
+      "size": [
+        640,
+        294
+      ],
+      "specimen": "lantern",
+      "shape_group": null
+    },
+    {
+      "id": "04-somniosus-microcephalus",
+      "index": 4,
+      "file": "04-somniosus-microcephalus.jpg",
+      "sci": "Somniosus microcephalus",
+      "common": "Greenland shark",
+      "zh": "格陵兰鲨",
+      "page": "https://en.wikipedia.org/wiki/Greenland_shark",
+      "file_title": "File:Somniosus microcephalus okeanos.jpg",
+      "source": "https://commons.wikimedia.org/wiki/File%3ASomniosus_microcephalus_okeanos.jpg",
+      "artist": "NOAA Okeanos Explorer Program",
+      "license": "Public domain",
+      "license_url": "",
+      "orig": [
+        1225,
+        689
+      ],
+      "size": [
+        640,
+        360
+      ],
+      "specimen": "greenland",
+      "shape_group": null
+    },
+    {
+      "id": "05-regalecus-glesne",
+      "index": 5,
+      "file": "05-regalecus-glesne.jpg",
+      "sci": "Regalecus glesne",
+      "common": "giant oarfish",
+      "zh": "皇带鱼",
+      "page": "https://en.wikipedia.org/wiki/Giant_oarfish",
+      "file_title": "File:Oarfish smithsonian.JPG",
+      "source": "https://commons.wikimedia.org/wiki/File%3AOarfish_smithsonian.JPG",
+      "artist": "Tim Evanson",
+      "license": "CC BY-SA 2.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/2.0",
+      "orig": [
+        613,
+        1348
+      ],
+      "size": [
+        291,
+        640
+      ],
+      "specimen": "oarfish",
+      "shape_group": null
+    },
+    {
+      "id": "06-architeuthis-dux",
+      "index": 6,
+      "file": "06-architeuthis-dux.jpg",
+      "sci": "Architeuthis dux",
+      "common": "giant squid",
+      "zh": "大王乌贼",
+      "page": "https://en.wikipedia.org/wiki/Giant_squid",
+      "file_title": "File:Giant Squid NASA.jpg",
+      "source": "https://commons.wikimedia.org/wiki/File%3AGiant_Squid_NASA.jpg",
+      "artist": "",
+      "license": "Public domain",
+      "license_url": "",
+      "orig": [
+        1146,
+        408
+      ],
+      "size": [
+        640,
+        228
+      ],
+      "specimen": "squid",
+      "shape_group": null
+    },
+    {
+      "id": "07-chauliodus-sloani",
+      "index": 7,
+      "file": "07-chauliodus-sloani.jpg",
+      "sci": "Chauliodus sloani",
+      "common": "Sloane's viperfish",
+      "zh": "蝰鱼",
+      "page": "https://en.wikipedia.org/wiki/Sloane's_viperfish",
+      "file_title": "File:Messina Straits Chauliodus sloani.jpg",
+      "source": "https://commons.wikimedia.org/wiki/File%3AMessina_Straits_Chauliodus_sloani.jpg",
+      "artist": "Edd48",
+      "license": "CC BY-SA 3.0",
+      "license_url": "http://creativecommons.org/licenses/by-sa/3.0/",
+      "orig": [
+        638,
+        430
+      ],
+      "size": [
+        638,
+        430
+      ],
+      "specimen": null,
+      "shape_group": null
+    },
+    {
+      "id": "08-anoplogaster-cornuta",
+      "index": 8,
+      "file": "08-anoplogaster-cornuta.jpg",
+      "sci": "Anoplogaster cornuta",
+      "common": "common fangtooth",
+      "zh": "尖牙鱼",
+      "page": "https://en.wikipedia.org/wiki/Anoplogaster_cornuta",
+      "file_title": "File:Anoplogaster cornuta SI.jpg",
+      "source": "https://commons.wikimedia.org/wiki/File%3AAnoplogaster_cornuta_SI.jpg",
+      "artist": "Sandra Raredon/Smithsonian Institution",
+      "license": "Public domain",
+      "license_url": "",
+      "orig": [
+        1196,
+        655
+      ],
+      "size": [
+        640,
+        351
+      ],
+      "specimen": null,
+      "shape_group": null
+    },
+    {
+      "id": "09-malacosteus-niger",
+      "index": 9,
+      "file": "09-malacosteus-niger.jpg",
+      "sci": "Malacosteus niger",
+      "common": "stoplight loosejaw",
+      "zh": "黑巨口鱼",
+      "page": "https://en.wikipedia.org/wiki/Stoplight_loosejaw",
+      "file_title": "File:Malacosteus niger (black).jpg",
+      "source": "https://commons.wikimedia.org/wiki/File%3AMalacosteus_niger_(black).jpg",
+      "artist": "Rafael Bañón",
+      "license": "CC BY 3.0",
+      "license_url": "https://creativecommons.org/licenses/by/3.0",
+      "orig": [
+        640,
+        297
+      ],
+      "size": [
+        640,
+        297
+      ],
+      "specimen": null,
+      "shape_group": null
+    },
+    {
+      "id": "10-chlamydoselachus-anguineus",
+      "index": 10,
+      "file": "10-chlamydoselachus-anguineus.jpg",
+      "sci": "Chlamydoselachus anguineus",
+      "common": "frilled shark",
+      "zh": "皱鳃鲨",
+      "page": "https://en.wikipedia.org/wiki/Frilled_shark",
+      "file_title": "File:Chlamydoselachus anguineus1.jpg",
+      "source": "https://commons.wikimedia.org/wiki/File%3AChlamydoselachus_anguineus1.jpg",
+      "artist": "Robert Mintern",
+      "license": "Public domain",
+      "license_url": "",
+      "orig": [
+        2577,
+        1029
+      ],
+      "size": [
+        640,
+        255
+      ],
+      "specimen": null,
+      "shape_group": null
+    },
+    {
+      "id": "11-mitsukurina-owstoni",
+      "index": 11,
+      "file": "11-mitsukurina-owstoni.jpg",
+      "sci": "Mitsukurina owstoni",
+      "common": "goblin shark",
+      "zh": "哥布林鲨",
+      "page": "https://en.wikipedia.org/wiki/Goblin_shark",
+      "file_title": "File:Mitsu.JPG",
+      "source": "https://commons.wikimedia.org/wiki/File%3AMitsu.JPG",
+      "artist": "see below",
+      "license": "Public domain",
+      "license_url": "",
+      "orig": [
+        1517,
+        1135
+      ],
+      "size": [
+        640,
+        479
+      ],
+      "specimen": null,
+      "shape_group": null
+    },
+    {
+      "id": "12-hexanchus-griseus",
+      "index": 12,
+      "file": "12-hexanchus-griseus.jpg",
+      "sci": "Hexanchus griseus",
+      "common": "bluntnose sixgill shark",
+      "zh": "灰六鳃鲨",
+      "page": "https://en.wikipedia.org/wiki/Bluntnose_sixgill_shark",
+      "file_title": "File:FMIB 46035 Six-Gilled Shark.jpeg",
+      "source": "https://commons.wikimedia.org/wiki/File%3AFMIB_46035_Six-Gilled_Shark.jpeg",
+      "artist": "Jonathan Couch",
+      "license": "Public domain",
+      "license_url": "",
+      "orig": [
+        1638,
+        877
+      ],
+      "size": [
+        640,
+        343
+      ],
+      "specimen": null,
+      "shape_group": null
+    },
+    {
+      "id": "13-psychrolutes-marcidus",
+      "index": 13,
+      "file": "13-psychrolutes-marcidus.jpg",
+      "sci": "Psychrolutes marcidus",
+      "common": "blobfish",
+      "zh": "水滴鱼",
+      "page": "https://en.wikipedia.org/wiki/Psychrolutes_marcidus",
+      "file_title": "File:Psychrolutes marcidus.jpg",
+      "source": "https://commons.wikimedia.org/wiki/File%3APsychrolutes_marcidus.jpg",
+      "artist": "Alan Riverstone McCulloch (1885-1925)",
+      "license": "Public domain",
+      "license_url": "",
+      "orig": [
+        1000,
+        395
+      ],
+      "size": [
+        640,
+        253
+      ],
+      "specimen": null,
+      "shape_group": null
+    },
+    {
+      "id": "14-vampyroteuthis-infernalis",
+      "index": 14,
+      "file": "14-vampyroteuthis-infernalis.jpg",
+      "sci": "Vampyroteuthis infernalis",
+      "common": "vampire squid",
+      "zh": "吸血鬼乌贼",
+      "page": "https://en.wikipedia.org/wiki/Vampire_squid",
+      "file_title": "File:MBNMS - Juvenile Vampire Squid (27667875204).jpg",
+      "source": "https://commons.wikimedia.org/wiki/File%3AMBNMS_-_Juvenile_Vampire_Squid_(27667875204).jpg",
+      "artist": "National Marine Sanctuaries",
+      "license": "Public domain",
+      "license_url": "",
+      "orig": [
+        1431,
+        1080
+      ],
+      "size": [
+        640,
+        483
+      ],
+      "specimen": null,
+      "shape_group": null
+    },
+    {
+      "id": "15-grimpoteuthis",
+      "index": 15,
+      "file": "15-grimpoteuthis.jpg",
+      "sci": "Grimpoteuthis",
+      "common": "dumbo octopus",
+      "zh": "小飞象章鱼",
+      "page": "https://en.wikipedia.org/wiki/Grimpoteuthis",
+      "file_title": "File:Dumbo-hires (cropped).jpg",
+      "source": "https://commons.wikimedia.org/wiki/File%3ADumbo-hires_(cropped).jpg",
+      "artist": "NOAA Okeanos Explorer",
+      "license": "Public domain",
+      "license_url": "",
+      "orig": [
+        1114,
+        943
+      ],
+      "size": [
+        640,
+        542
+      ],
+      "specimen": null,
+      "shape_group": null
+    },
+    {
+      "id": "16-eurypharynx-pelecanoides",
+      "index": 16,
+      "file": "16-eurypharynx-pelecanoides.jpg",
+      "sci": "Eurypharynx pelecanoides",
+      "common": "pelican eel",
+      "zh": "吞噬鳗",
+      "page": "https://en.wikipedia.org/wiki/Pelican_eel",
+      "file_title": "File:Eurypharynx pelecanoides SI.jpg",
+      "source": "https://commons.wikimedia.org/wiki/File%3AEurypharynx_pelecanoides_SI.jpg",
+      "artist": "Sandra Raredon/Smithsonian Institution",
+      "license": "Public domain",
+      "license_url": "",
+      "orig": [
+        2232,
+        1888
+      ],
+      "size": [
+        640,
+        541
+      ],
+      "specimen": null,
+      "shape_group": null
+    },
+    {
+      "id": "17-macropinna-microstoma",
+      "index": 17,
+      "file": "17-macropinna-microstoma.jpg",
+      "sci": "Macropinna microstoma",
+      "common": "barreleye",
+      "zh": "管眼鱼",
+      "page": "https://en.wikipedia.org/wiki/Macropinna",
+      "file_title": "File:Barreleye-fish GoK.jpg",
+      "source": "https://commons.wikimedia.org/wiki/File%3ABarreleye-fish_GoK.jpg",
+      "artist": "Unknown authorUnknown author",
+      "license": "Public domain",
+      "license_url": "",
+      "orig": [
+        4000,
+        3000
+      ],
+      "size": [
+        640,
+        480
+      ],
+      "specimen": null,
+      "shape_group": null
+    },
+    {
+      "id": "18-argyropelecus-gigas",
+      "index": 18,
+      "file": "18-argyropelecus-gigas.jpg",
+      "sci": "Argyropelecus gigas",
+      "common": "giant hatchetfish",
+      "zh": "深海斧头鱼",
+      "page": "https://en.wikipedia.org/wiki/Marine_hatchetfish",
+      "file_title": "File:Argyropelecus aculeatus 544343917.jpg",
+      "source": "https://commons.wikimedia.org/wiki/File%3AArgyropelecus_aculeatus_544343917.jpg",
+      "artist": "Jan Ebr &amp; Ivana Ebrová",
+      "license": "CC BY 4.0",
+      "license_url": "https://creativecommons.org/licenses/by/4.0",
+      "orig": [
+        2048,
+        1690
+      ],
+      "size": [
+        640,
+        528
+      ],
+      "specimen": null,
+      "shape_group": null
+    },
+    {
+      "id": "19-chimaera-monstrosa",
+      "index": 19,
+      "file": "19-chimaera-monstrosa.jpg",
+      "sci": "Chimaera monstrosa",
+      "common": "rabbit fish",
+      "zh": "大西洋银鲛",
+      "page": "https://en.wikipedia.org/wiki/Rabbit_fish",
+      "file_title": "File:100578086 Chimaera monstrosa.jpg",
+      "source": "https://commons.wikimedia.org/wiki/File%3A100578086_Chimaera_monstrosa.jpg",
+      "artist": "Viktor V. Grøtan",
+      "license": "CC BY 4.0",
+      "license_url": "https://creativecommons.org/licenses/by/4.0",
+      "orig": [
+        2048,
+        1365
+      ],
+      "size": [
+        640,
+        427
+      ],
+      "specimen": null,
+      "shape_group": null
+    },
+    {
+      "id": "20-latimeria-chalumnae",
+      "index": 20,
+      "file": "20-latimeria-chalumnae.jpg",
+      "sci": "Latimeria chalumnae",
+      "common": "coelacanth",
+      "zh": "矛尾鱼",
+      "page": "https://en.wikipedia.org/wiki/West_Indian_Ocean_coelacanth",
+      "file_title": "File:West Indian Ocean Coelacanth (Latimeria chalumnae) holotype.jpg",
+      "source": "https://commons.wikimedia.org/wiki/File%3AWest_Indian_Ocean_Coelacanth_(Latimeria_chalumnae)_holotype.jpg",
+      "artist": "Bernard DUPONT",
+      "license": "CC BY-SA 2.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/2.0",
+      "orig": [
+        3281,
+        1662
+      ],
+      "size": [
+        640,
+        324
+      ],
+      "specimen": null,
+      "shape_group": null
+    },
+    {
+      "id": "21-bathynomus-giganteus",
+      "index": 21,
+      "file": "21-bathynomus-giganteus.jpg",
+      "sci": "Bathynomus giganteus",
+      "common": "giant isopod",
+      "zh": "大王具足虫",
+      "page": "https://en.wikipedia.org/wiki/Giant_isopod",
+      "file_title": "File:Bathynomus giganteus hi-res.jpg",
+      "source": "https://commons.wikimedia.org/wiki/File%3ABathynomus_giganteus_hi-res.jpg",
+      "artist": "NOAA",
+      "license": "Public domain",
+      "license_url": "",
+      "orig": [
+        1920,
+        1080
+      ],
+      "size": [
+        640,
+        360
+      ],
+      "specimen": null,
+      "shape_group": null
+    },
+    {
+      "id": "22-macrocheira-kaempferi",
+      "index": 22,
+      "file": "22-macrocheira-kaempferi.jpg",
+      "sci": "Macrocheira kaempferi",
+      "common": "Japanese spider crab",
+      "zh": "甘氏巨螯蟹",
+      "page": "https://en.wikipedia.org/wiki/Japanese_spider_crab",
+      "file_title": "File:Spider crab at manila ocean park.jpg",
+      "source": "https://commons.wikimedia.org/wiki/File%3ASpider_crab_at_manila_ocean_park.jpg",
+      "artist": "User:Tsarli (Charles Laigo) at en.wikipedia",
+      "license": "CC BY-SA 3.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
+      "orig": [
+        4000,
+        3000
+      ],
+      "size": [
+        640,
+        480
+      ],
+      "specimen": null,
+      "shape_group": null
+    },
+    {
+      "id": "23-riftia-pachyptila",
+      "index": 23,
+      "file": "23-riftia-pachyptila.jpg",
+      "sci": "Riftia pachyptila",
+      "common": "giant tube worm",
+      "zh": "深海巨型管虫",
+      "page": "https://en.wikipedia.org/wiki/Riftia",
+      "file_title": "File:Ver tubicole géant (Riftia pachyptila) (Ifremer 00401-51211).jpg",
+      "source": "https://commons.wikimedia.org/wiki/File%3AVer_tubicole_g%C3%A9ant_(Riftia_pachyptila)_(Ifremer_00401-51211).jpg",
+      "artist": "null",
+      "license": "CC BY 4.0",
+      "license_url": "https://creativecommons.org/licenses/by/4.0",
+      "orig": [
+        2048,
+        1536
+      ],
+      "size": [
+        640,
+        480
+      ],
+      "specimen": null,
+      "shape_group": null
+    },
+    {
+      "id": "24-nautilus-pompilius",
+      "index": 24,
+      "file": "24-nautilus-pompilius.jpg",
+      "sci": "Nautilus pompilius",
+      "common": "chambered nautilus",
+      "zh": "鹦鹉螺",
+      "page": "https://en.wikipedia.org/wiki/Chambered_nautilus",
+      "file_title": "File:Nautilus pompilius (detail).jpg",
+      "source": "https://commons.wikimedia.org/wiki/File%3ANautilus_pompilius_(detail).jpg",
+      "artist": "Hans Hillewaert",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+      "orig": [
+        3472,
+        2315
+      ],
+      "size": [
+        640,
+        427
+      ],
+      "specimen": null,
+      "shape_group": null
+    },
+    {
+      "id": "25-physeter-macrocephalus",
+      "index": 25,
+      "file": "25-physeter-macrocephalus.jpg",
+      "sci": "Physeter macrocephalus",
+      "common": "sperm whale",
+      "zh": "抹香鲸",
+      "page": "https://en.wikipedia.org/wiki/Sperm_whale",
+      "file_title": "File:Sperm whale blowhole Vincze.jpg",
+      "source": "https://commons.wikimedia.org/wiki/File%3ASperm_whale_blowhole_Vincze.jpg",
+      "artist": "Vilmos Vincze",
+      "license": "CC BY 2.0",
+      "license_url": "https://creativecommons.org/licenses/by/2.0",
+      "orig": [
+        2048,
+        1152
+      ],
+      "size": [
+        640,
+        360
+      ],
+      "specimen": null,
+      "shape_group": null
+    },
+    {
+      "id": "26-mnemiopsis-leidyi",
+      "index": 26,
+      "file": "26-mnemiopsis-leidyi.jpg",
+      "sci": "Mnemiopsis leidyi",
+      "common": "warty comb jelly",
+      "zh": "海核桃栉水母",
+      "page": "https://en.wikipedia.org/wiki/Mnemiopsis",
+      "file_title": "File:Warty comb jelly (mnemiopsis) 2.jpg",
+      "source": "https://commons.wikimedia.org/wiki/File%3AWarty_comb_jelly_(mnemiopsis)_2.jpg",
+      "artist": "No machine-readable author provided. Bastique assumed (based on copyright claims).",
+      "license": "CC BY-SA 3.0",
+      "license_url": "http://creativecommons.org/licenses/by-sa/3.0/",
+      "orig": [
+        2048,
+        1536
+      ],
+      "size": [
+        640,
+        480
+      ],
+      "specimen": null,
+      "shape_group": null
+    }
+  ]
+}

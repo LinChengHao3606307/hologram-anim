@@ -1,0 +1,230 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>Hologram Anim · 物种图导出</title>
+<style>
+  html { background: #111; color: #ddd; font: 13px/1.4 system-ui, "Microsoft YaHei", sans-serif; }
+  body { margin: 0; padding: 10px 14px 40px; }
+  header { display: flex; gap: 14px; align-items: center; flex-wrap: wrap; padding-bottom: 10px; border-bottom: 1px solid #333; }
+  header h1 { font-size: 15px; margin: 0; }
+  #status { font-weight: 600; }
+  #status.ok { color: #9cf29c; }
+  #status.err { color: #ff8a80; }
+  #packlink:not([href]) { display: none; }
+  main { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 12px; }
+  .card { background: #1a1a1a; border: 1px solid #2e2e2e; padding: 8px; border-radius: 4px; }
+  .card h2 { font-size: 12.5px; margin: 0 0 6px; font-weight: 600; }
+  .card .pair { display: flex; gap: 6px; align-items: center; }
+  .card img { display: block; max-width: 240px; max-height: 150px; image-rendering: pixelated; border: 1px solid #333; }
+</style>
+</head>
+<body>
+<header>
+  <h1 id="title">Hologram Anim · 物种图导出</h1>
+  <span id="status">loading…</span>
+  <a id="packlink" download="">DOWNLOAD-holo-specimens</a>
+</header>
+<main id="cards"></main>
+<script src="../../holo.js"></script>
+<script src="zip.js"></script>
+<script>
+(function () {
+  'use strict';
+  var qs = new URLSearchParams(location.search);
+  var SCENE = qs.get('scene');
+  var statusEl = document.getElementById('status');
+  var cardsEl = document.getElementById('cards');
+
+  function setStatus(text, cls) {
+    statusEl.textContent = text;
+    statusEl.className = cls || '';
+    if (cls) statusEl.setAttribute('data-state', cls); else statusEl.removeAttribute('data-state');
+  }
+
+  function loadScript(src) {
+    return new Promise(function (res, rej) {
+      var s = document.createElement('script');
+      s.src = src; s.onload = res; s.onerror = function () { rej(new Error('无法加载 ' + src)); };
+      document.head.appendChild(s);
+    });
+  }
+
+  function clamp(v, lo, hi) { return v < lo ? lo : v > hi ? hi : v; }
+
+  /** 从透明画布裁出非黑非透明像素的最小外接框，导出彩色（黑底）与纯剪影（白底黑影）。 */
+  function renderSpecimen(def, key, spec) {
+    var W = def.width, H = def.height;
+    var raw = document.createElement('canvas');
+    raw.width = W; raw.height = H;
+    var g = raw.getContext('2d');
+    g.imageSmoothingEnabled = false;
+    spec.draw(g, spec.t || 0);
+
+    var id = g.getImageData(0, 0, W, H);
+    var d = id.data;
+    var minX = W, minY = H, maxX = -1, maxY = -1;
+    for (var y = 0; y < H; y++) {
+      for (var x = 0; x < W; x++) {
+        var o = (y * W + x) * 4;
+        if (d[o + 3] > 24 && (d[o] | d[o + 1] | d[o + 2]) > 0) {
+          if (x < minX) minX = x;
+          if (x > maxX) maxX = x;
+          if (y < minY) minY = y;
+          if (y > maxY) maxY = y;
+        }
+      }
+    }
+    if (maxX < minX) throw new Error('物种 ' + key + ' 渲染结果为空');
+    var bw = maxX - minX + 1, bh = maxY - minY + 1;
+    var scale = clamp(Math.round(420 / Math.max(bw, bh)), 2, 48);
+    var pad = Math.max(20, Math.round(Math.max(bw, bh) * scale * 0.14));
+    var outW = bw * scale + pad * 2, outH = bh * scale + pad * 2;
+
+    // 彩色图：黑底（全息原貌）+ 最近邻整数倍放大
+    var colCv = document.createElement('canvas');
+    colCv.width = outW; colCv.height = outH;
+    var cg = colCv.getContext('2d');
+    cg.fillStyle = '#000000';
+    cg.fillRect(0, 0, outW, outH);
+    cg.imageSmoothingEnabled = false;
+    cg.drawImage(raw, minX, minY, bw, bh, pad, pad, bw * scale, bh * scale);
+
+    var shapeCv = null;
+    if (spec.shape !== false) {
+      // 纯剪影：所有可见像素统一涂成深黑 #111，铺在纯白 #fff 底上（完全抹掉花纹/色彩/明暗）
+      var silRaw = document.createElement('canvas');
+      silRaw.width = bw; silRaw.height = bh;
+      var sg0 = silRaw.getContext('2d');
+      var silImg = sg0.createImageData(bw, bh);
+      var sd = silImg.data;
+      for (var sy = 0; sy < bh; sy++) {
+        for (var sx = 0; sx < bw; sx++) {
+          var so = ((minY + sy) * W + (minX + sx)) * 4;
+          if (d[so + 3] > 24 && (d[so] | d[so + 1] | d[so + 2]) > 0) {
+            var to = (sy * bw + sx) * 4;
+            sd[to] = 17; sd[to + 1] = 17; sd[to + 2] = 17; sd[to + 3] = 255;
+          }
+        }
+      }
+      sg0.putImageData(silImg, 0, 0);
+
+      shapeCv = document.createElement('canvas');
+      shapeCv.width = outW; shapeCv.height = outH;
+      var sg = shapeCv.getContext('2d');
+      sg.fillStyle = '#ffffff';
+      sg.fillRect(0, 0, outW, outH);
+      sg.imageSmoothingEnabled = false;
+      sg.drawImage(silRaw, 0, 0, bw, bh, pad, pad, bw * scale, bh * scale);
+    }
+
+    return {
+      key: key,
+      label: spec.label || key,
+      px: [bw, bh],
+      scale: scale,
+      shape: spec.shape !== false,
+      colorUrl: colCv.toDataURL('image/png'),
+      shapeUrl: shapeCv ? shapeCv.toDataURL('image/png') : null,
+      colCv: colCv,
+      shapeCv: shapeCv
+    };
+  }
+
+  /** 把全部物种拼成一张审图联系表（左彩色、右剪影）。 */
+  function buildSheet(sceneId, items) {
+    var TW = 260, TH = 140, LH = 22, GAP = 8, COLS = 2;
+    var cellW = TW * 2 + 6, cellH = TH + LH;
+    var rowsN = Math.ceil(items.length / COLS);
+    var cv = document.createElement('canvas');
+    cv.width = COLS * (cellW + GAP) + GAP;
+    cv.height = rowsN * (cellH + GAP) + 32;
+    var g = cv.getContext('2d');
+    g.fillStyle = '#181818'; g.fillRect(0, 0, cv.width, cv.height);
+    g.fillStyle = '#eee'; g.font = 'bold 14px Consolas, monospace';
+    g.fillText(sceneId + ' · specimens (' + items.length + ')', GAP, 20);
+
+    function fitDraw(src, x, y, w, h, bg) {
+      g.fillStyle = bg; g.fillRect(x, y, w, h);
+      var sc = Math.min((w - 8) / src.width, (h - 8) / src.height);
+      var dw = Math.round(src.width * sc), dh = Math.round(src.height * sc);
+      g.imageSmoothingEnabled = false;
+      g.drawImage(src, x + ((w - dw) >> 1), y + ((h - dh) >> 1), dw, dh);
+    }
+
+    items.forEach(function (it, idx) {
+      var x = GAP + (idx % COLS) * (cellW + GAP);
+      var y = 28 + Math.floor(idx / COLS) * (cellH + GAP);
+      g.fillStyle = '#242424'; g.fillRect(x, y, cellW, cellH);
+      fitDraw(it.colCv, x + 2, y + 2, TW, TH, '#000');
+      if (it.shapeCv) {
+        fitDraw(it.shapeCv, x + TW + 4, y + 2, TW, TH, '#fff');
+      } else {
+        g.fillStyle = '#2e2e2e'; g.fillRect(x + TW + 4, y + 2, TW, TH);
+        g.fillStyle = '#aaa'; g.font = '13px Consolas, monospace';
+        g.fillText('shape skipped (tiny)', x + TW + 48, y + TH / 2 + 4);
+      }
+      g.fillStyle = '#ddd'; g.font = '12.5px Consolas, monospace';
+      g.fillText(it.key + ' · ' + it.label + ' · ' + it.px[0] + 'x' + it.px[1] + 'px (x' + it.scale + ')', x + 6, y + TH + 16);
+    });
+    return cv.toDataURL('image/png');
+  }
+
+  if (!SCENE) { setStatus('缺少 ?scene=<目录名>', 'err'); return; }
+  document.getElementById('title').textContent = 'Hologram Anim · 物种图导出 · ' + SCENE;
+
+  loadScript('../../' + SCENE + '/scene.js').then(function () {
+    var def = Holo.getScene(SCENE);
+    if (!def) throw new Error('场景未注册：' + SCENE);
+    var tmp = document.createElement('canvas');
+    tmp.width = def.width; tmp.height = def.height;
+    var inst = def.create({
+      width: def.width, height: def.height,
+      g: tmp.getContext('2d'),
+      rng: Holo.makeRng(def.seed || 1),
+      Holo: Holo
+    });
+    if (!inst || !inst.specimens) throw new Error('场景未暴露 specimens');
+
+    var keys = Object.keys(inst.specimens);
+    var items = keys.map(function (k) { return renderSpecimen(def, k, inst.specimens[k]); });
+
+    items.forEach(function (it) {
+      var card = document.createElement('div');
+      card.className = 'card';
+      card.innerHTML = '<h2>' + it.key + ' · ' + it.label + ' (' + it.px[0] + '×' + it.px[1] + 'px)</h2><div class="pair">' +
+        '<img src="' + it.colorUrl + '" alt="color">' +
+        (it.shapeUrl ? '<img src="' + it.shapeUrl + '" alt="shape">' : '<span>剪影跳过</span>') +
+        '</div>';
+      cardsEl.appendChild(card);
+    });
+
+    var files = [];
+    var meta = { scene: SCENE, width: def.width, height: def.height, built: new Date().toISOString().slice(0, 10), specimens: [] };
+    items.forEach(function (it) {
+      var colName = it.key + '.color.png';
+      var shpName = it.shape ? (it.key + '.shape.png') : null;
+      files.push({ name: colName, data: HoloZip.u8FromBase64(it.colorUrl) });
+      if (shpName) files.push({ name: shpName, data: HoloZip.u8FromBase64(it.shapeUrl) });
+      meta.specimens.push({
+        key: it.key, label: it.label, px: it.px, scale: it.scale,
+        shape: it.shape, color_file: colName, shape_file: shpName
+      });
+    });
+    files.push({ name: 'sheet.png', data: HoloZip.u8FromBase64(buildSheet(SCENE, items)) });
+    files.unshift({ name: 'specimens.json', data: HoloZip.u8(JSON.stringify(meta, null, 2) + '\n') });
+
+    var zip = HoloZip.makeZip(files);
+    var a = document.getElementById('packlink');
+    a.href = URL.createObjectURL(zip);
+    a.download = 'holo-specimens-' + SCENE + '.zip';
+    a.textContent = 'DOWNLOAD-holo-specimens-' + SCENE + '.zip';
+    window.HE = { report: function () { return meta; } };
+    setStatus('导出就绪：' + items.length + ' 个物种（' + Math.round(zip.size / 1024) + ' KB）', 'ok');
+  }).catch(function (e) {
+    setStatus('失败：' + e, 'err');
+  });
+})();
+</script>
+</body>
+</html>

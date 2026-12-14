@@ -5,6 +5,9 @@ Thumbs.db
 
 # 本地工具与验证产物（不随仓库发布）
 .claude/
+__pycache__/
+tools/verify/out/
+tools/verify/reports/
 
 # 依赖与构建产物（本项目为零依赖，留作保险）
 node_modules/

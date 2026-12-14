@@ -207,6 +207,272 @@
     return sprite;
   };
 
+  /**
+   * Holo.makeLivingSprite(rows, palette, rig) → livingSprite
+   *   在保持原精灵外形与色板的前提下，逐像素驱动尾鳍摆波、背鳍/臀鳍鳍条起伏、
+   *   胸鳍划水（原生外露胸鳍摆动 + 体侧叠加划水胸鳍）及自定义肢体变形。
+   *   opts.straight = true 时直接绘制静态原图（供盲测标本导出，零退化）。
+   */
+  Holo.makeLivingSprite = function (rows, palette, rig) {
+    rig = rig || {};
+    var base = Holo.makeSprite(rows, palette);
+    var w = base.w, h = base.h;
+    var bodyPx = [], pecPx = [];
+    var pecBox = rig.pectoral || null;
+    var x, y, ch, col;
+
+    for (y = 0; y < h; y++) {
+      var row = rows[y];
+      for (x = 0; x < row.length; x++) {
+        ch = row.charAt(x);
+        col = palette[ch];
+        if (!col || col === '#000000' || col === '#000') continue;
+        var item = { x: x, y: y, c: col };
+        if (pecBox && x >= pecBox.x0 && x <= pecBox.x1 && y >= pecBox.y0 && y <= pecBox.y1) {
+          pecPx.push(item);
+        } else {
+          bodyPx.push(item);
+        }
+      }
+    }
+
+    function drawList(g, list, isPec, phase, ampScale, put) {
+      var tail = rig.tail;
+      var dorsal = rig.dorsal;
+      var anal = rig.anal;
+      var xform = rig.transform;
+      var i, p, dx, dy, frac, df, af, pf, pAng;
+
+      for (i = 0; i < list.length; i++) {
+        p = list[i];
+        dx = 0;
+        dy = 0;
+
+        if (isPec && pecBox) {
+          pf = (p.y - pecBox.y0) / Math.max(1, pecBox.y1 - pecBox.y0);
+          pAng = phase * (pecBox.freq || 1.25) + (pecBox.phaseOff || 0.7);
+          dx += Math.round(Math.cos(pAng) * (pecBox.dx || 1.6) * ampScale * pf);
+          dy += Math.round(Math.sin(pAng) * (pecBox.dy || 1.0) * ampScale * pf);
+          // 胸鳍基部与躯干无缝衔接
+          if (p.y === pecBox.y0 && (dx !== 0 || dy !== 0)) {
+            put(p.x, p.y, p.c);
+          }
+        } else {
+          if (tail && p.x < tail.cols) {
+            frac = (tail.cols - p.x) / tail.cols;
+            var tp = phase * (tail.freq || 1) - frac * (tail.waveLen || 2.2);
+            dy += Math.round(Math.sin(tp) * (tail.amp || 1.5) * ampScale * Math.pow(frac, tail.power || 1.35));
+            if (tail.swayX && frac > 0.4) {
+              // 尾端随摆动轻微收放（沿同一相位整体收展，避免列间裂开）
+              dx += Math.round(Math.abs(Math.sin(phase * (tail.freq || 1))) * tail.swayX * ampScale * ((frac - 0.4) / 0.6));
+            }
+          }
+          if (dorsal && p.x >= dorsal.x0 && p.x <= dorsal.x1 && p.y <= dorsal.yMax) {
+            df = (dorsal.yMax - p.y) / Math.max(1, dorsal.yMax);
+            var dfreq = dorsal.freq || 1.45;
+            var dp = phase * dfreq - (p.x - dorsal.x0) * (dorsal.step || 0.24);
+            var ddy = Math.round(Math.sin(dp) * (dorsal.amp || 1.0) * ampScale * (0.25 + 0.75 * df));
+            dy += ddy;
+            if (dorsal.swayX) {
+              // 背鳍整体随水流同相前后轻倾，杜绝相邻鳍条撕裂成散点
+              dx += Math.round(Math.sin(phase * dfreq * 0.85 - 0.6) * dorsal.swayX * ampScale * df);
+            }
+            if (ddy < 0) {
+              put(p.x + dx, p.y + dy + 1, p.c);
+            }
+          }
+          if (anal && p.x >= anal.x0 && p.x <= anal.x1 && p.y >= anal.yMin) {
+            af = (p.y - anal.yMin) / Math.max(1, h - 1 - anal.yMin);
+            var afreq = anal.freq || 1.35;
+            var ap = phase * afreq - (p.x - anal.x0) * (anal.step || 0.24) + 1.1;
+            var ady = Math.round(Math.sin(ap) * (anal.amp || 1.0) * ampScale * (0.25 + 0.75 * af));
+            dy += ady;
+            if (anal.swayX) {
+              dx += Math.round(Math.sin(phase * afreq * 0.85 + 0.8) * anal.swayX * ampScale * af);
+            }
+            if (ady > 0) {
+              put(p.x + dx, p.y + dy - 1, p.c);
+            }
+          }
+        }
+
+        if (xform) {
+          var off = xform(p.x, p.y, phase, ampScale);
+          if (off) {
+            dx += off[0];
+            dy += off[1];
+          }
+        }
+
+        put(p.x + dx, p.y + dy, p.c);
+      }
+    }
+
+    function drawPecFinOverlay(phase, ampScale, put) {
+      var pf = rig.pecFin;
+      if (!pf) return;
+      var len = pf.len || 3;
+      var ang0 = pf.baseAngle == null ? 2.55 : pf.baseAngle; // 朝左下方展开（鱼朝右）
+      var sweep = pf.sweep == null ? 0.65 : pf.sweep;
+      var p = phase * (pf.freq || 1.65) + (pf.phaseOff || 0.9);
+      var s = Math.sin(p) * ampScale;
+      var ang = ang0 + s * sweep;
+      var ca = Math.cos(ang), sa = Math.sin(ang);
+      var wide = s > -0.1; // 划水发力阶段胸鳍张开略宽，回程收拢贴体
+      // 鳍根用暗色自然融入鱼身，不留孤立亮斑
+      put(pf.x, pf.y, pf.shade || pf.color);
+      var steps = Math.max(2, len * 2);
+      for (var k = 1; k <= steps; k++) {
+        var r = (k / steps) * len;
+        var px = Math.round(pf.x + ca * r);
+        var py = Math.round(pf.y + sa * r);
+        var col = (k >= steps - 1 && pf.hi) ? pf.hi : pf.color;
+        put(px, py, col);
+        if (wide && r >= 1.1 && r <= len) {
+          put(px, py + 1, pf.shade || pf.color);
+        }
+      }
+    }
+
+    return {
+      w: w,
+      h: h,
+      base: base,
+      draw: function (g, x0, y0, o) {
+        o = o || {};
+        if (o.straight) {
+          base.draw(g, x0, y0, o);
+          return;
+        }
+        var flipX = !!o.flipX;
+        var sx = o.scaleX == null ? 1 : o.scaleX;
+        var sy = o.scaleY == null ? 1 : o.scaleY;
+        if (sx <= 0 || sy <= 0) return;
+
+        var phase = o.phase || 0;
+        var ampScale = o.ampScale == null ? 1 : o.ampScale;
+        var bx = Math.round(x0), by = Math.round(y0);
+        var lastColor = null;
+
+        function setC(c) {
+          if (c !== lastColor) { g.fillStyle = c; lastColor = c; }
+        }
+
+        if (sx >= 0.999 && sy >= 0.999) {
+          var putFast = flipX
+            ? function (lx, ly, c) { setC(c); g.fillRect(bx + (w - 1 - lx), by + ly, 1, 1); }
+            : function (lx, ly, c) { setC(c); g.fillRect(bx + lx, by + ly, 1, 1); };
+          drawList(g, bodyPx, false, phase, ampScale, putFast);
+          if (pecPx.length) drawList(g, pecPx, true, phase, ampScale, putFast);
+          drawPecFinOverlay(phase, ampScale, putFast);
+          return;
+        }
+
+        // 转身压缩阶段沿中心缩放，保持原精灵流畅翻转体验
+        g.save();
+        g.translate(bx + w / 2, by + h / 2);
+        g.scale((flipX ? -1 : 1) * sx, sy);
+        var putScaled = function (lx, ly, c) { setC(c); g.fillRect(lx - w / 2, ly - h / 2, 1, 1); };
+        drawList(g, bodyPx, false, phase, ampScale, putScaled);
+        if (pecPx.length) drawList(g, pecPx, true, phase, ampScale, putScaled);
+        drawPecFinOverlay(phase, ampScale, putScaled);
+        g.restore();
+      }
+    };
+  };
+
+  /* ================================================================== *
+   * 固定景深层 + 边界渐隐 + 无锯齿最近邻缩放绘制（供各鱼缸共用）
+   * ================================================================== */
+
+  /**
+   * 5 个固定距离景深层：距离 125m / 64m / 27m / 8m / 1m（立方根等距 5..1）。
+   * 越远尺寸越小、游速越慢、亮度越低；每层均有独立景物与生物交错遮挡。
+   * 生物在单次出场中严格锁定在同一图层（不在层间穿梭），
+   * 只有游出画幅边界渐隐消失后，下一次入场时才重新随机抽取图层。
+   */
+  Holo.DEPTH_LAYERS = [
+    { id: 0, name: '125m', dist: 125, scale: 0.42, speed: 0.34, alpha: 0.34, z: 0 },
+    { id: 1, name: '64m',  dist: 64,  scale: 0.54, speed: 0.46, alpha: 0.50, z: 1 },
+    { id: 2, name: '27m',  dist: 27,  scale: 0.68, speed: 0.62, alpha: 0.68, z: 2 },
+    { id: 3, name: '8m',   dist: 8,   scale: 0.84, speed: 0.80, alpha: 0.86, z: 3 },
+    { id: 4, name: '1m',   dist: 1,   scale: 1.00, speed: 1.00, alpha: 1.00, z: 4 }
+  ];
+
+  /** 按均衡权重随机抽取一个固定景深层（每种鱼/鱼群都有几率在 1m~125m 任意图层经过）。 */
+  Holo.pickDepth = function (rng, weights) {
+    var layers = Holo.DEPTH_LAYERS;
+    var w = weights || [0.16, 0.20, 0.22, 0.22, 0.20];
+    var total = 0, i;
+    for (i = 0; i < layers.length; i++) total += w[i];
+    var r = rng() * total;
+    for (i = 0; i < layers.length; i++) {
+      r -= w[i];
+      if (r <= 0) return layers[i];
+    }
+    return layers[layers.length - 1];
+  };
+
+  /**
+   * 边界渐隐系数（0..1）：生物游向左右边界时平滑淡出到纯黑，入场时平滑显现，
+   * 避免在全息黑底边缘生硬截断。
+   */
+  Holo.edgeFade = function (x, scaledW, canvasW, margin) {
+    var m = Math.max(margin == null ? 24 : margin, scaledW * 0.56);
+    var cx = x + scaledW * 0.5;
+    var dist = Math.min(cx, canvasW - cx);
+    var u = Holo.util.clamp((dist - 4) / Math.max(1, m - 4), 0, 1);
+    return u * u * (3 - 2 * u);
+  };
+
+  // 共享离屏草稿画布：让景深缩小的动态生物始终保持锐利像素风（零模糊、零裂纹）
+  var _depthCv = null, _depthCtx = null;
+
+  /**
+   * Holo.drawScaledLayer(g, x, y, w, h, pad, depthScale, alpha, drawFn)
+   *   - depthScale >= 0.999：直接按 alpha 绘制到 g（近景零额外拷贝）
+   *   - depthScale < 0.999：先按 1:1 像素画到离屏草稿画布，再关抗锯齿整数缩放贴回，
+   *     同时兼容动态鱼鳍、胡须、电鳗/皇带鱼/乌贼/水母等所有程序化生物。
+   */
+  Holo.drawScaledLayer = function (g, x, y, w, h, pad, depthScale, alpha, drawFn) {
+    if (alpha <= 0.015) return;
+    var prevAlpha = g.globalAlpha;
+    if (depthScale >= 0.999) {
+      g.globalAlpha = prevAlpha * alpha;
+      drawFn(g, x, y);
+      g.globalAlpha = prevAlpha;
+      return;
+    }
+    var sw = Math.ceil(w + pad * 2);
+    var sh = Math.ceil(h + pad * 2);
+    if (!_depthCv) {
+      _depthCv = Holo.el('canvas');
+      _depthCv.width = Math.max(128, sw);
+      _depthCv.height = Math.max(64, sh);
+      _depthCtx = _depthCv.getContext('2d');
+    } else if (_depthCv.width < sw || _depthCv.height < sh) {
+      _depthCv.width = Math.max(_depthCv.width, sw);
+      _depthCv.height = Math.max(_depthCv.height, sh);
+    }
+    _depthCtx.clearRect(0, 0, sw, sh);
+    _depthCtx.globalAlpha = 1;
+    drawFn(_depthCtx, pad, pad);
+
+    var dw = Math.max(2, Math.round(sw * depthScale));
+    var dh = Math.max(2, Math.round(sh * depthScale));
+    var prevSmooth = g.imageSmoothingEnabled;
+    g.imageSmoothingEnabled = false;
+    g.globalAlpha = prevAlpha * alpha;
+    g.drawImage(
+      _depthCv, 0, 0, sw, sh,
+      Math.round(x - pad * depthScale),
+      Math.round(y - pad * depthScale),
+      dw, dh
+    );
+    g.imageSmoothingEnabled = prevSmooth;
+    g.globalAlpha = prevAlpha;
+  };
+
   /* ================================================================== *
    * PixelBuffer：纯软件的 32 位像素层，适合逐像素效果（火焰、雨雪等）
    * ================================================================== */
