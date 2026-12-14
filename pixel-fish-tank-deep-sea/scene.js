@@ -138,21 +138,70 @@
   // 大王乌贼（Architeuthis dux，48 × 15，外套膜与宽大菱形箭头尾鳍朝右，展开腕足与两条带棒端长触腕朝左拖曳）
   var SQUID_PAL = { d: '#7a222c', r: '#b83842', m: '#d9585e', p: '#eb8a88', s: '#f5bdb8', w: '#fce4df', K: '#14121c', W: '#f0f8ff' };
   var SQUID_ROWS = [
-    '..rrr....mmmmm..................................',
-    '.rppppmmm.....mr................................',
-    'pp..............rr......................rr......',
-    '......d...drrrrr..r....................rmmr.....',
-    '.......ddd......rrrr.......rrrrrrrrr..rmppmr....',
-    '............rrrm...rrrrrr.rppppppppprrrrpppmrr..',
-    '.......ddddr....mmmmmmpWmrmssssssssspppprrrpmmr.',
-    '.....................mmKmrmwwwwwwwwwwwwwppppppmr',
-    '.......ddddr....mmmmmmmmmdmpppppppppppppdddpmmr.',
-    '............rrrm...rrdddd.rpppppppppddddpppmrr..',
-    '.......ddd......rrrd.......ddddddddd..rmppmr....',
-    '......d...drrrrr..d....................rmmr.....',
-    'mm..............dd......................rr......',
-    '.dmmmmrrr.....rd................................',
-    '..ddd....rrrrr..................................'
+    '..rrr....mmmmm..................................................'.slice(0, 48),
+    '.rppppmmm.....mr................................................'.slice(0, 48),
+    'pp..............rr......................rr......................'.slice(0, 48),
+    '......d...drrrrr..r....................rmmr.....................'.slice(0, 48),
+    '.......ddd......rrrr.......rrrrrrrrr..rmppmr....................'.slice(0, 48),
+    '............rrrm...rrrrrr.rppppppppprrrrpppmrr..................'.slice(0, 48),
+    '.......ddddr....mmmmmmpWmrmssssssssspppprrrpmmr.................'.slice(0, 48),
+    '.....................mmKmrmwwwwwwwwwwwwwppppppmr................'.slice(0, 48),
+    '.......ddddr....mmmmmmmmmdmpppppppppppppdddpmmr.................'.slice(0, 48),
+    '............rrrm...rrdddd.rpppppppppddddpppmrr..................'.slice(0, 48),
+    '.......ddd......rrrd.......ddddddddd..rmppmr....................'.slice(0, 48),
+    '......d...drrrrr..d....................rmmr.....................'.slice(0, 48),
+    'mm..............dd......................rr......................'.slice(0, 48),
+    '.dmmmmrrr.....rd................................................'.slice(0, 48),
+    '..ddd....rrrrr..................................................'.slice(0, 48)
+  ];
+
+  // 抹香鲸（Physeter macrocephalus，64 × 16，朝右）：
+  // 标志性占体长约 1/3 的硕大方正平额头 + 额头淡色乌贼伤疤 + 窄小下挂齿颌 + 低背驼峰 + 宽阔水平尾叶
+  var WHALE_PAL = {
+    a: '#222d3e', b: '#2f3f56', c: '#3f5370', d: '#52698a',
+    e: '#6982a3', f: '#829bb8', g: '#9fb5cf', s: '#c2d4e6',
+    E: '#e2f2ff', t: '#f0f6fc', K: '#0e1520'
+  };
+  var WHALE_ROWS = [
+    '................................................................',
+    '......................ccdd......................................',
+    'ee.................bbccddeeeeffffeeeedddddcccccbbbb.............',
+    'eeed.............bbccddeeffffggggfffffeeeedddddcccccbb..........',
+    '.eeedd........abbccddeeffggggggffssgfffffeeeeeddddscccbb........',
+    '..ddddc.....abbccddeeffgggggfffffgggfffssfeeeeeddddsccccb.......',
+    '...cddcc..aabccddeeefffffgggggffffffffffffeeeeeeddddcccccb......',
+    '....ccccaaabccdddeeeefffffffffffffeeeeeddddeeeeeddddcccccc......',
+    '....bbcccaabccdddeeeeeeeffeeeeedddddddccccccddddddddcccccc......',
+    '...bbbccc.aabccddddeeeeeeeeeeddddcccccbbbbbbKEcdddddbbbbcb......',
+    '..bbbbcc...aabcccddddddddddccccbbbbbaaaaaaaaabbbccccbbbb........',
+    '.bbbcc.......aabbcccccbbbbbbbbbbaaaaa.......abbbbtbtbtb.........',
+    '.bbbc...........aaabbbbbbbbbccccbb...........aaabbbbb...........',
+    '.........................bbcccccc...............................',
+    '..........................bbcccc................................',
+    '...........................abbb.................................'
+  ];
+
+  // 深海科研潜水艇（32 × 14，朝右）：圆润明黄耐压壳 + 指挥塔闪烁红灯 + 青蓝球形玻璃舱 + 底部钢橇 + 探照灯与尾桨
+  var SUB_PAL = {
+    a: '#94530a', b: '#c97b14', c: '#f2ac24', d: '#ffd64d', e: '#fff4b8',
+    s: '#3a4c63', m: '#637a94', h: '#9cb2c9',
+    g: '#22b8e6', G: '#7ef0ff', W: '#f2ffff', r: '#ff3650'
+  };
+  var SUB_ROWS = [
+    '...............h................',
+    '...............h................',
+    '.............ssmss..............',
+    '............scddcs..............',
+    '..........bbccccccbb............',
+    '.ss.....bbccdddddcccbgg.........',
+    'ssmb..bbccddeeeeeeddcgGG........',
+    'smmbbbccccdcGGccGGccdgGWG.......',
+    'ssmb..bbcccGWWccWWccdgGGW.......',
+    '.ss.....bbcccccccccccggGG.......',
+    '..........abbbbbbbbbaagg........',
+    '..........s.s.....s.s...........',
+    '........sssssssssssssss.........',
+    '.........mmmmmmmmmmmmm..........'
   ];
 
   // 活体动态精灵：逐像素驱动尾鳍摆波、背鳍/臀鳍起伏与胸鳍划水，
@@ -182,38 +231,80 @@
     anal: { x0: 21, x1: 29, yMin: 12, amp: 0.9, freq: 1.2, step: 0.25, swayX: 0.8 },
     pectoral: { x0: 39, x1: 48, y0: 13, y1: 16, dx: 2.3, dy: 1.3, freq: 1.15, phaseOff: 0.7 }
   });
+  var WHALE_LIVING = Holo.makeLivingSprite(WHALE_ROWS, WHALE_PAL, {
+    tail: { cols: 22, amp: 2.7, waveLen: 2.5, power: 1.35, swayX: 0.9 },
+    dorsal: { x0: 19, x1: 28, yMax: 3, amp: 0.7, freq: 1.1, step: 0.22 },
+    pectoral: { x0: 24, x1: 34, y0: 12, y1: 15, dx: 2.2, dy: 1.2, freq: 1.1, phaseOff: 0.6 }
+  });
+  var SUB_SPRITE = sp(SUB_ROWS, SUB_PAL);
 
-  /* ============================== 玄武岩海床与热液口 ============================== */
+  /* ============================== 玄武岩海床、热液火山、沉船与宝箱 ============================== */
 
-  function surf(x) { return 100 + 0.0011 * (x - CX) * (x - CX); }
+  // 连续落地的深渊玄武岩海床线：所有火山、沉船、宝箱、管虫均稳稳扎根于此，彻底消除悬空感
+  function surf(x) {
+    return 98 + Math.sin(x * 0.045) * 1.4 + Math.cos(x * 0.11) * 0.9;
+  }
 
-  function ridge(g, rng, cx, h, w) {
-    var base = Math.round(surf(cx)) + 2;
-    for (var j = 0; j < h; j++) {
-      var half = Math.round(w / 2 * (0.24 + 0.76 * (j / h)));
+  /**
+   * 稳稳扎根海床底部的火山锥：山坡一直向下延伸到画幅底部 H，
+   * 不再在半空截断；热液口火山可传入 vent=true 在山顶绘出微亮热液口。
+   */
+  function ridge(g, rng, cx, h, w, vent) {
+    var topY = Math.round(surf(cx)) - h;
+    var bottomY = H;
+    var span = Math.max(1, bottomY - topY);
+    for (var y = topY; y < bottomY; y++) {
+      var f = (y - topY) / span;
+      var half = Math.round((w * 0.5) * (0.20 + 0.95 * Math.pow(f, 0.92)));
       for (var i = -half; i <= half; i++) {
-        var x = cx + i, y = base - h + j, c;
-        if (j === 0 || i === -half) c = '#516a87';
-        else if (j < 2) c = '#304159';
-        else if (i >= half - 1 || j >= h - 2) c = '#101824';
-        else c = rng() < 0.09 ? '#304159' : '#192434';
+        var x = cx + i;
+        if (x < 0 || x >= W) continue;
+        var c;
+        if (vent && y === topY && Math.abs(i) <= Math.max(1, half - 1)) {
+          c = Math.abs(i) <= 1 ? '#ff7c3a' : '#c84b28';
+        } else if (vent && y === topY + 1 && Math.abs(i) <= 1) {
+          c = '#7a2b1c';
+        } else if (y === topY || i === -half) {
+          c = '#516a87';
+        } else if (y < topY + 2) {
+          c = '#304159';
+        } else if (i >= half - 1) {
+          c = '#111926';
+        } else {
+          c = rng() < 0.09 ? '#304159' : (f > 0.72 ? '#141e2c' : '#1b2638');
+        }
         g.fillStyle = c;
         g.fillRect(x, y, 1, 1);
       }
     }
   }
 
-  /** 125m 极远景（z=0）：深渊远山海脊与隐约热液柱剪影。 */
+  /** 连续暗玄武岩海床地基：填满 surf(x) 到画幅底边 H，让整片深渊火山山脉牢牢落地。 */
+  function fillBed(g, rng, yOffset, pal) {
+    for (var x = 0; x < W; x++) {
+      var top = Math.round(surf(x)) + yOffset;
+      for (var y = top; y < H; y++) {
+        var d = y - top, n = rng(), c;
+        if (d === 0) c = n < 0.55 ? pal[0] : pal[1];
+        else if (d < 3) c = n < 0.16 ? pal[0] : pal[1];
+        else c = n < 0.08 ? pal[1] : (n > 0.85 ? pal[3] : pal[2]);
+        g.fillStyle = c;
+        g.fillRect(x, y, 1, 1);
+      }
+    }
+  }
+
+  /** 125m 极远景（z=0）：落地的深渊远山海脊剪影。 */
   function buildFarAbyss(rng) {
     var cv = Holo.el('canvas');
     cv.width = W; cv.height = H;
     var g = cv.getContext('2d');
     g.globalAlpha = 0.34;
-    ridge(g, rng, 60, 22, 30);
-    ridge(g, rng, 102, 16, 24);
-    ridge(g, rng, 134, 24, 32);
-    // 远山零星幽蓝微光点
-    var farDots = [[58, 86], [63, 90], [101, 90], [133, 84], [137, 89]];
+    fillBed(g, rng, -5, ['#394e69', '#253447', '#182332', '#111824']);
+    ridge(g, rng, 58, 24, 34, false);
+    ridge(g, rng, 100, 18, 28, false);
+    ridge(g, rng, 136, 26, 36, false);
+    var farDots = [[57, 83], [62, 88], [99, 88], [135, 81], [139, 87]];
     for (var i = 0; i < farDots.length; i++) {
       g.fillStyle = i % 2 === 0 ? '#4e78c8' : '#7a52b8';
       g.fillRect(farDots[i][0], farDots[i][1], 1, 1);
@@ -222,16 +313,17 @@
     return cv;
   }
 
-  /** 64m 远中景（z=1）：远中景暗玄武岩尖峰与幽紫矿物光斑。 */
+  /** 64m 远中景（z=1）：落地的远中暗玄武岩火山峰与幽紫矿物光斑。 */
   function buildMidFarAbyss(rng) {
     var cv = Holo.el('canvas');
     cv.width = W; cv.height = H;
     var g = cv.getContext('2d');
     g.globalAlpha = 0.50;
-    ridge(g, rng, 52, 14, 18);
-    ridge(g, rng, 94, 12, 16);
-    ridge(g, rng, 160, 15, 20);
-    var midDots = [[51, 92], [54, 95], [93, 93], [159, 90], [163, 94]];
+    fillBed(g, rng, -2, ['#3d526e', '#26354a', '#192434', '#121a26']);
+    ridge(g, rng, 50, 15, 22, false);
+    ridge(g, rng, 94, 13, 18, false);
+    ridge(g, rng, 160, 16, 24, false);
+    var midDots = [[49, 90], [52, 94], [93, 92], [159, 89], [163, 93]];
     for (var i = 0; i < midDots.length; i++) {
       g.fillStyle = i % 2 === 0 ? '#38c8ff' : '#a864ff';
       g.fillRect(midDots[i][0], midDots[i][1], 1, 1);
@@ -240,14 +332,14 @@
     return cv;
   }
 
-  /** 1m 近景（z=4）：左右底角贴近镜头的玄武岩崖角与亮蓝荧光晶簇。 */
+  /** 1m 近景（z=4）：左右底角扎根底边的玄武岩崖角与亮蓝荧光晶簇。 */
   function buildNearAbyss(rng) {
     var cv = Holo.el('canvas');
     cv.width = W; cv.height = H;
     var g = cv.getContext('2d');
-    ridge(g, rng, 9, 17, 22);
-    ridge(g, rng, 183, 18, 22);
-    var nearDots = [[7, 90], [11, 94], [14, 97], [181, 88], [185, 93], [178, 96]];
+    ridge(g, rng, 9, 17, 24, false);
+    ridge(g, rng, 183, 18, 24, false);
+    var nearDots = [[7, 89], [11, 93], [14, 97], [181, 88], [185, 93], [178, 96]];
     for (var i = 0; i < nearDots.length; i++) {
       g.fillStyle = i % 2 === 0 ? '#3ef2ff' : '#ff6ee8';
       g.fillRect(nearDots[i][0], nearDots[i][1], 1, 1);
@@ -255,25 +347,135 @@
     return cv;
   }
 
-  // 27m 主景（z=2）：宽屏深海玄武岩尖脊、热液烟囱与荧光菌斑，只画一次。
+  /** 绘制坐落在 27m 海床上的古老木质沉船（斜陷沙床、断桅、船骨与幽光舷窗）。 */
+  function drawStaticShipwreck(g, bx, by) {
+    var W1 = '#38251a', W2 = '#543927', W3 = '#785438', W4 = '#9c7350';
+    var M1 = '#1f4f4a', M2 = '#39a690'; // 船体附着的荧光海苔
+    // 船体下半嵌入海床，整体微倾（船首朝左微翘，船尾朝右略沉）
+    for (var dx = 0; dx < 40; dx++) {
+      var tilt = Math.round((dx - 16) * 0.08);
+      var hullTop = by - 9 + tilt + (dx < 6 ? -(6 - dx) * 0.45 : (dx > 31 ? -3 : 0));
+      var hullBot = by + 2 + tilt;
+      var y0 = Math.round(hullTop), y1 = Math.round(hullBot);
+      for (var y = y0; y <= y1; y++) {
+        // 船身中段裂开一道破口，露出弯曲船肋骨
+        if (dx >= 15 && dx <= 24 && y < y0 + 4 && (dx % 3 !== 0)) continue;
+        // 左船头尖削收尾
+        if (dx < 4 && y > y1 - (4 - dx)) continue;
+        var col = (y === y0) ? W4 : ((y - y0) % 3 === 0 ? W1 : (y < y0 + 5 ? W3 : W2));
+        if ((dx === 8 || dx === 29 || dx === 34) && y === y0 + 1) col = M2;
+        else if ((dx === 7 || dx === 28) && y === y0 + 2) col = M1;
+        g.fillStyle = col;
+        g.fillRect(bx + dx, y, 1, 1);
+      }
+    }
+    // 船首折断的斜桅杆
+    for (var s = 0; s < 7; s++) {
+      g.fillStyle = s > 4 ? W4 : W3;
+      g.fillRect(bx - s, by - 10 - Math.round(s * 0.55), 1, 1);
+    }
+    // 船尾残破舵楼与两扇隐约幽光舷窗
+    g.fillStyle = '#38c8d8';
+    g.fillRect(bx + 33, by - 7, 2, 2);
+    g.fillStyle = '#a8f8ff';
+    g.fillRect(bx + 33, by - 7, 1, 1);
+    g.fillStyle = '#d99a38';
+    g.fillRect(bx + 37, by - 7, 1, 2);
+    // 船身中央折断的主桅与歪斜横桁
+    for (var m = 0; m < 19; m++) {
+      g.fillStyle = m % 4 === 0 ? W1 : (m > 14 ? W4 : W3);
+      g.fillRect(bx + 19, by - 9 - m, 2, 1);
+    }
+    for (var yx = -8; yx <= 8; yx++) {
+      g.fillStyle = yx % 3 === 0 ? W2 : W3;
+      g.fillRect(bx + 19 + yx, by - 22 + Math.round(yx * 0.2), 1, 1);
+    }
+  }
+
+  /** 沉船主桅残帆飘带与沉船旁敞开的发光宝箱（动态微光闪烁）。 */
+  function drawWreckAndChestDynamic(g, t) {
+    // 1. 沉船主桅挂着的破旧海苔旗带随水流轻拂
+    var mx = 83, my = 72;
+    for (var k = 0; k < 9; k++) {
+      var sw = Math.round(Math.sin(t * 2.2 - k * 0.55) * (0.4 + k * 0.22));
+      g.fillStyle = k > 6 ? '#3a666b' : (k % 2 === 0 ? '#4e8a8a' : '#2e595e');
+      g.fillRect(mx - 1 - k, my + sw, 1, k < 5 ? 2 : 1);
+    }
+
+    // 2. 沉船船尾旁敞开的宝箱（稳坐海床 x=109..121, y=91..99）
+    var cx = 109, cy = Math.round(surf(115)) - 6;
+    // 敞开的拱形箱盖（向后微掀）
+    g.fillStyle = '#5c361e';
+    g.fillRect(cx + 1, cy - 3, 10, 3);
+    g.fillStyle = '#8c542e';
+    g.fillRect(cx + 2, cy - 3, 8, 1);
+    g.fillStyle = '#c49234'; // 铜扣包边
+    g.fillRect(cx + 1, cy - 3, 1, 3);
+    g.fillRect(cx + 10, cy - 3, 1, 3);
+    g.fillRect(cx + 5, cy - 3, 2, 1);
+
+    // 满满溢出的金币堆与宝石
+    g.fillStyle = '#d98f12';
+    g.fillRect(cx + 2, cy, 8, 2);
+    g.fillStyle = '#ffd638';
+    g.fillRect(cx + 2, cy - 1, 8, 2);
+    g.fillStyle = '#fff5b0';
+    g.fillRect(cx + 4, cy - 1, 4, 1);
+    // 红宝石与祖母绿点缀
+    g.fillStyle = '#ff3868';
+    g.fillRect(cx + 3, cy, 1, 1);
+    g.fillStyle = '#36f59e';
+    g.fillRect(cx + 8, cy, 1, 1);
+    // 散落箱旁的几枚金币
+    g.fillStyle = '#ffd238';
+    g.fillRect(cx - 2, cy + 5, 1, 1);
+    g.fillRect(cx + 13, cy + 5, 2, 1);
+
+    // 宝箱下箱体（深红木 + 铜带锁扣）
+    g.fillStyle = '#4a2a16';
+    g.fillRect(cx, cy + 1, 12, 6);
+    g.fillStyle = '#734424';
+    g.fillRect(cx + 1, cy + 2, 10, 4);
+    g.fillStyle = '#c49234';
+    g.fillRect(cx, cy + 1, 1, 6);
+    g.fillRect(cx + 11, cy + 1, 1, 6);
+    g.fillRect(cx, cy + 1, 12, 1);
+    g.fillStyle = '#ffe46b';
+    g.fillRect(cx + 5, cy + 2, 2, 2); // 铜锁扣
+
+    // 金币与宝石周期性星芒闪光
+    var glintSlot = Math.floor(t * 2.6) % 5;
+    if ((Math.floor(t * 5.2) & 1) === 0) {
+      var glints = [[cx + 3, cy - 1], [cx + 6, cy - 1], [cx + 8, cy], [cx + 5, cy + 2], [cx + 13, cy + 5]];
+      var gp = glints[glintSlot];
+      g.fillStyle = '#ffffff';
+      g.fillRect(gp[0], gp[1], 1, 1);
+    }
+  }
+
+  // 27m 主景（z=2）：稳稳落地的玄武岩海床、热液火山锥、古老沉船与荧光菌斑，只画一次。
   function buildFloor(rng) {
     var cv = Holo.el('canvas');
     cv.width = W;
     cv.height = H;
     var g = cv.getContext('2d');
 
-    ridge(g, rng, 28, 16, 22);
-    ridge(g, rng, 46, 9, 14);
-    ridge(g, rng, 76, 7, 13);
-    ridge(g, rng, 118, 8, 15);
-    ridge(g, rng, 148, 18, 24);
-    ridge(g, rng, 168, 10, 14);
+    // 先铺连续玄武岩海床地基，再把火山锥扎根在海床上
+    fillBed(g, rng, 0, ['#435875', '#27364c', '#182332', '#101824']);
 
-    // 岩脊上的荧光菌斑与热液矿物冷光
+    ridge(g, rng, 28, 17, 24, true);
+    ridge(g, rng, 46, 10, 16, false);
+    ridge(g, rng, 148, 19, 26, true);
+    ridge(g, rng, 168, 11, 16, false);
+
+    // 坐落在中央海床上的古老沉船（x=64..104）
+    drawStaticShipwreck(g, 64, Math.round(surf(84)) - 1);
+
+    // 岩脊与海床上的荧光菌斑与热液矿物冷光
     var spots = [
-      [27, 90], [31, 93], [24, 95], [45, 95], [48, 97],
-      [75, 96], [118, 95], [147, 87], [151, 91], [144, 94],
-      [167, 94], [170, 97], [34, 98], [154, 96]
+      [27, 87], [31, 91], [24, 94], [45, 93], [48, 96],
+      [58, 98], [130, 97], [147, 85], [151, 90], [144, 93],
+      [167, 92], [170, 96], [34, 98], [154, 96]
     ];
     for (var i = 0; i < spots.length; i++) {
       g.fillStyle = i % 3 === 0 ? '#2ef0ff' : (i % 3 === 1 ? '#7892ff' : '#d866ff');
@@ -354,12 +556,13 @@
 
   function updateJelly(j, dt, t, rng) {
     var d = j.depth;
-    j.phase += dt * j.rate * (0.65 + 0.35 * d.speed);
+    // 水母伞盖收缩频率与触手波动严格按景深速度线性缩放（无固定下限）
+    j.phase += dt * j.rate * d.speed;
     var beat = Math.sin(j.phase);
     var thrust = beat > 0.25 ? (beat - 0.25) * (j.r >= 7 ? 7.2 : 9.2) : -1.7;
     j.vy += (thrust - j.vy * 2.2) * dt;
     j.y -= j.vy * d.speed * dt;
-    j.x += (j.vx + Math.sin(t * 0.65 + j.sway) * 1.1) * d.speed * dt;
+    j.x += (j.vx + Math.sin(j.phase * 0.38 + j.sway) * 1.1) * d.speed * dt;
 
     if (j.y < 14) { j.y = 14; j.vy = -1.1; }
     if (j.y > 68) { j.y = 68; j.vy = 2.4; }
@@ -380,7 +583,7 @@
     var beat = Math.sin(j.phase);
     var rx = j.r * (1 - 0.21 * beat);
     var ry = j.r * (0.70 + 0.22 * beat);
-    var pulse = (t * 1.5 + j.sway) % 1;
+    var pulse = (((j.phase * 0.42 + j.sway) % 1) + 1) % 1;
 
     var irx = Math.ceil(rx), iry = Math.ceil(ry);
     for (var dy = -iry; dy <= 1; dy++) {
@@ -409,7 +612,8 @@
       var tlen = Math.round(len * (k % 2 === 0 ? 1 : 0.78));
       for (var i = 1; i <= tlen; i++) {
         var f = i / tlen;
-        var sw = Math.sin(t * 2.9 + j.sway + k * 1.1 - i * 0.34) * (1.4 + f * 3.0);
+        // 触手波纹相位改由 j.phase 驱动，确保与游速/景深严格线性同步
+        var sw = Math.sin(j.phase * 1.65 + j.sway + k * 1.1 - i * 0.34) * (1.4 + f * 3.0);
         var tx = Math.round(cx + ox + sw);
         var ty = cy + 1 + i;
         var twave = Math.max(0, 1 - Math.abs(f - pulse) * 3.5);
@@ -478,7 +682,8 @@
       a.turned = false;
     }
     a.x += a.dir * v * dt;
-    a.phase += dt * (3.0 * (0.65 + 0.35 * d.speed) + Math.abs(v) * 0.35);
+    // 深海鮟鱇鱼初始准线 waveK=0.95，波动频率严格与瞬时游速 |v| 成正比
+    a.phase += dt * Math.abs(v) * 0.95;
 
     // 游出画幅渐隐消失后，重抽新的 1m~125m 固定景深层入场
     if ((a.dir > 0 && a.x > W + 6) || (a.dir < 0 && a.x + sw < -6)) {
@@ -507,8 +712,8 @@
     function at(xi, yi) {
       return [Math.round(ox + (a.dir > 0 ? xi : w - 1 - xi)), Math.round(oy + yi)];
     }
-    var swayX = a.straight ? 0 : Math.sin(t * 2.9 + a.bob) * 1.7;
-    var swayY = a.straight ? 0 : Math.cos(t * 2.2 + a.bob) * 0.9;
+    var swayX = a.straight ? 0 : Math.sin(a.phase * 0.72 + a.bob) * 1.7;
+    var swayY = a.straight ? 0 : Math.cos(a.phase * 0.55 + a.bob) * 0.9;
     g.fillStyle = '#7fc4ff';
     for (var seg = 1; seg <= 4; seg++) {
       var sf = seg / 4;
@@ -530,17 +735,17 @@
   }
 
   function drawAngler(g, a, t) {
+    var d = a.depth || Holo.DEPTH_LAYERS[4];
     var sx = 1;
     if (a.turn > 0) {
       var p = 1 - Math.max(0, a.turn) / TURN;
       sx = Math.max(0.14, Math.abs(Math.cos(p * Math.PI)));
     }
-    var y = a.y + (a.straight ? 0 : Math.sin(t * 1.3 + a.bob) * 1.1);
+    var y = a.y + (a.straight ? 0 : Math.sin(a.phase * 0.30 + a.bob) * 1.1 * d.scale);
     if (a.straight) {
       drawAnglerCore(g, a, a.x, y, sx, t);
       return;
     }
-    var d = a.depth || Holo.DEPTH_LAYERS[4];
     var fade = Holo.edgeFade(a.x, ANGLER_LIVING.w * d.scale, W, 24);
     Holo.drawScaledLayer(g, a.x, y, ANGLER_LIVING.w, ANGLER_LIVING.h, 8, d.scale, d.alpha * fade, function (ctx, ox, oy) {
       drawAnglerCore(ctx, a, ox, oy, sx, t);
@@ -558,7 +763,7 @@
       y: rng.range(16, 46),
       dir: dir,
       depth: d,
-      speed: 3.4 * rng.range(0.9, 1.1),
+      speed: 4.2 * rng.range(0.9, 1.1),
       alpha: 1,
       phase: rng() * TAU,
       bob: rng() * TAU,
@@ -576,8 +781,10 @@
       s.targetT = rng.range(8, 16);
       s.targetY = rng.range(14, 46);
     }
-    s.x += s.dir * s.speed * d.speed * dt;
-    s.phase += dt * (1.8 + 0.8 * d.speed);
+    var sv = s.speed * d.speed;
+    s.x += s.dir * sv * dt;
+    // 格陵兰鲨：巨型古鲨初始准线极缓（waveK=0.32），缓慢大尾摆即稳步推进
+    s.phase += dt * sv * 0.32;
 
     // 完全游出边界渐隐后，重抽新的 1m~125m 固定景深层再入场
     if ((s.dir > 0 && s.x > W + 8) || (s.dir < 0 && s.x + sw < -8)) {
@@ -591,14 +798,14 @@
   }
 
   function drawGreenland(g, s, t) {
-    var y = s.y + (s.straight ? 0 : Math.sin(t * 0.55 + s.bob) * 1.4);
+    var d = s.depth || Holo.DEPTH_LAYERS[1];
+    var y = s.y + (s.straight ? 0 : Math.sin(s.phase * 0.42 + s.bob) * 1.4 * d.scale);
     if (s.straight) {
       g.globalAlpha = s.alpha == null ? 1 : s.alpha;
       GREENLAND_LIVING.draw(g, s.x, y, { flipX: s.dir < 0, phase: s.phase, straight: true });
       g.globalAlpha = 1;
       return;
     }
-    var d = s.depth || Holo.DEPTH_LAYERS[1];
     var fade = Holo.edgeFade(s.x, 62 * d.scale, W, 26);
     Holo.drawScaledLayer(g, s.x, y, 62, 17, 5, d.scale, d.alpha * fade, function (ctx, ox, oy) {
       GREENLAND_LIVING.draw(ctx, ox, oy, {
@@ -677,11 +884,12 @@
       f.vx += ax * dt;
       f.vy += ay * dt;
       var spv = Math.hypot(f.vx, f.vy);
-      if (spv > maxV) { f.vx *= maxV / spv; f.vy *= maxV / spv; }
-      else if (spv < minV && spv > 0.01) { f.vx *= minV / spv; f.vy *= minV / spv; }
+      if (spv > maxV) { f.vx *= maxV / spv; f.vy *= maxV / spv; spv = maxV; }
+      else if (spv < minV && spv > 0.01) { f.vx *= minV / spv; f.vy *= minV / spv; spv = minV; }
       f.x += f.vx * dt;
       f.y += f.vy * dt;
-      f.phase += dt * (6.5 * (0.65 + 0.35 * d.speed) + spv * 0.52);
+      // 小型群游灯笼鱼初始准线高（waveK=0.92），波动频率严格与限速后的实际游速 spv 成正比
+      f.phase += dt * spv * 0.92;
       if (s.exitDir > 0 ? f.x < W + 16 : f.x > -16) allOut = false;
     }
 
@@ -706,6 +914,154 @@
         fs[i].vy = 0;
       }
     }
+  }
+
+  /* ==================== 深海抹香鲸与深海科研潜水艇 ==================== */
+
+  function makeSpermWhale(rng, depth, startX) {
+    var d = depth || Holo.pickDepth(rng);
+    var dir = startX != null ? 1 : rng.sign();
+    var sw = 64 * d.scale;
+    return {
+      x: startX != null ? startX : (dir > 0 ? -sw - 10 : W + 10),
+      y: rng.range(12, 34),
+      dir: dir,
+      depth: d,
+      speed: 6.4 * rng.range(0.92, 1.08),
+      phase: rng() * TAU,
+      bob: rng() * TAU,
+      wait: 0
+    };
+  }
+
+  function updateSpermWhale(w, dt, rng) {
+    if (w.wait > 0) {
+      w.wait -= dt;
+      return;
+    }
+    var d = w.depth;
+    var sw = 64 * d.scale;
+    var wv = w.speed * d.speed;
+    w.x += w.dir * wv * dt;
+    // 抹香鲸：巨鲸初始准线极慢（waveK=0.24，每摆一下大尾叶即可推进约 26px），随便慢摆几下就有稳健速度
+    w.phase += dt * wv * 0.24;
+    if ((w.dir > 0 && w.x > W + 10) || (w.dir < 0 && w.x + sw < -10)) {
+      w.depth = Holo.pickDepth(rng);
+      w.dir = rng.sign();
+      var nsw = 64 * w.depth.scale;
+      w.x = w.dir > 0 ? -nsw - 8 : W + 8;
+      w.y = rng.range(10, 36);
+      w.wait = rng.range(8, 16);
+    }
+  }
+
+  function drawSpermWhale(g, w, t) {
+    if (w.wait > 0 && !w.straight) return;
+    var d = w.depth || Holo.DEPTH_LAYERS[2];
+    var y = w.y + (w.straight ? 0 : Math.sin(w.phase * 0.48 + w.bob) * 1.6 * d.scale);
+    if (w.straight) {
+      WHALE_LIVING.draw(g, w.x, y, { flipX: w.dir < 0, phase: w.phase, straight: true });
+      return;
+    }
+    var fade = Holo.edgeFade(w.x, 64 * d.scale, W, 26);
+    Holo.drawScaledLayer(g, w.x, y, 64, 16, 6, d.scale, d.alpha * fade, function (ctx, ox, oy) {
+      WHALE_LIVING.draw(ctx, ox, oy, {
+        flipX: w.dir < 0,
+        phase: w.phase
+      });
+    });
+  }
+
+  function makeSubmarine(rng, depth, startX) {
+    var d = depth || Holo.pickDepth(rng);
+    var dir = startX != null ? -1 : rng.sign();
+    var sw = 32 * d.scale;
+    return {
+      x: startX != null ? startX : (dir > 0 ? -sw - 12 : W + 12),
+      y: rng.range(36, 64),
+      dir: dir,
+      depth: d,
+      speed: 5.4 * rng.range(0.92, 1.08),
+      phase: rng() * TAU,
+      bob: rng() * TAU,
+      wait: 0
+    };
+  }
+
+  function updateSubmarine(sub, dt, rng) {
+    if (sub.wait > 0) {
+      sub.wait -= dt;
+      return;
+    }
+    var d = sub.depth;
+    var sw = 32 * d.scale;
+    var subv = sub.speed * d.speed;
+    sub.x += sub.dir * subv * dt;
+    // 螺旋桨转速与尾流气泡节奏严格与航速 subv 成正比
+    sub.phase += dt * subv * 2.4;
+    if ((sub.dir > 0 && sub.x > W + 16) || (sub.dir < 0 && sub.x + sw < -16)) {
+      sub.depth = Holo.pickDepth(rng);
+      sub.dir = rng.sign();
+      var nsw = 32 * sub.depth.scale;
+      sub.x = sub.dir > 0 ? -nsw - 12 : W + 12;
+      sub.y = rng.range(32, 66);
+      sub.wait = rng.range(7, 15);
+    }
+  }
+
+  function drawSubmarineCore(g, sub, ox, oy, t) {
+    // 1. 从青蓝玻璃舱鼻端直接向前方漆黑深海投射的柔和锥形探照灯光束
+    var beamLen = 26;
+    var lx = sub.dir > 0 ? ox + 25 : ox + 6;
+    var ly = oy + 8;
+    for (var bx = 0; bx <= beamLen; bx++) {
+      var f = bx / beamLen;
+      var halfH = Math.round(1.2 + f * 5.6);
+      var a = (1 - f) * (1 - f) * 0.28;
+      if (a < 0.015) continue;
+      g.fillStyle = 'rgba(155, 242, 255, ' + a.toFixed(3) + ')';
+      g.fillRect(Math.round(lx + sub.dir * bx), Math.round(ly - halfH), 1, halfH * 2 + 1);
+    }
+    // 2. 潜艇本体
+    SUB_SPRITE.draw(g, ox, oy, { flipX: sub.dir < 0 });
+    // 3. 指挥塔顶闪烁警示红灯
+    if (Math.sin(t * 5.5 + sub.bob) > 0.1) {
+      var rx = sub.dir > 0 ? ox + 15 : ox + 16;
+      g.fillStyle = '#ff3858';
+      g.fillRect(rx, oy - 1, 1, 1);
+      g.fillStyle = '#ffd6dc';
+      g.fillRect(rx, oy, 1, 1);
+    }
+    // 4. 尾部旋转黄铜螺旋桨 + 尾流微泡（频率由 sub.phase 驱动，严格随航速线性缩放）
+    var sp = sub.phase || 0;
+    var px = sub.dir > 0 ? ox - 1 : ox + 32;
+    var spin = Math.floor(sp * 1.1) & 1;
+    g.fillStyle = '#ffd64d';
+    g.fillRect(px, oy + 7, 1, 1);
+    g.fillStyle = '#c97b14';
+    g.fillRect(px, oy + (spin ? 5 : 6), 1, 1);
+    g.fillRect(px, oy + (spin ? 9 : 8), 1, 1);
+    // 尾流 3 颗细小螺旋桨气泡
+    for (var b = 1; b <= 3; b++) {
+      var bx2 = px - sub.dir * (2 + b * 2 + (Math.floor(sp * 0.7 + b) & 1));
+      var by2 = oy + 7 + Math.round(Math.sin(sp * 0.5 + b * 1.7) * 1.1) - (b === 3 ? 1 : 0);
+      g.fillStyle = b === 1 ? '#d8faff' : '#64d8f5';
+      g.fillRect(bx2, by2, 1, 1);
+    }
+  }
+
+  function drawSubmarine(g, sub, t) {
+    if (sub.wait > 0 && !sub.straight) return;
+    var d = sub.depth || Holo.DEPTH_LAYERS[3];
+    var y = sub.y + (sub.straight ? 0 : Math.sin((sub.phase || 0) * 0.085 + sub.bob) * 1.2 * d.scale);
+    if (sub.straight) {
+      drawSubmarineCore(g, sub, sub.x, y, t);
+      return;
+    }
+    var fade = Holo.edgeFade(sub.x, 32 * d.scale, W, 24);
+    Holo.drawScaledLayer(g, sub.x, y, 32, 14, 26, d.scale, d.alpha * fade, function (ctx, ox, oy) {
+      drawSubmarineCore(ctx, sub, ox, oy, t);
+    });
   }
 
   /* ==================== 深海稀客（皇带鱼 / 发光大王乌贼） ==================== */
@@ -737,8 +1093,9 @@
             dir: dir,
             x: dir > 0 ? -ow - 6 : W + 6,
             baseY: rng.range(18, 44),
-            speed: 5.4 * rng.range(0.92, 1.08),
+            speed: 5.8 * rng.range(0.92, 1.08),
             age: 0,
+            phase: rng() * TAU,
             ph: rng() * TAU
           };
         } else {
@@ -752,6 +1109,8 @@
             baseY: rng.range(22, 54),
             speed: 7.4 * rng.range(0.92, 1.08),
             age: 0,
+            phase: rng() * TAU,
+            jetPhase: rng() * TAU,
             ph: rng() * TAU
           };
         }
@@ -762,10 +1121,18 @@
     var d = v.depth;
     v.age += dt;
     if (v.type === 'squid') {
-      var jet = 0.55 + 0.9 * Math.pow(Math.max(0, Math.sin(v.age * 2.1 + v.ph)), 2);
-      v.x += v.dir * v.speed * jet * d.speed * dt;
+      var baseV = v.speed * d.speed;
+      // 喷水周期与景深基准速度成正比；触手/菱形尾鳍波频以大王乌贼准线 waveK=0.48 严格跟随瞬时喷射速度 sqv
+      v.jetPhase += dt * baseV * 0.24;
+      var jet = 0.55 + 0.9 * Math.pow(Math.max(0, Math.sin(v.jetPhase + v.ph)), 2);
+      var sqv = baseV * jet;
+      v.x += v.dir * sqv * dt;
+      v.phase += dt * sqv * 0.48;
     } else {
-      v.x += v.dir * v.speed * d.speed * dt;
+      var ov = v.speed * d.speed;
+      v.x += v.dir * ov * dt;
+      // 皇带鱼：长丝带巨鱼初始准线较缓（waveK=0.38），悠长波浪即可稳步游动
+      v.phase += dt * ov * 0.38;
     }
 
     var vw = (v.type === 'oarfish' ? 54 : 48) * d.scale;
@@ -775,19 +1142,20 @@
     }
   }
 
-  /** 皇带鱼（Regalecus glesne）：世界最长硬骨鱼，银白丝带体 + 贯通全长的鲜红背鳍冠与红缨。 */
+  /** 皇带鱼（Regalecus glesne）：世界最长硬骨鱼，银白丝带体 + 贯通全长的鲜红背鳍冠与红缨（波动频率与游速成正比）。 */
   function drawOarfish(g, v, t) {
     var len = 54;
+    var op = v.straight ? 0 : (v.phase || 0);
     for (var i = 0; i < len; i++) {
       // i = 0 是头部，i = len-1 是尾尖
       var f = i / (len - 1);
       var sx = Math.round(v.x + (v.dir > 0 ? (len - 1 - i) : i));
-      var wave = Math.sin(t * 2.8 - i * 0.22 + v.ph) * (1.2 + f * 3.0);
+      var wave = Math.sin(op - i * 0.22 + v.ph) * (1.2 + f * 3.0);
       var sy = Math.round(v.baseY + wave);
 
-      // 贯通全身的鲜红背鳍（随水波高低起伏）
+      // 贯通全身的鲜红背鳍（从头向尾传播行波，频率随游速相位 op 线性同步）
       var crestH = i < 3 ? 0 : (f < 0.7 ? 2 : 1);
-      var ripple = Math.sin(t * 8.5 - i * 0.45) > 0.2 ? 1 : 0;
+      var ripple = Math.sin(op * 2.6 - i * 0.45) > 0.2 ? 1 : 0;
       if (crestH > 0) {
         g.fillStyle = '#ff364f';
         g.fillRect(sx, sy - 1, 1, 1);
@@ -818,15 +1186,15 @@
       if (i === 2) {
         for (var p = 1; p <= 7; p++) {
           var px = sx - v.dir * p;
-          var py = sy - 1 - Math.round(p * 0.72 + Math.sin(t * 4.2 - p * 0.62 + v.ph) * (0.6 + p * 0.22));
+          var py = sy - 1 - Math.round(p * 0.72 + Math.sin(op * 1.35 - p * 0.62 + v.ph) * (0.6 + p * 0.22));
           g.fillStyle = p > 4 ? '#ff8fa3' : '#ff2e4c';
           g.fillRect(px, py, 1, 1);
         }
-        // 颔下飘拂的鲜红桨状腹鳍长丝（随水流波浪摆动）
+        // 颔下飘拂的鲜红桨状腹鳍长丝（随游速波浪摆动）
         if (!v.straight) {
           for (var q = 1; q <= 5; q++) {
             var qx = sx - v.dir * q;
-            var qy = sy + 3 + Math.round(q * 0.65 + Math.sin(t * 4.6 - q * 0.7 + v.ph + 1.2) * (0.5 + q * 0.25));
+            var qy = sy + 3 + Math.round(q * 0.65 + Math.sin(op * 1.45 - q * 0.7 + v.ph + 1.2) * (0.5 + q * 0.25));
             g.fillStyle = q >= 4 ? '#ff8fa3' : '#ff364f';
             g.fillRect(qx, qy, 1, 1);
           }
@@ -835,16 +1203,18 @@
     }
   }
 
-  /** 深海大王乌贼（48×15）：喷水收缩推进 + 宽大菱形箭头尾鳍波动 + 8 条腕足与 2 条长触腕大波浪飘曳。 */
+  /** 深海大王乌贼（48×15）：喷水收缩推进 + 宽大菱形箭头尾鳍波动 + 8 条腕足与 2 条长触腕大波浪飘曳（频率与瞬时喷射游速成正比）。 */
   function drawGiantSquid(g, v, t) {
     var h = SQUID_ROWS.length, w = SQUID_ROWS[0].length;
-    var cy = v.straight ? v.baseY : (v.baseY + Math.sin(v.age * 1.4 + v.ph) * 2.2);
-    var jetSqueeze = v.straight ? 0 : Math.pow(Math.max(0, Math.sin(v.age * 2.1 + v.ph)), 2);
-    var pulse = (t * 1.7 + v.ph) % 1;
+    var sp = v.phase || 0;
+    var jp = v.jetPhase || 0;
+    var cy = v.straight ? v.baseY : (v.baseY + Math.sin(jp * 0.65 + v.ph) * 2.2);
+    var jetSqueeze = v.straight ? 0 : Math.pow(Math.max(0, Math.sin(jp + v.ph)), 2);
+    var pulse = (((sp * 0.35 + v.ph) % 1) + 1) % 1;
     for (var col = 0; col < w; col++) {
       var tentFrac = col < 21 ? (1 - col / 21) : 0;
       var wave = (v.straight || !tentFrac) ? 0
-        : Math.round(Math.sin(t * 4.4 + v.ph - tentFrac * 3.8) * (0.6 + tentFrac * 2.2));
+        : Math.round(Math.sin(sp + v.ph - tentFrac * 3.8) * (0.6 + tentFrac * 2.2));
       var sx = Math.round(v.x + (v.dir > 0 ? col : (w - 1 - col)));
       var mantleGlow = (!v.straight && col >= 26 && col <= 41)
         ? Math.max(0, 1 - Math.abs((col - 26) / 15 - pulse) * 4.2) : 0;
@@ -854,9 +1224,9 @@
         var extraY = 0;
         if (!v.straight) {
           if (col >= 36 && (row <= 4 || row >= 10)) {
-            // 菱形尾鳍外缘像翼片一样轻柔波动
+            // 菱形尾鳍外缘像翼片一样轻柔波动（顺流向后传播，频率随瞬时喷射游速相位 sp 同步）
             var finEdge = Math.abs(row - 7) / 7;
-            extraY = Math.round(Math.sin(t * 4.8 + col * 0.45 + v.ph) * 1.5 * finEdge);
+            extraY = Math.round(Math.sin(sp * 1.1 + col * 0.45 + v.ph) * 1.5 * finEdge);
           } else if (col >= 26 && col <= 41 && jetSqueeze > 0.35) {
             // 喷水时外套膜向中轴轻微收缩
             extraY = row < 6 ? 1 : (row > 8 ? -1 : 0);
@@ -880,12 +1250,12 @@
     if (v.type === 'oarfish') {
       var ofade = Holo.edgeFade(v.x, 54 * d.scale, W, 24);
       Holo.drawScaledLayer(g, v.x, v.baseY, 54, 10, 10, d.scale, d.alpha * ofade, function (ctx, ox, oy) {
-        drawOarfish(ctx, { x: ox, baseY: oy, dir: v.dir, ph: v.ph, straight: false }, t);
+        drawOarfish(ctx, { x: ox, baseY: oy, dir: v.dir, ph: v.ph, phase: v.phase, straight: false }, t);
       });
     } else {
       var sfade = Holo.edgeFade(v.x, 48 * d.scale, W, 24);
       Holo.drawScaledLayer(g, v.x, v.baseY, 48, 15, 7, d.scale, d.alpha * sfade, function (ctx, ox, oy) {
-        drawGiantSquid(ctx, { x: ox, baseY: oy, dir: v.dir, age: v.age, ph: v.ph, straight: false }, t);
+        drawGiantSquid(ctx, { x: ox, baseY: oy, dir: v.dir, age: v.age, ph: v.ph, phase: v.phase, jetPhase: v.jetPhase, straight: false }, t);
       });
     }
   }
@@ -920,6 +1290,8 @@
       ];
       var school = makeSchool(rng, 12, Holo.DEPTH_LAYERS[3]);
       var shark = makeGreenland(rng, Holo.DEPTH_LAYERS[1]);
+      var whale = makeSpermWhale(rng, Holo.DEPTH_LAYERS[2], 14);
+      var sub = makeSubmarine(rng, Holo.DEPTH_LAYERS[3], 136);
       var visitor = makeVisitorCtrl(rng);
       var snow = [], plumes = [];
       var plumeT = 0, i, p;
@@ -938,6 +1310,8 @@
         for (i = 0; i < anglers.length; i++) updateAngler(anglers[i], dt, rng);
         updateSchool(school, dt, rng);
         updateGreenland(shark, dt, rng);
+        updateSpermWhale(whale, dt, rng);
+        updateSubmarine(sub, dt, rng);
         updateVisitor(visitor, dt, rng);
 
         for (i = 0; i < snow.length; i++) {
@@ -951,13 +1325,19 @@
           if (p.x < 3) p.x = W - 4; else if (p.x > W - 3) p.x = 4;
         }
 
-        // 热液口零星浮起的微亮气泡
+        // 热液火山口与宝箱零星浮起的微亮气泡
         plumeT -= dt;
         if (plumeT <= 0) {
-          plumeT = rng.range(0.25, 0.65);
-          var vx = rng() < 0.5 ? 28 : 148;
-          var vy0 = vx === 28 ? 86 : 84;
-          plumes.push({ x: vx + rng.range(-1, 1), y: vy0, vy: rng.range(8, 14), life: rng.range(1.8, 3.2), age: 0, ph: rng() * TAU });
+          plumeT = rng.range(0.22, 0.55);
+          var pick = rng();
+          if (pick < 0.44) {
+            plumes.push({ x: 28 + rng.range(-1, 1), y: 81, vy: rng.range(8, 14), life: rng.range(1.8, 3.2), age: 0, ph: rng() * TAU, c: '#4ad8ff' });
+          } else if (pick < 0.88) {
+            plumes.push({ x: 148 + rng.range(-1, 1), y: 79, vy: rng.range(8, 14), life: rng.range(1.8, 3.2), age: 0, ph: rng() * TAU, c: '#4ad8ff' });
+          } else {
+            // 宝箱偶尔冒出一颗金色微泡
+            plumes.push({ x: 115 + rng.range(-2, 2), y: 90, vy: rng.range(7, 11), life: rng.range(1.6, 2.6), age: 0, ph: rng() * TAU, c: '#ffe070' });
+          }
         }
         for (i = plumes.length - 1; i >= 0; i--) {
           p = plumes[i];
@@ -996,6 +1376,8 @@
 
       function drawDepthLayer(g, z, t) {
         if (shark.depth.z === z) drawGreenland(g, shark, t);
+        if (whale.depth.z === z) drawSpermWhale(g, whale, t);
+        if (sub.depth.z === z) drawSubmarine(g, sub, t);
         if (visitor.active && visitor.active.depth.z === z) drawVisitor(g, visitor, t);
         if (school.depth.z === z) drawLanternSchool(g, t);
         for (var j = 0; j < anglers.length; j++) if (anglers[j].depth.z === z) drawAngler(g, anglers[j], t);
@@ -1012,18 +1394,19 @@
         }
         g.globalAlpha = 1;
 
-        // ---- 图层 0（125m 极远景）：深渊远山剪影 + 远发光海鞭 + 125m 生物 ----
+        // ---- 图层 0（125m 极远景）：深渊远山海床剪影 + 远发光海鞭 + 125m 生物 ----
         g.drawImage(farAbyss, 0, 0);
         drawSeawhipsAt(g, 0, t);
         drawDepthLayer(g, 0, t);
 
-        // ---- 图层 1（64m 远中景）：远中暗玄武岩尖峰 + 64m 海鞭 + 64m 生物 ----
+        // ---- 图层 1（64m 远中景）：远中暗玄武岩火山峰 + 64m 海鞭 + 64m 生物 ----
         g.drawImage(midFarAbyss, 0, 0);
         drawSeawhipsAt(g, 1, t);
         drawDepthLayer(g, 1, t);
 
-        // ---- 图层 2（27m 中景）：主玄武岩海床与荧光菌斑 + 27m 管虫 + 27m 生物 ----
+        // ---- 图层 2（27m 中景）：落地玄武岩海床、热液火山、古老沉船与发光宝箱 + 27m 管虫 + 27m 生物 ----
         g.drawImage(floor, 0, 0);
+        drawWreckAndChestDynamic(g, t);
         drawTubewormsAt(g, 2, t);
         drawDepthLayer(g, 2, t);
 
@@ -1031,14 +1414,14 @@
         for (i = 0; i < plumes.length; i++) {
           p = plumes[i];
           g.globalAlpha = (1 - p.age / p.life) * 0.72;
-          g.fillStyle = '#4ad8ff';
+          g.fillStyle = p.c || '#4ad8ff';
           g.fillRect(Math.round(p.x + Math.sin(t * 4 + p.ph)), Math.round(p.y), 1, 1);
         }
         g.globalAlpha = 1;
         drawSeawhipsAt(g, 3, t);
         drawDepthLayer(g, 3, t);
 
-        // ---- 图层 4（1m 贴近前景）：1m 生物 + 近景玄武岩崖角与亮红管虫 ----
+        // ---- 图层 4（1m 贴近前景）：1m 生物 + 落地近景玄武岩崖角与亮红管虫 ----
         drawDepthLayer(g, 4, t);
         g.drawImage(nearAbyss, 0, 0);
         drawTubewormsAt(g, 4, t);
@@ -1051,6 +1434,7 @@
         jelly:     { label: '发光水母', draw: function (g) { drawJelly(g, { x: 96, y: 38, r: 8, pal: ['#70248c', '#ff5ce0', '#ffe3fa'], phase: 0.4, sway: 0, alpha: 1, straight: true }, 0); } },
         lantern:   { label: '灯笼鱼', shape: false, draw: function (g) { LANTERN_LIVING.draw(g, 80, 40, { straight: true }); } },
         greenland: { label: '格陵兰鲨', draw: function (g) { drawGreenland(g, { x: 60, y: 44, dir: 1, alpha: 1, phase: 0, bob: 0, straight: true }, 0); } },
+        whale:     { label: '抹香鲸', draw: function (g) { drawSpermWhale(g, { x: 60, y: 44, dir: 1, phase: 0, bob: 0, wait: 0, straight: true }, 0); } },
         oarfish:   { label: '皇带鱼', draw: function (g) { drawOarfish(g, { x: 64, baseY: 46, dir: 1, ph: 0, straight: true }, 0); } },
         squid:     { label: '大王乌贼', draw: function (g) { drawGiantSquid(g, { x: 70, baseY: 46, dir: 1, age: 0, ph: 0, straight: true }, 0); } }
       };

@@ -270,12 +270,13 @@
           if (dorsal && p.x >= dorsal.x0 && p.x <= dorsal.x1 && p.y <= dorsal.yMax) {
             df = (dorsal.yMax - p.y) / Math.max(1, dorsal.yMax);
             var dfreq = dorsal.freq || 1.45;
-            var dp = phase * dfreq - (p.x - dorsal.x0) * (dorsal.step || 0.24);
+            // 波沿游动反方向从头端(x1)向尾端(x0)传播，符合水流方向
+            var dp = phase * dfreq - (dorsal.x1 - p.x) * (dorsal.step || 0.24);
             var ddy = Math.round(Math.sin(dp) * (dorsal.amp || 1.0) * ampScale * (0.25 + 0.75 * df));
             dy += ddy;
             if (dorsal.swayX) {
-              // 背鳍整体随水流同相前后轻倾，杜绝相邻鳍条撕裂成散点
-              dx += Math.round(Math.sin(phase * dfreq * 0.85 - 0.6) * dorsal.swayX * ampScale * df);
+              // 软鳍条顺水流略向后飘曳（<=0），绝不逆流前倾
+              dx -= Math.round((0.5 + 0.5 * Math.sin(phase * dfreq * 0.85 - 0.6)) * dorsal.swayX * ampScale * df);
             }
             if (ddy < 0) {
               put(p.x + dx, p.y + dy + 1, p.c);
@@ -284,11 +285,12 @@
           if (anal && p.x >= anal.x0 && p.x <= anal.x1 && p.y >= anal.yMin) {
             af = (p.y - anal.yMin) / Math.max(1, h - 1 - anal.yMin);
             var afreq = anal.freq || 1.35;
-            var ap = phase * afreq - (p.x - anal.x0) * (anal.step || 0.24) + 1.1;
+            // 臀鳍行波同样从前缘(x1)向后缘(x0)顺流传播
+            var ap = phase * afreq - (anal.x1 - p.x) * (anal.step || 0.24) + 1.1;
             var ady = Math.round(Math.sin(ap) * (anal.amp || 1.0) * ampScale * (0.25 + 0.75 * af));
             dy += ady;
             if (anal.swayX) {
-              dx += Math.round(Math.sin(phase * afreq * 0.85 + 0.8) * anal.swayX * ampScale * af);
+              dx -= Math.round((0.5 + 0.5 * Math.sin(phase * afreq * 0.85 + 0.8)) * anal.swayX * ampScale * af);
             }
             if (ady > 0) {
               put(p.x + dx, p.y + dy - 1, p.c);
@@ -312,13 +314,14 @@
       var pf = rig.pecFin;
       if (!pf) return;
       var len = pf.len || 3;
-      var ang0 = pf.baseAngle == null ? 2.55 : pf.baseAngle; // 朝左下方展开（鱼朝右）
+      var ang0 = pf.baseAngle == null ? 2.55 : pf.baseAngle; // 朝左下方自然向后展开（鱼朝右）
       var sweep = pf.sweep == null ? 0.65 : pf.sweep;
       var p = phase * (pf.freq || 1.65) + (pf.phaseOff || 0.9);
       var s = Math.sin(p) * ampScale;
       var ang = ang0 + s * sweep;
       var ca = Math.cos(ang), sa = Math.sin(ang);
-      var wide = s > -0.1; // 划水发力阶段胸鳍张开略宽，回程收拢贴体
+      // 向后划水发力阶段（d(ang)/dt > 0 即 cos(p) > 0）鳍面张开推水；向前复位阶段收拢顺流减阻
+      var wide = Math.cos(p) > -0.05;
       // 鳍根用暗色自然融入鱼身，不留孤立亮斑
       put(pf.x, pf.y, pf.shade || pf.color);
       var steps = Math.max(2, len * 2);

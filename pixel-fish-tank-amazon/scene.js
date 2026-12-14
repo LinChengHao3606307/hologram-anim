@@ -723,7 +723,7 @@
   function makeArapaima(rng, depth) {
     return {
       x: 44, y: 26, dir: 1,
-      speed: 4.6,
+      speed: 5.8,
       depth: depth || Holo.pickDepth(rng),
       phase: 0, bob: rng() * TAU,
       targetY: 26, targetT: 4,
@@ -790,7 +790,8 @@
       a.turned = false;
     }
     a.x += a.dir * v * dt;
-    a.phase += dt * (2.6 + Math.abs(v) * 0.42);
+    // 巨骨舌鱼初始准线慢（大鱼每摆一次推进远）：waveK=0.36，且严格与瞬时游速 |v| 成正比
+    a.phase += dt * Math.abs(v) * 0.36;
 
     // 完全游出画幅（此时已渐隐至 0）后重抽固定景深层并从边沿平滑入场
     if ((a.dir > 0 && a.x > W + 4) || (a.dir < 0 && a.x + sw < -4)) {
@@ -808,17 +809,17 @@
   }
 
   function drawArapaima(g, a, t) {
+    var d = a.depth || Holo.DEPTH_LAYERS[4];
     var sx = 1;
     if (a.turn > 0) {
       var p = 1 - Math.max(0, a.turn) / 0.58;
       sx = Math.max(0.14, Math.abs(Math.cos(p * Math.PI)));
     }
-    var y = a.y + (a.straight ? 0 : Math.sin(t * 1.15 + a.bob) * 0.7);
+    var y = a.y + (a.straight ? 0 : Math.sin(a.phase * 0.45 + a.bob) * 0.7 * d.scale);
     if (a.straight) {
       ARAPAIMA_LIVING.draw(g, a.x, y, { flipX: a.dir < 0, scaleX: sx, phase: a.phase, straight: true });
       return;
     }
-    var d = a.depth || Holo.DEPTH_LAYERS[4];
     var fade = Holo.edgeFade(a.x, 60 * d.scale, W, 24);
     Holo.drawScaledLayer(g, a.x, y, 60, 13, 5, d.scale, d.alpha * fade, function (ctx, ox, oy) {
       ARAPAIMA_LIVING.draw(ctx, ox, oy, {
@@ -889,7 +890,8 @@
       c.turned = false;
     }
     c.x += c.dir * v * dt;
-    c.phase += dt * ((k.speed < 6 ? 3.8 : 5.0) * (0.65 + 0.35 * d.speed) + Math.abs(v) * 0.45);
+    // 波动频率严格与瞬时游速成正比（冲刺加速、转身减速及 1m~125m 景深均线性同步）
+    c.phase += dt * Math.abs(v) * (k.waveK || 1.1);
 
     // 完全游出画幅后重新抽取景深层并从边缘平滑淡入
     if ((c.dir > 0 && c.x > W + 6) || (c.dir < 0 && c.x + sw < -6)) {
@@ -914,13 +916,14 @@
       straight: !!c.straight
     });
 
-    // 红尾猫鱼长长的招牌鲶鱼须（逐段行波摆动，须梢上下与前后轻扬）
+    // 红尾猫鱼长长的招牌鲶鱼须（逐段行波摆动，频率随游速相位 c.phase 线性同步）
     if (c.kind.barbels && sx > 0.85) {
       var mx = Math.round(c.dir > 0 ? ox + c.kind.w - 2 : ox + 1);
       var my = Math.round(oy + 9);
       var wAmp = c.straight ? 0 : 1;
-      function wy(seg) { return wAmp ? Math.sin(t * 4.4 - seg * 0.72 + c.bob) * (0.45 + seg * 0.42) : 0; }
-      function wx(seg) { return wAmp ? Math.cos(t * 4.4 - seg * 0.72 + c.bob) * (seg * 0.22) * c.dir : 0; }
+      var wp = c.phase * 1.15 + c.bob;
+      function wy(seg) { return wAmp ? Math.sin(wp - seg * 0.72) * (0.45 + seg * 0.42) : 0; }
+      function wx(seg) { return wAmp ? Math.cos(wp - seg * 0.72) * (seg * 0.22) * c.dir : 0; }
       g.fillStyle = '#f2eadc';
       g.fillRect(mx + c.dir, my, 1, 1);
       g.fillRect(mx + c.dir * 2, Math.round(my + wy(0.6)), 1, 1);
@@ -941,17 +944,17 @@
   }
 
   function drawCruiser(g, c, t) {
+    var d = c.depth || Holo.DEPTH_LAYERS[4];
     var sx = 1;
     if (c.turn > 0) {
       var p = 1 - Math.max(0, c.turn) / c.kind.turn;
       sx = Math.max(0.14, Math.abs(Math.cos(p * Math.PI)));
     }
-    var y = c.y + (c.straight ? 0 : Math.sin(t * 1.5 + c.bob) * 0.7);
+    var y = c.y + (c.straight ? 0 : Math.sin(c.phase * 0.38 + c.bob) * 0.7 * d.scale);
     if (c.straight) {
       drawCruiserCore(g, c, c.x, y, sx, t);
       return;
     }
-    var d = c.depth || Holo.DEPTH_LAYERS[4];
     var fade = Holo.edgeFade(c.x, c.kind.w * d.scale, W, 24);
     var pad = c.kind.barbels ? 9 : 5;
     Holo.drawScaledLayer(g, c.x, y, c.kind.w, c.kind.sprite.h, pad, d.scale, d.alpha * fade, function (ctx, ox, oy) {
@@ -964,7 +967,7 @@
   function makeRay(rng, depth) {
     return {
       x: 70, dir: 1,
-      speed: 4.8,
+      speed: 5.2,
       depth: depth || Holo.pickDepth(rng),
       rest: 0, lift: 0,
       phase: rng() * TAU
@@ -977,12 +980,14 @@
     if (r.rest > 0) {
       r.rest -= dt;
       r.lift = Math.max(0, r.lift - dt * 3.5);
-      r.phase += dt * 2.2; // 贴底栖息时盘缘仍保持轻微呼吸波纹
+      r.phase += dt * 1.1 * d.speed; // 贴底栖息时盘缘保持轻微慢呼吸，亦按景深缩放
       return;
     }
+    var rv = r.speed * d.speed;
     r.lift = Math.min(3.5, r.lift + dt * 3.0);
-    r.x += r.dir * r.speed * d.speed * dt;
-    r.phase += dt * (4.2 + 1.4 * d.speed);
+    r.x += r.dir * rv * dt;
+    // 淡水珍珠魟：中型底栖滑行鱼初始准线 waveK=0.76，与游速严格成正比
+    r.phase += dt * rv * 0.76;
     if (r.x > 26 && r.x + sw < W - 26 && rng() < dt * 0.16) {
       r.rest = rng.range(1.4, 3.0);
       if (rng() < 0.35) r.dir = -r.dir;
@@ -1001,7 +1006,7 @@
     var d = r.straight ? Holo.DEPTH_LAYERS[4] : (r.depth || Holo.DEPTH_LAYERS[4]);
     var cx = r.x + 15 * d.scale;
     var groundY = surf(clamp(cx, 10, W - 10));
-    var hover = r.lift + (r.rest > 0 ? 0 : Math.sin(t * 2.4) * 0.8);
+    var hover = r.lift + (r.rest > 0 ? 0 : Math.sin(r.phase * 0.42) * 0.8);
     var y = groundY - 10 * d.scale - hover * d.scale - (4 - d.z) * 2.2;
     if (r.straight) {
       RAY_LIVING.draw(g, r.x, groundY - 10 - hover, { flipX: r.dir < 0, phase: r.phase, straight: true });
@@ -1091,11 +1096,11 @@
       f.vx += ax * dt;
       f.vy += ay * dt;
       var spv = Math.hypot(f.vx, f.vy);
-      if (spv > maxV) { f.vx *= maxV / spv; f.vy *= maxV / spv; }
-      else if (spv < minV && spv > 0.01) { f.vx *= minV / spv; f.vy *= minV / spv; }
+      if (spv > maxV) { f.vx *= maxV / spv; f.vy *= maxV / spv; spv = maxV; }
+      else if (spv < minV && spv > 0.01) { f.vx *= minV / spv; f.vy *= minV / spv; spv = minV; }
       f.x += f.vx * dt;
       f.y += f.vy * dt;
-      f.phase += dt * (5.5 + spv * 0.55);
+      f.phase += dt * spv * 0.92;
       if (s.exitDir > 0 ? f.x < W + 16 : f.x > -16) allOut = false;
     }
 
@@ -1192,11 +1197,11 @@
       f.vx += ax * dt;
       f.vy += ay * dt;
       var spv = Math.hypot(f.vx, f.vy);
-      if (spv > maxV) { f.vx *= maxV / spv; f.vy *= maxV / spv; }
-      else if (spv < minV && spv > 0.01) { f.vx *= minV / spv; f.vy *= minV / spv; }
+      if (spv > maxV) { f.vx *= maxV / spv; f.vy *= maxV / spv; spv = maxV; }
+      else if (spv < minV && spv > 0.01) { f.vx *= minV / spv; f.vy *= minV / spv; spv = minV; }
       f.x += f.vx * dt;
       f.y += f.vy * dt;
-      f.phase += dt * (7.5 + spv * 0.6);
+      f.phase += dt * spv * 1.15;
       if (s.exitDir > 0 ? f.x < W + 14 : f.x > -14) allOut = false;
     }
 
@@ -1252,8 +1257,9 @@
             dir: dir,
             x: dir > 0 ? -bw - 4 : W + 4,
             baseY: rng.range(16, 36),
-            speed: 7.6 * rng.range(0.92, 1.08),
+            speed: 8.2 * rng.range(0.92, 1.08),
             age: 0,
+            phase: rng() * TAU,
             ph: rng() * TAU
           };
         } else {
@@ -1267,6 +1273,7 @@
             baseY: rng.range(54, 72),
             speed: 5.8 * rng.range(0.92, 1.08),
             age: 0,
+            phase: rng() * TAU,
             ph: rng() * TAU,
             zapT: rng.range(5, 11),
             zapLife: 0
@@ -1277,8 +1284,11 @@
     }
 
     var d = v.depth;
+    var vv = v.speed * d.speed;
     v.age += dt;
-    v.x += v.dir * v.speed * d.speed * dt;
+    v.x += v.dir * vv * dt;
+    // 河豚（大尾叶慢摆推进 waveK=0.38）与电鳗（长身慢蛇行 waveK=0.58）各自有独立初始准线，并严格与游速成正比
+    v.phase += dt * vv * (v.type === 'boto' ? 0.38 : 0.58);
     if (v.type === 'eel') {
       if (v.zapLife > 0) {
         v.zapLife -= dt;
@@ -1298,20 +1308,21 @@
     }
   }
 
-  /** 绘制电鳗：52×5 无背鳍平滑长身 + 橙红喉部 + 连续长臀鳍高频波纹 + 腮后小胸鳍轻摇，偶发青白生物电闪光。 */
+  /** 绘制电鳗：52×5 无背鳍平滑长身 + 橙红喉部 + 连续长臀鳍推进波纹 + 腮后小胸鳍轻摇，波动频率与游速成正比。 */
   function drawElectricEel(g, v, t) {
     var h = EEL_ROWS.length, w = EEL_ROWS[0].length;
     var zapping = v.zapLife > 0;
     var amp = v.straight ? 0 : 1.75;
+    var ep = v.phase || 0;
     for (var col = 0; col < w; col++) {
       var tailFrac = 1 - col / (w - 1);          // 尾端=1，头端=0
-      var wave = amp ? Math.round(Math.sin(t * 4.8 - tailFrac * 5.6 + v.ph) * amp * Math.pow(tailFrac, 0.9)) : 0;
+      var wave = amp ? Math.round(Math.sin(ep - tailFrac * 5.6 + v.ph) * amp * Math.pow(tailFrac, 0.9)) : 0;
       var sx = Math.round(v.x + (v.dir > 0 ? col : (w - 1 - col)));
       for (var row = 0; row < h; row++) {
         var ch = EEL_ROWS[row].charAt(col);
         if (ch === '.') continue;
-        // 招牌连续腹臀鳍（row 4）额外叠加高频推进波纹
-        var finWave = (amp && row === 4) ? Math.round(Math.sin(t * 10.5 - col * 0.65 + v.ph) * 0.85) : 0;
+        // 招牌连续腹臀鳍（row 4）沿游动反方向从头端向尾端传播推进波纹，频率与游速同步
+        var finWave = (amp && row === 4) ? Math.round(Math.sin(ep * 2.1 + col * 0.65 + v.ph) * 0.85) : 0;
         var sy = Math.round(v.baseY + row + wave + finWave);
         g.fillStyle = (zapping && row <= 1 && ((col + Math.floor(t * 30)) & 3) === 0) ? '#a8f8ff' : EEL_PAL[ch];
         g.fillRect(sx, sy, 1, 1);
@@ -1328,10 +1339,10 @@
     if (!v.straight) {
       var pc = w - 11;
       var pTailFrac = 1 - pc / (w - 1);
-      var pWave = Math.round(Math.sin(t * 4.8 - pTailFrac * 5.6 + v.ph) * amp * Math.pow(pTailFrac, 0.9));
+      var pWave = Math.round(Math.sin(ep - pTailFrac * 5.6 + v.ph) * amp * Math.pow(pTailFrac, 0.9));
       var px = Math.round(v.x + (v.dir > 0 ? pc : (w - 1 - pc)));
       var py = Math.round(v.baseY + 3 + pWave);
-      var fDy = Math.round(Math.sin(t * 8.5 + v.ph) * 0.9);
+      var fDy = Math.round(Math.sin(ep * 1.7 + v.ph) * 0.9);
       g.fillStyle = '#867960';
       g.fillRect(px - v.dir, py + fDy, 1, 1);
       g.fillRect(px - v.dir * 2, py + fDy, 1, 1);
@@ -1343,19 +1354,19 @@
     if (!v) return;
     var d = v.depth || Holo.DEPTH_LAYERS[2];
     if (v.type === 'boto') {
-      var y = clamp(v.baseY + Math.sin(v.age * 1.1 + v.ph) * 3.0, 8, 52);
+      var y = clamp(v.baseY + Math.sin(v.phase * 0.42 + v.ph) * 3.0 * d.scale, 8, 52);
       var fade = Holo.edgeFade(v.x, 42 * d.scale, W, 24);
       Holo.drawScaledLayer(g, v.x, y, 42, 11, 5, d.scale, d.alpha * fade, function (ctx, ox, oy) {
         BOTO_LIVING.draw(ctx, ox, oy, {
           flipX: v.dir < 0,
-          phase: v.age * 4.4 * (0.65 + 0.35 * d.speed) + v.ph
+          phase: v.phase
         });
       });
     } else {
       var efade = Holo.edgeFade(v.x, 52 * d.scale, W, 24);
       Holo.drawScaledLayer(g, v.x, v.baseY, 52, 5, 6, d.scale, d.alpha * efade, function (ctx, ox, oy) {
         drawElectricEel(ctx, {
-          x: ox, baseY: oy, dir: v.dir, ph: v.ph,
+          x: ox, baseY: oy, dir: v.dir, ph: v.ph, phase: v.phase,
           zapLife: v.zapLife, straight: false
         }, t);
       });
@@ -1381,12 +1392,13 @@
       var ground = buildGround(rng);
       var nearScenery = buildNearScenery();
       var arapaima = makeArapaima(rng, Holo.DEPTH_LAYERS[2]);
-      var KIND_REDTAIL = { sprite: REDTAIL_LIVING, speed: 5.0, w: 40, yMin: 70, yMax: 86, turn: 0.5, barbels: true };
+      // 各物种独立初始推进准线 waveK（rad/px）：大鱼摆频/游速比更低，小鱼更高
+      var KIND_REDTAIL = { sprite: REDTAIL_LIVING, speed: 5.4, w: 40, yMin: 70, yMax: 86, turn: 0.5, waveK: 0.54, barbels: true };
       var KIND_TUCUNARE = {
-        sprite: TUCUNARE_LIVING, speed: 8.2, w: 34, yMin: 34, yMax: 58, turn: 0.32,
+        sprite: TUCUNARE_LIVING, speed: 8.2, w: 34, yMin: 34, yMax: 58, turn: 0.32, waveK: 0.64,
         burst: { mul: 1.55, hold: 0.55 }
       };
-      var KIND_TAMBAQUI = { sprite: TAMBAQUI_LIVING, speed: 5.2, w: 30, yMin: 42, yMax: 66, turn: 0.44 };
+      var KIND_TAMBAQUI = { sprite: TAMBAQUI_LIVING, speed: 5.4, w: 30, yMin: 42, yMax: 66, turn: 0.44, waveK: 0.70 };
       var cruisers = [
         makeCruiser(rng, KIND_REDTAIL, 112, 78, Holo.DEPTH_LAYERS[4]),
         makeCruiser(rng, KIND_TUCUNARE, 84, 46, Holo.DEPTH_LAYERS[3]),

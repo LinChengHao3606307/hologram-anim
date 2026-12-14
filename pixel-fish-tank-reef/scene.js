@@ -295,6 +295,40 @@
     '.dcccccc....................................'
   ];
 
+  // 锤头鲨（Sphyrna mokarran，54 × 17，朝右）：
+  // 标志性斜侧视 T 形双翼锤头（上下两端眼柄与黑眼清晰可见）+ 高耸镰刀状第一背鳍 + 修长歪尾与长胸鳍
+  var HAMMER_PAL = {
+    a: '#38495c', b: '#4c6278', c: '#637c96', d: '#7d98b3',
+    e: '#9eb6cc', f: '#c4d6e6', g: '#263442', w: '#e8f2fa',
+    K: '#101620', W: '#ffffff'
+  };
+  var HAMMER_ROWS = [
+    '...........................bb.........................',
+    'bb........................bcbc........................',
+    '.bbc.....................bbccd........................',
+    '..bbcd..................bbbccd.................bbWK...',
+    '...bbcd................bbbccdd................bccdeW..',
+    '....bbcd.....bc.......bbbbccdd...............bbccdeef.',
+    '.....bbcd...bbcd....aabbbbcccddaaa..........abccdddeef',
+    '......bbcd..bbccdaaabbbbbccccdddddddbaaaaaabbcccdddeef',
+    '.......bbcdbbcccddbbbbcccccdddddeeeeeeeeeedddddeeeefff',
+    '.......bcccdccccdddccccdddeeeeeeffffffffffffeefffffww.',
+    '......bccc...bccdddddeeeffffffwwwwwwwwwwfffffggggcd...',
+    '.....bccc.....bbcd..effffffffwwwwwwffeedddccbb.bccdd..',
+    '....bccc......bb.....bccc..ddeeeeef..ddccbb.....ccdWK.',
+    '...bcc.....................bbccdd....ccbb........ccde.',
+    '..bb........................bbccdd....................',
+    '.............................bbccd....................',
+    '..............................bb......................'
+  ];
+
+  var HAMMER_LIVING = Holo.makeLivingSprite(HAMMER_ROWS, HAMMER_PAL, {
+    tail: { cols: 16, amp: 2.3, waveLen: 2.5, power: 1.35, swayX: 0.85 },
+    dorsal: { x0: 13, x1: 32, yMax: 5, amp: 1.0, freq: 1.3, step: 0.22, swayX: 1.1 },
+    anal: { x0: 13, x1: 18, yMin: 11, amp: 0.8, freq: 1.3, step: 0.25 },
+    pectoral: { x0: 27, x1: 36, y0: 12, y1: 16, dx: 2.4, dy: 1.3, freq: 1.25, phaseOff: 0.65 }
+  });
+
   var STARFISH = sp([
     '..r..',
     'rrmrr',
@@ -319,7 +353,7 @@
         anal: { x0: 7, x1: 19, yMin: 10, amp: 0.95, freq: 1.6, step: 0.24, swayX: 0.8 },
         pecFin: { x: 15, y: 7, len: 3, color: '#5d91e1', shade: '#21406a', hi: '#fbd50b', freq: 2.0, baseAngle: 2.45, sweep: 0.78 }
       }),
-      speed: 13.8, turn: 0.28, yMin: 10, yMax: 46, bob: 0.9, beat: 0.56
+      speed: 13.8, turn: 0.28, yMin: 10, yMax: 46, bob: 0.9, waveK: 0.62
     },
     ytang: {
       sprite: Holo.makeLivingSprite(YTANG_ROWS, YTANG_PAL, {
@@ -328,7 +362,7 @@
         anal: { x0: 5, x1: 16, yMin: 11, amp: 1.05, freq: 1.55, step: 0.24, swayX: 1.0 },
         pecFin: { x: 14, y: 8, len: 3, color: '#fdd926', shade: '#eab90f', hi: '#fffef2', freq: 1.95, baseAngle: 2.45, sweep: 0.78 }
       }),
-      speed: 9.8, turn: 0.30, yMin: 18, yMax: 54, bob: 0.9, beat: 0.50
+      speed: 9.8, turn: 0.30, yMin: 18, yMax: 54, bob: 0.9, waveK: 0.74
     },
     clown: {
       sprite: Holo.makeLivingSprite(CLOWN_ROWS, CLOWN_PAL, {
@@ -337,7 +371,7 @@
         anal: { x0: 5, x1: 15, yMin: 10, amp: 1.0, freq: 1.7, step: 0.25, swayX: 0.9 },
         pecFin: { x: 13, y: 7, len: 3, color: '#ff7d14', shade: '#422a1c', hi: '#f7f3f5', freq: 2.0, baseAngle: 2.5, sweep: 0.82 }
       }),
-      speed: 6.8, turn: 0.28, yMin: 60, yMax: 76, bob: 1.0, beat: 0.62
+      speed: 6.8, turn: 0.28, yMin: 60, yMax: 76, bob: 1.0, waveK: 1.15
     },
     chromis: {
       sprite: Holo.makeLivingSprite(CHROMIS_A, CHROMIS_PAL, {
@@ -355,7 +389,7 @@
         anal: { x0: 3, x1: 20, yMin: 15, amp: 1.1, freq: 1.3, step: 0.2, swayX: 1.9 },
         pecFin: { x: 18, y: 12, len: 3, color: '#d1ccc9', shade: '#86817d', hi: '#f5f8fc', freq: 1.6, baseAngle: 2.5, sweep: 0.72 }
       }),
-      speed: 5.0, turn: 0.42, yMin: 8, yMax: 40, bob: 0.7, beat: 0.36
+      speed: 5.0, turn: 0.42, yMin: 8, yMax: 40, bob: 0.7, waveK: 0.72
     },
     discus: {
       sprite: Holo.makeLivingSprite(DISCUS_ROWS, DISCUS_PAL, {
@@ -364,7 +398,7 @@
         anal: { x0: 4, x1: 16, yMin: 15, amp: 1.0, freq: 1.4, step: 0.24, swayX: 1.0 },
         pecFin: { x: 13, y: 10, len: 3, color: '#28e4ff', shade: '#18b8d8', hi: '#f6e4cb', freq: 1.7, baseAngle: 2.5, sweep: 0.74 }
       }),
-      speed: 5.8, turn: 0.38, yMin: 34, yMax: 58, bob: 0.75, beat: 0.40
+      speed: 5.8, turn: 0.38, yMin: 34, yMax: 58, bob: 0.75, waveK: 0.76
     },
     neon: {
       sprite: Holo.makeLivingSprite(NEON_A, NEON_PAL, {
@@ -419,10 +453,9 @@
           return null;
         }
       }),
-      speed: 6.6,
-      flapSpeed: 3.1,
+      speed: 7.2,
+      waveK: 0.34,
       bobAmp: 2.0,
-      bobFreq: 0.95,
       yMin: 12,
       yMax: 40
     },
@@ -457,10 +490,9 @@
           return null;
         }
       }),
-      speed: 7.6,
-      flapSpeed: 2.6,
+      speed: 8.4,
+      waveK: 0.22,
       bobAmp: 2.6,
-      bobFreq: 0.85,
       yMin: 6,
       yMax: 30
     }
@@ -532,60 +564,120 @@
     }
   }
 
-  /** 柳珊瑚（海扇）：一面网状的紫色小扇子。 */
-  function fanCoral(g, cx, by) {
+  /** 柳珊瑚（海扇）：一面网状小扇子，支持紫/玫红/金橙多种配色。 */
+  function fanCoral(g, cx, by, pal) {
+    pal = pal || ['#7c3aed', '#a855f7', '#e3b8ff'];
     for (var j = 0; j < 14; j++) {
       var half = Math.round(j * 0.7);
       for (var i = -half; i <= half; i++) {
         if ((i + j) % 2 !== 0 && Math.abs(i) !== half && i !== 0) continue;
-        g.fillStyle = j > 11 ? '#e3b8ff' : ((i + j) % 4 === 0 ? '#a855f7' : '#7c3aed');
+        g.fillStyle = j > 11 ? pal[2] : ((i + j) % 4 === 0 ? pal[1] : pal[0]);
         g.fillRect(cx + i, by - j, 1, 1);
       }
     }
   }
 
-  /** 125m 极远景（z=0）：远处珊瑚礁群山脊与朦胧鹿角珊瑚剪影。 */
+  /** 桌形珊瑚（Acropora）：粗短基柱托起宽阔层叠珊瑚盘，顶缘水螅体明亮。 */
+  function tableCoral(g, cx, by, halfW, stemH, pal) {
+    // 珊瑚茎柱
+    for (var j = 0; j < stemH; j++) {
+      var sw = j < 2 ? 3 : 2;
+      g.fillStyle = j < 2 ? pal[0] : pal[1];
+      g.fillRect(cx - (sw >> 1), by - j, sw, 1);
+    }
+    // 顶部平展盘面（带微小锯齿边缘）
+    var topY = by - stemH;
+    for (var dx = -halfW; dx <= halfW; dx++) {
+      var edge = Math.abs(dx) / halfW;
+      var thick = edge > 0.82 ? 1 : (edge > 0.45 ? 2 : 3);
+      for (var dy = 0; dy < thick; dy++) {
+        g.fillStyle = dy === 0 ? pal[2] : (dy === 1 ? pal[1] : pal[0]);
+        g.fillRect(cx + dx, topY + dy, 1, 1);
+      }
+    }
+  }
+
+  /** 砗磲贝（Tridacna）：浅海沙床上的小贝壳与电光蓝外套膜唇缘。 */
+  function giantClam(g, cx, by) {
+    g.fillStyle = '#5c4e66';
+    g.fillRect(cx - 3, by - 1, 7, 2);
+    g.fillStyle = '#8f7d9c';
+    g.fillRect(cx - 2, by - 2, 5, 1);
+    g.fillStyle = '#18d4ff';
+    g.fillRect(cx - 2, by - 3, 5, 1);
+    g.fillStyle = '#a8f8ff';
+    g.fillRect(cx - 1, by - 3, 1, 1);
+    g.fillRect(cx + 1, by - 3, 1, 1);
+  }
+
+  /** 125m 极远景（z=0）：远处珊瑚礁群山脊与多簇朦胧珊瑚剪影。 */
   function buildFarReef() {
     var cv = Holo.el('canvas');
     cv.width = W; cv.height = H;
     var g = cv.getContext('2d');
     g.globalAlpha = 0.34;
     // 远景淡青紫礁脊
-    for (var x = 14; x < W - 14; x++) {
-      var ridgeY = Math.round(86 - Math.sin(x * 0.055) * 4 - Math.cos(x * 0.13) * 2.5);
+    for (var x = 8; x < W - 8; x++) {
+      var ridgeY = Math.round(85 - Math.sin(x * 0.055) * 4 - Math.cos(x * 0.13) * 2.5);
       g.fillStyle = '#3b4a66';
       g.fillRect(x, ridgeY, 1, 2);
       g.fillStyle = '#232d42';
-      g.fillRect(x, ridgeY + 2, 1, Math.max(1, 96 - ridgeY));
+      g.fillRect(x, ridgeY + 2, 1, Math.max(1, 98 - ridgeY));
     }
-    staghorn(g, 68, 86, ['#3a2d54', '#58447a', '#8570ad']);
+    staghorn(g, 38, 86, ['#2b465c', '#456b87', '#719ab8']);
+    staghorn(g, 68, 85, ['#3a2d54', '#58447a', '#8570ad']);
+    tableCoral(g, 96, 86, 11, 5, ['#263e52', '#3d617d', '#6893b3']);
     staghorn(g, 126, 84, ['#2b465c', '#456b87', '#719ab8']);
+    staghorn(g, 160, 86, ['#472d4d', '#6d4475', '#9e70a8']);
     g.globalAlpha = 1;
     return cv;
   }
 
-  /** 64m 远中景（z=1）：远中景礁石、淡紫海扇与橙红珊瑚枝。 */
+  /** 64m 远中景（z=1）：远中景礁石、双色海扇、桌形珊瑚、脑珊瑚与管海绵。 */
   function buildMidFarReef(rng) {
     var cv = Holo.el('canvas');
     cv.width = W; cv.height = H;
     var g = cv.getContext('2d');
-    g.globalAlpha = 0.50;
+    g.globalAlpha = 0.52;
+    rock(g, rng, 54, 7, 16);
     rock(g, rng, 82, 8, 18);
     rock(g, rng, 114, 7, 16);
+    rock(g, rng, 142, 8, 18);
+    fanCoral(g, 52, Math.round(surf(52)) - 7, ['#9c2254', '#d9487f', '#ff9ec2']);
+    tubeSponge(g, 67, Math.round(surf(67)) - 4, 10, 3, ['#4d2075', '#8c4cd4', '#cfa8ff']);
     fanCoral(g, 82, Math.round(surf(82)) - 8);
+    brainCoral(g, 96, Math.round(surf(96)) - 4, 4, ['#8c5b14', '#d49a2a', '#ffe08a']);
     staghorn(g, 114, Math.round(surf(114)) - 6, ['#8c3718', '#c75a26', '#eba065']);
+    tableCoral(g, 142, Math.round(surf(142)) - 7, 10, 5, ['#18686e', '#2ca8ad', '#7ff0eb']);
     g.globalAlpha = 1;
     return cv;
   }
 
-  /** 1m 近景（z=4）：左右底角贴近镜头的鲜明前景珊瑚枝，框出全息近景层次。 */
+  /** 8m 近中景（z=3）：中前层丰茂的桌形珊瑚、青绿鹿角珊瑚与红海扇。 */
+  function buildMidNearReef(rng) {
+    var cv = Holo.el('canvas');
+    cv.width = W; cv.height = H;
+    var g = cv.getContext('2d');
+    g.globalAlpha = 0.90;
+    tableCoral(g, 36, Math.round(surf(36)) - 6, 9, 4, ['#a8265c', '#eb5790', '#ffc4db']);
+    brainCoral(g, 76, Math.round(surf(76)) - 1, 4, ['#1c7848', '#42c97a', '#b8ffd2']);
+    fanCoral(g, 130, Math.round(surf(130)) - 5, ['#a81d48', '#f24b78', '#ffb8cb']);
+    staghorn(g, 164, Math.round(surf(164)) - 6, ['#127a78', '#2fd4c6', '#b8fff5']);
+    g.globalAlpha = 1;
+    return cv;
+  }
+
+  /** 1m 近景（z=4）：左右底角贴近镜头的鲜明前景珊瑚丛、脑珊瑚与金管海绵。 */
   function buildNearReef(rng) {
     var cv = Holo.el('canvas');
     cv.width = W; cv.height = H;
     var g = cv.getContext('2d');
-    rock(g, rng, 10, 9, 20);
-    rock(g, rng, 182, 9, 20);
+    rock(g, rng, 10, 9, 22);
+    rock(g, rng, 182, 9, 22);
     staghorn(g, 11, Math.round(surf(11)) - 7, ['#b81d62', '#ff599e', '#ffd4e7']);
+    brainCoral(g, 22, Math.round(surf(22)) - 2, 4, ['#9e1c6b', '#eb52a8', '#ffc2e6']);
+    tubeSponge(g, 170, Math.round(surf(170)) - 3, 11, 3, ['#9e630c', '#f0aa24', '#fff0a6']);
+    tubeSponge(g, 174, Math.round(surf(174)) - 3, 8, 3, ['#9e630c', '#f0aa24', '#fff0a6']);
     staghorn(g, 181, Math.round(surf(181)) - 7, ['#c94f0c', '#ff9633', '#ffe6ad']);
     return cv;
   }
@@ -597,8 +689,8 @@
     { z: 1, alpha: 0.50, yOff: -6, x: 138, n: 4, h: 11, c: ['#1b5c4e', '#359c80'] },
     { z: 3, alpha: 0.88, yOff: -1, x: 52,  n: 4, h: 14, c: ['#177858', '#42d49a'] },
     { z: 3, alpha: 0.88, yOff: -1, x: 148, n: 4, h: 13, c: ['#177858', '#42d49a'] },
-    { z: 4, alpha: 1.00, yOff: 1,  x: 24,  n: 5, h: 16, c: ['#19875c', '#54f0ab'] },
-    { z: 4, alpha: 1.00, yOff: 1,  x: 168, n: 5, h: 15, c: ['#19875c', '#54f0ab'] }
+    { z: 4, alpha: 1.00, yOff: 1,  x: 26,  n: 5, h: 16, c: ['#19875c', '#54f0ab'] },
+    { z: 4, alpha: 1.00, yOff: 1,  x: 166, n: 5, h: 15, c: ['#19875c', '#54f0ab'] }
   ];
 
   function drawKelpAt(g, z, t) {
@@ -621,7 +713,7 @@
     }
   }
 
-  /** 27m 主景（z=2）：沙洲、主礁岩与珊瑚只画一次。 */
+  /** 27m 主景（z=2）：沙洲、主礁岩与繁茂多元珊瑚群只画一次。 */
   function buildGround(rng) {
     var cv = Holo.el('canvas');
     cv.width = W;
@@ -648,11 +740,17 @@
     rock(g, rng, 132, 5, 12);
 
     fanCoral(g, 46, Math.round(surf(46)) - 7);
+    tubeSponge(g, 40, Math.round(surf(40)) - 9, 9, 3, ['#995e0a', '#eba624', '#fff0a6']);
     staghorn(g, 28, Math.round(surf(28)) - 10, ['#b51b5a', '#ff4f94', '#ffc7df']);
-    staghorn(g, 156, Math.round(surf(156)) - 9, ['#c44d0e', '#ff8c2e', '#ffe0a3']);
+    staghorn(g, 71, Math.round(surf(71)) - 4, ['#117373', '#2cc4ba', '#a8fff2']);
     brainCoral(g, 62, Math.round(surf(62)) - 1, 5, ['#9e5b08', '#f5b82e', '#fff0a6']);
+    giantClam(g, 85, Math.round(surf(85)));
+    tableCoral(g, 117, Math.round(surf(117)) - 3, 10, 5, ['#ba4e12', '#ff8c38', '#ffe3a8']);
+    fanCoral(g, 124, Math.round(surf(124)) - 5, ['#9e1c4a', '#e8487c', '#ffb5ce']);
     tubeSponge(g, 136, Math.round(surf(136)) - 3, 13, 4, ['#5b2185', '#b15cf0', '#ead0ff']);
     tubeSponge(g, 143, Math.round(surf(143)) - 4, 9, 3, ['#5b2185', '#b15cf0', '#ead0ff']);
+    staghorn(g, 156, Math.round(surf(156)) - 9, ['#c44d0e', '#ff8c2e', '#ffe0a3']);
+    brainCoral(g, 162, Math.round(surf(162)) - 1, 4, ['#1d7845', '#42cf7a', '#baffd4']);
     STARFISH.draw(g, 126, Math.round(surf(126)) - 2);
     STARFISH.draw(g, 78, Math.round(surf(78)) - 1);
     return cv;
@@ -661,8 +759,9 @@
   /* ================================ 海葵 ================================ */
 
   var ANEMONES = [
-    { cx: 96, r: 7, n: 13, h: 12, pal: ['#0f7a63', '#38e8b5', '#e4fff7'] },
-    { cx: 170, r: 4, n: 7, h: 8, pal: ['#8a1f63', '#ff5cb8', '#ffe8f7'] }
+    { cx: 96,  r: 7, n: 13, h: 12, pal: ['#0f7a63', '#38e8b5', '#e4fff7'] },
+    { cx: 170, r: 4, n: 7,  h: 8,  pal: ['#8a1f63', '#ff5cb8', '#ffe8f7'] },
+    { cx: 63,  r: 4, n: 7,  h: 9,  pal: ['#a63a0e', '#ff7c38', '#ffe7bd'] }
   ];
 
   /** 海葵的触手分前后两层画，小丑鱼就能“钻”进触手之间。 */
@@ -759,7 +858,8 @@
       f.turned = false;
     }
     f.x += f.dir * v * dt;
-    f.phase += dt * (3.8 * (0.65 + 0.35 * d.speed) + Math.abs(v) * k.beat);
+    // 波动频率严格与瞬时游速成正比（无固定频率下限，各景深层与转身加减速完全线性同步）
+    f.phase += dt * Math.abs(v) * (k.waveK || 0.95);
 
     // 游出画幅边缘（此时已平滑渐隐至 0）后重抽 1m~125m 任意固定景深层入场
     if ((f.dir > 0 && f.x > W + 6) || (f.dir < 0 && f.x + sw < -6)) {
@@ -784,9 +884,8 @@
       var p = 1 - Math.max(0, f.turn) / dur;
       sx = Math.max(0.14, Math.abs(Math.cos(p * Math.PI)));
     }
-    var bobRate = f.kind.speed < 7 ? 1.5 : 2.2;
     var d = f.depth || Holo.DEPTH_LAYERS[4];
-    var y = f.y + Math.sin(t * bobRate + f.bob) * f.kind.bob * d.scale;
+    var y = f.y + Math.sin(f.phase * 0.24 + f.bob) * f.kind.bob * d.scale;
     var fade = Holo.edgeFade(f.x, f.spr.w * d.scale, W, 24);
     Holo.drawScaledLayer(g, f.x, y, f.spr.w, f.spr.h, 5, d.scale, d.alpha * fade, function (ctx, ox, oy) {
       f.kind.sprite.draw(ctx, ox, oy, {
@@ -871,11 +970,12 @@
       f.vx += ax * dt;
       f.vy += ay * dt;
       var spv = Math.hypot(f.vx, f.vy);
-      if (spv > maxV) { f.vx *= maxV / spv; f.vy *= maxV / spv; }
-      else if (spv < minV && spv > 0.01) { f.vx *= minV / spv; f.vy *= minV / spv; }
+      if (spv > maxV) { f.vx *= maxV / spv; f.vy *= maxV / spv; spv = maxV; }
+      else if (spv < minV && spv > 0.01) { f.vx *= minV / spv; f.vy *= minV / spv; spv = minV; }
       f.x += f.vx * dt;
       f.y += f.vy * dt;
-      f.phase += dt * (7.2 * (0.65 + 0.35 * d.speed) + spv * 0.58);
+      // 群游鱼波动频率严格与限速后的实际游速 spv 成正比
+      f.phase += dt * spv * (c.waveK || 0.82);
       if (s.exitDir > 0 ? f.x < W + 16 : f.x > -16) allOut = false;
     }
 
@@ -917,11 +1017,12 @@
     var sw = 15 * d.scale;
     if (c.rest > 0) {
       c.rest -= dt;
-      c.phase += dt * 4.8; // 停沙觅食时胡须与胸鳍仍不停轻颤
+      c.phase += dt * 3.0 * d.speed; // 停沙觅食时胡须与胸鳍保持轻慢探沙节奏（按景深缩放）
       return;
     }
-    c.x += c.dir * c.speed * d.speed * dt;
-    c.phase += dt * (8.5 + 3.0 * d.speed);
+    var cv = c.speed * d.speed;
+    c.x += c.dir * cv * dt;
+    c.phase += dt * cv * 1.25;
     if (c.x > 26 && c.x + sw < W - 26 && rng() < dt * 0.36) {
       c.rest = rng.range(0.7, 2.0);
       if (rng() < 0.35) c.dir = -c.dir;
@@ -933,6 +1034,62 @@
       c.x = c.dir > 0 ? -15 * c.depth.scale - 2 : W + 2;
       c.rest = 0;
     }
+  }
+
+  /* ============================== 锤头鲨巡游（任意 1m~125m 图层） ============================== */
+
+  function makeHammerhead(rng, depth, startX) {
+    var d = depth || Holo.pickDepth(rng);
+    var dir = startX != null ? 1 : rng.sign();
+    var sw = 54 * d.scale;
+    return {
+      x: startX != null ? startX : (dir > 0 ? -sw - 10 : W + 10),
+      y: rng.range(10, 28),
+      dir: dir,
+      depth: d,
+      speed: 9.4 * rng.range(0.92, 1.08),
+      phase: rng() * TAU,
+      bob: rng() * TAU,
+      wait: 0
+    };
+  }
+
+  function updateHammerhead(h, dt, rng) {
+    if (h.wait > 0) {
+      h.wait -= dt;
+      return;
+    }
+    var d = h.depth;
+    var sw = 54 * d.scale;
+    var hv = h.speed * d.speed;
+    h.x += h.dir * hv * dt;
+    // 锤头鲨：大洋掠食鲨初始准线低（waveK=0.34），高效甩尾几下即有极快航速
+    h.phase += dt * hv * 0.34;
+    if ((h.dir > 0 && h.x > W + 10) || (h.dir < 0 && h.x + sw < -10)) {
+      h.depth = Holo.pickDepth(rng);
+      h.dir = rng.sign();
+      var nsw = 54 * h.depth.scale;
+      h.x = h.dir > 0 ? -nsw - 8 : W + 8;
+      h.y = rng.range(8, 30);
+      h.wait = rng.range(7, 15);
+    }
+  }
+
+  function drawHammerhead(g, h, t) {
+    if (h.wait > 0 && !h.straight) return;
+    var d = h.depth || Holo.DEPTH_LAYERS[2];
+    var y = h.y + (h.straight ? 0 : Math.sin(h.phase * 0.36 + h.bob) * 1.5 * d.scale);
+    if (h.straight) {
+      HAMMER_LIVING.draw(g, h.x, y, { flipX: h.dir < 0, phase: h.phase, straight: true });
+      return;
+    }
+    var fade = Holo.edgeFade(h.x, 54 * d.scale, W, 24);
+    Holo.drawScaledLayer(g, h.x, y, 54, 17, 6, d.scale, d.alpha * fade, function (ctx, ox, oy) {
+      HAMMER_LIVING.draw(ctx, ox, oy, {
+        flipX: h.dir < 0,
+        phase: h.phase
+      });
+    });
   }
 
   /* ============================== 稀客系统 ============================== */
@@ -966,14 +1123,18 @@
           slope: rng.range(-0.35, 0.35),
           speed: k.speed * rng.range(0.92, 1.08),
           age: 0,
+          phase: rng() * TAU,
           ph: rng() * TAU
         };
       }
       return;
     }
     var d = v.depth;
+    var vv = v.speed * d.speed;
     v.age += dt;
-    v.x += v.dir * v.speed * d.speed * dt;
+    v.x += v.dir * vv * dt;
+    // 绿海龟划桨与蝠鲼振翅频率严格与实际游速 vv 成正比
+    v.phase += dt * vv * (v.kind.waveK || 0.45);
     var sw2 = v.kind.sprite.w * d.scale;
     if ((v.dir > 0 && v.x > W + 8) || (v.dir < 0 && v.x + sw2 < -8)) {
       vc.active = null;
@@ -986,12 +1147,12 @@
     if (!v) return;
     var k = v.kind;
     var d = v.depth || Holo.DEPTH_LAYERS[2];
-    var y = clamp(v.baseY + Math.sin(v.age * k.bobFreq + v.ph) * k.bobAmp * d.scale + v.age * v.slope * d.speed, 4, 48);
+    var y = clamp(v.baseY + Math.sin(v.phase * 0.48 + v.ph) * k.bobAmp * d.scale + v.age * v.slope * d.speed, 4, 48);
     var fade = Holo.edgeFade(v.x, k.sprite.w * d.scale, W, 24);
     Holo.drawScaledLayer(g, v.x, y, k.sprite.w, k.sprite.h, 7, d.scale, d.alpha * fade, function (ctx, ox, oy) {
       k.sprite.draw(ctx, ox, oy, {
         flipX: v.dir < 0,
-        phase: v.age * k.flapSpeed * (0.65 + 0.35 * d.speed) + v.ph
+        phase: v.phase
       });
     });
   }
@@ -1013,6 +1174,7 @@
       var farReef = buildFarReef();
       var midFarReef = buildMidFarReef(rng);
       var ground = buildGround(rng);
+      var midNearReef = buildMidNearReef(rng);
       var nearReef = buildNearReef(rng);
       var big = [
         makeFish(rng, KINDS.tang, null, Holo.DEPTH_LAYERS[4]),
@@ -1029,17 +1191,18 @@
       ];
       var chromisSchool = makeSchool(rng, {
         n: 9, cx: 74, cy: 24, rx: 58, ry: 11,
-        spreadX: 11, spreadY: 5, sep2: 28, leadMax: 21, maxV: 28, minV: 8
+        spreadX: 11, spreadY: 5, sep2: 28, leadMax: 21, maxV: 28, minV: 8, waveK: 0.88
       }, Holo.DEPTH_LAYERS[1]);
       var neonSchool = makeSchool(rng, {
         n: 10, cx: 122, cy: 48, rx: 52, ry: 12,
-        spreadX: 12, spreadY: 5, sep2: 24, leadMax: 17, maxV: 23, minV: 7
+        spreadX: 12, spreadY: 5, sep2: 24, leadMax: 17, maxV: 23, minV: 7, waveK: 0.98
       }, Holo.DEPTH_LAYERS[3]);
       var cories = [
         makeCory(rng, 76, Holo.DEPTH_LAYERS[2]),
         makeCory(rng, 98, Holo.DEPTH_LAYERS[3]),
         makeCory(rng, 118, Holo.DEPTH_LAYERS[4])
       ];
+      var hammerhead = makeHammerhead(rng, Holo.DEPTH_LAYERS[2], 18);
       var visitor = makeVisitorCtrl(rng);
       var motes = [], bubbles = [], pops = [];
       var bubbleT = 0, i, m, b;
@@ -1057,6 +1220,7 @@
         updateSchool(chromisSchool, dt, rng);
         updateSchool(neonSchool, dt, rng);
         for (i = 0; i < cories.length; i++) updateCory(cories[i], dt, rng);
+        updateHammerhead(hammerhead, dt, rng);
         updateVisitor(visitor, dt, rng);
 
         for (i = 0; i < motes.length; i++) {
@@ -1112,7 +1276,7 @@
         var cx = Math.round(c.x);
         var sy = surf(clamp(cx + 7.5 * d.scale, 10, W - 10));
         var cy = Math.round(sy - 6 * d.scale - (4 - d.z) * 2.2);
-        var peck = c.rest > 0 ? Math.round(Math.max(0, Math.sin(t * 7.5 + idx * 2.1))) : 0;
+        var peck = c.rest > 0 ? Math.round(Math.max(0, Math.sin(c.phase * 2.2 + idx * 2.1))) : 0;
         var fade = Holo.edgeFade(cx, 15 * d.scale, W, 24);
         Holo.drawScaledLayer(g, cx, cy + peck, 15, 7, 4, d.scale, d.alpha * fade, function (ctx, ox, oy) {
           KINDS.cory.sprite.draw(ctx, ox, oy, {
@@ -1120,19 +1284,20 @@
             phase: c.phase,
             ampScale: c.rest > 0 ? 0.72 : 1.0
           });
-          // 额外 1px 灵动口须尖（随探沙频率摆动）
+          // 额外 1px 灵动口须尖（频率严格随 c.phase 同步）
           var bx = c.dir > 0 ? ox + 15 : ox - 1;
-          var by = oy + 5 + Math.round(Math.sin(t * 11 + idx * 1.7) * 0.9);
+          var by = oy + 5 + Math.round(Math.sin(c.phase * 1.2 + idx * 1.7) * 0.9);
           ctx.fillStyle = '#d4c8b4';
           ctx.fillRect(bx, by, 1, 1);
           if (peck) {
             ctx.fillStyle = '#c9a86a';
-            ctx.fillRect(bx + c.dir, oy + 6 - (Math.floor(t * 12 + idx) & 1), 1, 1);
+            ctx.fillRect(bx + c.dir, oy + 6 - (Math.floor(c.phase * 2.5 + idx) & 1), 1, 1);
           }
         });
       }
 
       function drawDepthLayer(g, z, t) {
+        if (hammerhead.depth.z === z) drawHammerhead(g, hammerhead, t);
         if (visitor.active && visitor.active.depth.z === z) drawVisitor(g, visitor);
         if (chromisSchool.depth.z === z) drawSchoolSprites(g, chromisSchool, KINDS.chromis.sprite, 11, 6);
         if (neonSchool.depth.z === z) drawSchoolSprites(g, neonSchool, KINDS.neon.sprite, 12, 5);
@@ -1157,18 +1322,21 @@
         drawKelpAt(g, 0, t);
         drawDepthLayer(g, 0, t);
 
-        // ---- 图层 1（64m 远中景）：远中礁石海扇 + 64m 海草 + 64m 生物 ----
+        // ---- 图层 1（64m 远中景）：远中礁石、海扇、桌形珊瑚 + 64m 海草 + 64m 生物 ----
         g.drawImage(midFarReef, 0, 0);
         drawKelpAt(g, 1, t);
         drawDepthLayer(g, 1, t);
 
-        // ---- 图层 2（27m 中景）：主沙洲礁岩与珊瑚 + 右侧粉海葵 + 27m 生物 ----
+        // ---- 图层 2（27m 中景）：主沙洲礁岩与繁茂珊瑚群 + 右侧粉海葵 + 27m 生物 ----
         g.drawImage(ground, 0, 0);
         drawAnemone(g, ANEMONES[1], t, 'back');
         drawAnemone(g, ANEMONES[1], t, 'front');
         drawDepthLayer(g, 2, t);
 
-        // ---- 图层 3（8m 近中景）：中央大海葵后排触手 + 8m 海草 + 8m 生物 + 海葵前排触手 ----
+        // ---- 图层 3（8m 近中景）：8m 珊瑚群 + 橘色小海葵 + 中央大海葵后排触手 + 8m 海草 + 8m 生物 + 海葵前排触手 ----
+        g.drawImage(midNearReef, 0, 0);
+        drawAnemone(g, ANEMONES[2], t, 'back');
+        drawAnemone(g, ANEMONES[2], t, 'front');
         drawAnemone(g, ANEMONES[0], t, 'back');
         drawKelpAt(g, 3, t);
         drawDepthLayer(g, 3, t);
@@ -1188,16 +1356,17 @@
       // 盲测标本：把每个物种按场景里同样的画法单独画在透明画布上（头朝右），
       // 供 tools/verify/export.html 导出剪影 / 彩色图。shape:false 的小鱼不做剪影验收。
       var specimens = {
-        clown:   { label: '小丑鱼', draw: function (g) { KINDS.clown.sprite.draw(g, 80, 40, { straight: true }); } },
-        tang:    { label: '蓝吊', draw: function (g) { KINDS.tang.sprite.draw(g, 80, 40, { straight: true }); } },
-        ytang:   { label: '黄高鳍刺尾鱼', draw: function (g) { KINDS.ytang.sprite.draw(g, 80, 40, { straight: true }); } },
-        chromis: { label: '青魔鱼', shape: false, draw: function (g) { KINDS.chromis.sprite.draw(g, 80, 40, { straight: true }); } },
-        angel:   { label: '神仙鱼', draw: function (g) { KINDS.angel.sprite.draw(g, 80, 40, { straight: true }); } },
-        discus:  { label: '七彩神仙鱼', draw: function (g) { KINDS.discus.sprite.draw(g, 80, 40, { straight: true }); } },
-        neon:    { label: '红绿灯鱼', shape: false, draw: function (g) { KINDS.neon.sprite.draw(g, 80, 40, { straight: true }); } },
-        cory:    { label: '鼠鱼', shape: false, draw: function (g) { KINDS.cory.sprite.draw(g, 80, 40, { straight: true }); } },
-        turtle:  { label: '绿海龟', draw: function (g) { VISITOR_KINDS[0].sprite.draw(g, 70, 40, { straight: true }); } },
-        manta:   { label: '蝠鲼', draw: function (g) { VISITOR_KINDS[1].sprite.draw(g, 70, 40, { straight: true }); } }
+        clown:      { label: '小丑鱼', draw: function (g) { KINDS.clown.sprite.draw(g, 80, 40, { straight: true }); } },
+        tang:       { label: '蓝吊', draw: function (g) { KINDS.tang.sprite.draw(g, 80, 40, { straight: true }); } },
+        ytang:      { label: '黄高鳍刺尾鱼', draw: function (g) { KINDS.ytang.sprite.draw(g, 80, 40, { straight: true }); } },
+        chromis:    { label: '青魔鱼', shape: false, draw: function (g) { KINDS.chromis.sprite.draw(g, 80, 40, { straight: true }); } },
+        angel:      { label: '神仙鱼', draw: function (g) { KINDS.angel.sprite.draw(g, 80, 40, { straight: true }); } },
+        discus:     { label: '七彩神仙鱼', draw: function (g) { KINDS.discus.sprite.draw(g, 80, 40, { straight: true }); } },
+        neon:       { label: '红绿灯鱼', shape: false, draw: function (g) { KINDS.neon.sprite.draw(g, 80, 40, { straight: true }); } },
+        cory:       { label: '鼠鱼', shape: false, draw: function (g) { KINDS.cory.sprite.draw(g, 80, 40, { straight: true }); } },
+        hammerhead: { label: '锤头鲨', draw: function (g) { drawHammerhead(g, { x: 64, y: 40, dir: 1, phase: 0, bob: 0, wait: 0, straight: true }, 0); } },
+        turtle:     { label: '绿海龟', draw: function (g) { VISITOR_KINDS[0].sprite.draw(g, 70, 40, { straight: true }); } },
+        manta:      { label: '蝠鲼', draw: function (g) { VISITOR_KINDS[1].sprite.draw(g, 70, 40, { straight: true }); } }
       };
 
       return { update: update, draw: draw, specimens: specimens };
