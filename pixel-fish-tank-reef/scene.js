@@ -20,342 +20,30 @@
   var TAU = Math.PI * 2;
   var clamp = Holo.util.clamp;
 
-  /* ================================ 精灵 ================================ */
+  /* ================================ 独立 PNG 素材与五层景深背景 ================================ */
 
-  var P = {
-    w: '#fffaf0',   // 亮白
-    C: '#bdf3ff',   // 气泡
-    r: '#ff3b3b',   // 海星红
-    m: '#ff8a8a'    // 海星斑点
-  };
+  var assets = Holo.createAssetLoader('pixel-fish-tank-reef');
 
-  function sp(rows, pal) { return Holo.makeSprite(rows, pal || P); }
+  // 五个景深距离的独立透明 PNG 背景层（125m / 64m / 27m / 8m / 1m），PNG 本身保持全不透明便于查看编辑，
+  // 渲染时按景深层透明度叠加呈现自然纵深。
+  var BG_LAYERS = assets.layers([
+    'backgrounds/layer-0-125m.png',
+    'backgrounds/layer-1-64m.png',
+    'backgrounds/layer-2-27m.png',
+    'backgrounds/layer-3-8m.png',
+    'backgrounds/layer-4-1m.png'
+  ]);
+  var BG_ALPHAS = [0.34, 0.52, 1.00, 0.90, 1.00];
 
-  // 通用尾鳍轻摆帧生成：把最左侧 tailCols 列上下错开 1 像素，省去手写多份字符画
-  function wagTail(rows, tailCols, dy) {
-    var h = rows.length, w = rows[0].length, out = [], y, x;
-    for (y = 0; y < h; y++) {
-      var line = '';
-      for (x = 0; x < w; x++) {
-        if (x < tailCols) {
-          var sy = y - dy;
-          line += (sy >= 0 && sy < h) ? rows[sy].charAt(x) : '.';
-        } else {
-          line += rows[y].charAt(x);
-        }
-      }
-      out.push(line);
-    }
-    return out;
-  }
-
-  // 绿海龟前鳍划水帧：把下方前鳍行（y >= 11）左右轻摆 1px
-  function strokeTurtle(rows, dx) {
-    var h = rows.length, w = rows[0].length, out = [], y, x;
-    for (y = 0; y < h; y++) {
-      if (y < 11) { out.push(rows[y]); continue; }
-      var line = '';
-      for (x = 0; x < w; x++) {
-        var sx = x - dx;
-        line += (sx >= 0 && sx < w) ? rows[y].charAt(sx) : '.';
-      }
-      out.push(line);
-    }
-    return out;
-  }
-
-  // 蝠鲼双翼波动帧：左右翼尖行上下微动 1px
-  function flapManta(rows, dy) {
-    var h = rows.length, w = rows[0].length, out = [], y, x;
-    for (y = 0; y < h; y++) {
-      var line = '';
-      for (x = 0; x < w; x++) {
-        if (y < 9 && (x < 12 || x > 32)) {
-          var sy = y - dy;
-          line += (sy >= 0 && sy < 10) ? rows[sy].charAt(x) : '.';
-        } else {
-          line += rows[y].charAt(x);
-        }
-      }
-      out.push(line);
-    }
-    return out;
-  }
-
-  // 小丑鱼（Amphiprion ocellaris，20×13，朝右）：亮橙底 + 三条黑边纯白竖带 + 圆润扇尾 + 1px 眼珠
-  var CLOWN_PAL = { a: '#422a1c', b: '#bb6321', c: '#f8640c', d: '#52443c', e: '#e17237', f: '#ff7d14', g: '#f69d5a', h: '#eebca0', i: '#e3d0c9', j: '#f7f3f5', K: '#120e0c' };
-  var CLOWN_ROWS = [
-    '...........bb.......',
-    '......da..bffc......',
-    '.....dccejeccccc....',
-    '.....bcccjicccceje..',
-    '.afc.ecccijjhfciiKc.',
-    'dfccjecccijjjhejgbff',
-    'dfccjgfccijafeejgffg',
-    'dfccjgfffijbfcchgfgg',
-    '.afc.efffjjbcccfhh..',
-    '.....bfffiiffcfff...',
-    '.....dbcf..bfc......',
-    '...........bff......',
-    '...........da.......'
-  ];
-
-  // 蓝吊（Paracanthurus hepatus，24×12，朝右）：较修长椭圆钴蓝身 + 黑色调色板斑 + 鲜黄楔形尾
-  var TANG_PAL = { a: '#1e3046', b: '#21406a', c: '#285293', d: '#2762c0', e: '#407dde', f: '#9b8419', g: '#5d91e1', h: '#81a7dd', i: '#9fbce3', j: '#fbd50b', K: '#0d121a' };
-  var TANG_ROWS = [
-    '........bcccbbbccdc.....',
-    '.......bcbaabbbccdddb...',
-    'j.....ccaaaabbcddddddc..',
-    'jjj..bcaaaaddacdddddKcd.',
-    'jjjj.baaaabdcabddddecee.',
-    '.jjjjfaaaaaaaabbcdceeeee',
-    '.jjjjjbaabbcdddbbbbdeegg',
-    '.jjjjhgedddeeeedbbddegh.',
-    'jjj..cegeeeeeeegeeeegh..',
-    'jj....ceegggggggggghi...',
-    '.......cdeggghhhhhii....',
-    '........bcddehiccg......'
-  ];
-
-  // 黄高鳍刺尾鱼（Zebrasoma flavescens，22×14，朝右）：高帆背臀鳍 + 尖突吻部 + 尾柄白刺
-  var YTANG_PAL = { a: '#eab90f', b: '#f7cc19', c: '#f9ce0b', d: '#fdd926', e: '#fcdf3e', f: '#fee65c', g: '#f7e492', h: '#feef7a', K: '#1a1608', W: '#fffef2' };
-  var YTANG_ROWS = [
-    '.......dccccccc.......',
-    '......eddbbcccccc.....',
-    '.....fedbccbdddbcc....',
-    '....hfebabbbbdddedc...',
-    'he..hfbaaaacbdddbdKc..',
-    'hedb.daaaaacbbdddccdd.',
-    'fecbWbbbaaaabdeedbddc.',
-    'febdeddddbbdeddbdbdddd',
-    'febb.ffededeeedbabedef',
-    'he..hfdeeeeeefedeeefg.',
-    '.....fedeefffffeeddf..',
-    '......edbeffhghfddd...',
-    '.......dccdeffecb.....',
-    '.......dccb..fd.......'
-  ];
-
-  // 青魔鱼（Chromis viridis，11×6 群游小鱼）：清透淡薄荷青体侧 + 珠白银腹 + 尖背鳍 + 深叉燕尾
-  var CHROMIS_PAL = { d: '#35a8a0', c: '#66dfd4', m: '#9cf4ec', s: '#d8f8f6', w: '#f0ffff', k: '#16242a' };
-  var CHROMIS_A = [
-    '....ddd....',
-    'm..dmmmd...',
-    '.cmMMMMmkm.',
-    '.cmmssssmwm',
-    'm..cssss...',
-    '....cc.....'
-  ].map(function (r) { return r.replace(/M/g, 'm'); });
-  var CHROMIS_B = [
-    '....ddd....',
-    '.m.dmmmd...',
-    'c.mMMMMmkm.',
-    '.cmmssssmwm',
-    '.m.cssss...',
-    '....cc.....'
-  ].map(function (r) { return r.replace(/M/g, 'm'); });
-
-  // ---- 迁移保留的 4 种常驻 NPC ----
-
-  // 神仙鱼（Pterophyllum scalare，26×22，朝右）：高挑菱形 + 极长背臀鳍丝 + 黑色竖纹
-  var ANGEL_PAL = { a: '#20242c', b: '#363b44', c: '#6f6d6a', d: '#86817d', e: '#9d9794', f: '#b5afac', g: '#c7c0bb', h: '#d1ccc9', i: '#e0e6ee', j: '#f5f8fc', K: '#101216' };
-  var ANGEL_ROWS = [
-    '....hhggfg................',
-    '.......hhfefg.............',
-    '..........eccfgh..........',
-    '...........hebdhii........',
-    '...........jjfachhgh......',
-    '...........jjhaciicde.....',
-    '..........jjjebeiiceffc...',
-    '...iiig...jjjccgiiceghdd..',
-    '.....jifd..jgdbgiidfhgeKe.',
-    '.....jjieeghedbfggcfffecfe',
-    '.....jjihgeiedaffgcffhfggg',
-    '.....jjihggheebgggceffggg.',
-    '.....jjiff.jffbgggcfggfg..',
-    '.....jiff..jihbhhhcggih...',
-    '....iih....jjhbhhhchhh....',
-    '...hh......jjfbhhh.ji.....',
-    '...........jgcdh..jii.....',
-    '...........idcd...jj......',
-    '..........feee...j.j......',
-    '.........eef..............',
-    '.......eee................',
-    '.....g....................'
-  ];
-
-  // 七彩神仙（Symphysodon，21×19，朝右）：圆盘高体 + 亮橙红体底 + 电光松石蓝横纹 + 红眼
-  var DISCUS_PAL = { a: '#a3472d', b: '#d34b14', c: '#ad6652', d: '#db6021', e: '#c8663d', f: '#28e4ff', g: '#bf8167', h: '#e07e32', i: '#df8748', j: '#e7a960', k: '#f4d1a2', l: '#f6e4cb', T: '#18b8d8', K: '#1e0808', R: '#ff2418' };
-  var DISCUS_ROWS = [
-    '........bbeeb........',
-    '......bbaTTTffe......',
-    '.....dbaaTfTTgTT.....',
-    '....hdbfTfefgfgTT....',
-    '...kjdfefefefeffTa...',
-    '...ljdeeeeddeegffTa..',
-    'lk..khbebbbbbdefffT..',
-    'lkjhkhebbbbdddddgfRa.',
-    'lkjhhddddeddhhhhgaKR.',
-    'ljjjiiheeeehhhhieTahb',
-    'lkjiihhiihihihiigggij',
-    'lkihjhhhiiiiiieigggj.',
-    'lkjkjdiihiiiiihhhjj..',
-    '...kideiiiiiihdhhjh..',
-    '...jiecfgfgfifdiji...',
-    '....iTTTfgfgfgig.....',
-    '.....eTTfffff.ee.....',
-    '.....eTTfffTe.d......',
-    '.......eTTe..........'
-  ];
-
-  // 红绿灯鱼（Paracheirodon innesi，12×5 群游 NPC）：暗橄榄背 + 鲜亮电光青上带 + 大片鲜红后半腹 + 银灰前胸
-  var NEON_PAL = { g: '#4b6862', C: '#00e8ff', r: '#ff2034', R: '#ff1426', s: '#c0d4e0', t: '#8aa4b0', k: '#12161e' };
-  var NEON_A = [
-    '....ggggg...',
-    't..CCCCCCkC.',
-    '.tRRRRRRssC.',
-    't..rrrrrr...',
-    '....rrr.....'
-  ];
-  var NEON_B = [
-    '....ggggg...',
-    '.t.CCCCCCkC.',
-    't.RRRRRRssC.',
-    '.t.rrrrrr...',
-    '....rrr.....'
-  ];
-
-  // 花椒鼠鱼（Corydoras paleatus，15×7 底栖 NPC）：高拱背 + 挺立三角背鳍 + 1px 下垂口须
-  var CORY_PAL = { a: '#3b3328', b: '#5e5242', c: '#8d8073', d: '#9f8f7f', e: '#aa9f8e', f: '#bba995', g: '#b6afa3', h: '#c9c0ac', i: '#cec9bd', j: '#e4e5e0', K: '#141210' };
-  var CORY_ROWS = [
-    '.......ig......',
-    '.......igb.....',
-    'ebb.hbabaaaaa..',
-    '.geccccbbabbKa.',
-    '.dedgfeeedddcdb',
-    'eb..jifihfdg..d',
-    '.......ji......'
-  ];
-
-  // ---- 稀客精灵 ----
-
-  // 绿海龟（Chelonia mydas，36×19，朝右）：圆拱翡翠橄榄龟甲 + 长桨状前鳍 3 帧划水
-  var TURTLE_PAL = { a: '#36522e', b: '#456639', c: '#567a44', d: '#6f8748', e: '#658052', f: '#869e5c', g: '#a0b26a', h: '#bcc482', i: '#d4d6a4', j: '#e8e6c2', K: '#121810' };
-  var TURTLE_ROWS = [
-    '..............abcbaaccaba...........',
-    '..........abbbbbabbaaabaaaa.........',
-    '........abbbaccbabccaacbbaaa...cbb..',
-    '.....abcbbcaacbbabcbbcccbbcaceccfKgf',
-    '...cbabcbccbcecccedcccbbadfdfggffeeh',
-    '...febbabccececeeddcccbdgffgghihhhhi',
-    '...bceebbbbccdccebccccfgfddgijjjjii.',
-    '.ceeeghgfebbbbcbcbccdghhgediiihi....',
-    'ebcefhhgfffdffffffgghhiiffee........',
-    'eeefgg....ddddfffggghiigeeec........',
-    'gegg...........dddddff.eeeed........',
-    '.......................eeefd........',
-    '.......................eeeff........',
-    '......................feeff.........',
-    '......................eeeff.........',
-    '.....................feeff..........',
-    '.....................eeff...........',
-    '....................fefg............',
-    '....................fg..............'
-  ];
-
-  // 双吻前口蝠鲼（Mobula birostris，44×27，朝右）：舒展大三角翼 + 前伸头鳍 + 洁白腹面 + 细长鞭尾
-  var MANTA_PAL = { a: '#254366', b: '#355a82', c: '#487099', d: '#5e86ad', e: '#778ba4', f: '#b0bbcb', g: '#d2d8e1', h: '#e3e8f0', i: '#eff2f8', j: '#fdfdff', K: '#122030' };
-  var MANTA_ROWS = [
-    'bab.........................................',
-    'bbaa........................................',
-    '.cbaaa.....................................a',
-    '..cbbaa...................................aa',
-    '...cbbaab................................baa',
-    '....cbbaab..............................baaa',
-    '....ccbbaaab...................eb......bbaa.',
-    '.....ccbbaaabc................fe......bdaaa.',
-    '......ccbbbaabc............adfg.....bbbdaa..',
-    '......ccccbbbbbddb......baafhhcbabKbbeedac..',
-    '.......dcddcccccefecaaaaaaagiihgffefifcac...',
-    '........dddeeeeefhjjfeedacejjjjjjjjgcabc....',
-    '.........deffghijjjjjjjhegjjghjjjjjdcdd.....',
-    '.........efghjjjjjjjjihigijghjjihggfg.......',
-    '..........fhijjjjjjjihhhjhiijjjjigfg........',
-    '...........hijjjjjjjihijijjjjjjiggg.........',
-    '...........giiijjjjiiijijjjjjihgg...........',
-    '............hihhijjijjiijjjiihgg............',
-    '.............hhghijjjjjjiihhgg..............',
-    '..............eedgijjiiihhhg................',
-    '..............badfhgefhh....................',
-    '..............bbcbcbcb......................',
-    '.............cb...c.b.......................',
-    '............bc..............................',
-    '..........cb................................',
-    '........cc..................................',
-    '.dcccccc....................................'
-  ];
-
-  // 锤头鲨（Sphyrna mokarran，54 × 17，朝右）：
-  // 标志性斜侧视 T 形双翼锤头（上下两端眼柄与黑眼清晰可见）+ 高耸镰刀状第一背鳍 + 修长歪尾与长胸鳍
-  var HAMMER_PAL = {
-    a: '#38495c', b: '#4c6278', c: '#637c96', d: '#7d98b3',
-    e: '#9eb6cc', f: '#c4d6e6', g: '#263442', w: '#e8f2fa',
-    K: '#101620', W: '#ffffff'
-  };
-  var HAMMER_ROWS = [
-    '...........................bb.........................',
-    'bb........................bcbc........................',
-    '.bbc.....................bbccd........................',
-    '..bbcd..................bbbccd.................bbWK...',
-    '...bbcd................bbbccdd................bccdeW..',
-    '....bbcd.....bc.......bbbbccdd...............bbccdeef.',
-    '.....bbcd...bbcd....aabbbbcccddaaa..........abccdddeef',
-    '......bbcd..bbccdaaabbbbbccccdddddddbaaaaaabbcccdddeef',
-    '.......bbcdbbcccddbbbbcccccdddddeeeeeeeeeedddddeeeefff',
-    '.......bcccdccccdddccccdddeeeeeeffffffffffffeefffffww.',
-    '......bccc...bccdddddeeeffffffwwwwwwwwwwfffffggggcd...',
-    '.....bccc.....bbcd..effffffffwwwwwwffeedddccbb.bccdd..',
-    '....bccc......bb.....bccc..ddeeeeef..ddccbb.....ccdWK.',
-    '...bcc.....................bbccdd....ccbb........ccde.',
-    '..bb........................bbccdd....................',
-    '.............................bbccd....................',
-    '..............................bb......................'
-  ];
-
-  var HAMMER_LIVING = Holo.makeLivingSprite(HAMMER_ROWS, HAMMER_PAL, {
+  var HAMMER_LIVING = assets.livingSprite('sprites/hammerhead-shark.png', 54, 17, {
     tail: { cols: 16, amp: 2.3, waveLen: 2.5, power: 1.35, swayX: 0.85 },
     dorsal: { x0: 13, x1: 32, yMax: 5, amp: 1.0, freq: 1.3, step: 0.22, swayX: 1.1 },
     anal: { x0: 13, x1: 18, yMin: 11, amp: 0.8, freq: 1.3, step: 0.25 },
     pectoral: { x0: 27, x1: 36, y0: 12, y1: 16, dx: 2.4, dy: 1.3, freq: 1.25, phaseOff: 0.65 }
   });
 
-  // 浅海潜水员（Scuba Diver，44 × 14，朝右水平潜泳）：
-  // 躯干/氧气瓶/头镜/持灯前臂与前后两条腿分层绘制，使双腿与亮黄脚蹼能够真正沿中线上下交错剪刀打水！
-  var DIVER_PAL = {
-    d: '#283952', s: '#3c5478', l: '#6788b5', b: '#2488db', c: '#48ecff',
-    y: '#ffd238', Y: '#fff3a0', o: '#c98212',
-    m: '#d8e8f5', g: '#48e8ff', G: '#f0ffff',
-    k: '#f4be96', h: '#c98b66', r: '#ff6a2b'
-  };
-  var DIVER_BODY_ROWS = [
-    '..............................dd............',
-    '...................oYYYYYYYYYmm.d...........',
-    '..................yyydyyyydyyym..d.ssss.....',
-    '..................yyydyyyydyyym...ssllls....',
-    '..................ooodyyyyroood..ddssGGGg...',
-    '.................sllllbbbbbbllssssskkgggG...',
-    '................ssllbbccccccccbbbsskkgggd...',
-    '................sssmmsssssssssssssskkhrmm...',
-    '.................ssmmddssssssssssdd.kkhrm...',
-    '......................dddssssssllss.........',
-    '.........................ddssllss...........',
-    '............................ddssllkk.mmG....',
-    '...............................ddskkmmGG....',
-    '..................................dhh.......'
-  ];
-
-  // 潜水员躯干与轻稳微调的持灯前臂（双腿由 drawDiverLeg 分前后层独立绘制以实现真实交错遮挡）
-  var DIVER_BODY_LIVING = Holo.makeLivingSprite(DIVER_BODY_ROWS, DIVER_PAL, {
+  // 潜水员躯干 PNG（sprites/diver-body.png）+ 轻稳微调持灯前臂（双腿由 drawDiverLeg 分前后层独立绘制以实现真实交错遮挡）
+  var DIVER_BODY_LIVING = assets.livingSprite('sprites/diver-body.png', 44, 14, {
     transform: function (x, y, phase, ampScale) {
       if (x >= 26 && y >= 10) {
         var af = (x - 25) / 16;
@@ -441,25 +129,18 @@
     drawDiverLeg(g, ox, oy, flipX, phase, true, straight);
   }
 
-  var STARFISH = sp([
-    '..r..',
-    'rrmrr',
-    '.rrr.',
-    'r...r'
-  ]);
-
   var BUBBLE = [
-    ['w'],
-    ['wC', 'CC'],
-    ['.w.', 'C.C', '.C.'],
-    ['.ww.', 'C..C', 'C..C', '.CC.']
-  ].map(function (r) { return sp(r); });
-  var POP = sp(['.C.', 'C.C', '.C.']);
+    assets.sprite('sprites/bubble-s.png', 1, 1),
+    assets.sprite('sprites/bubble-m.png', 2, 2),
+    assets.sprite('sprites/bubble-l.png', 3, 3),
+    assets.sprite('sprites/bubble-xl.png', 4, 4)
+  ];
+  var POP = assets.sprite('sprites/bubble-pop.png', 3, 3);
 
   var KINDS = {
-    // 珊瑚礁原住民（尾鳍摆波 + 背鳍/臀鳍起伏 + 胸鳍划水；盲测传 straight:true 零退化）
+    // 珊瑚礁原住民（均直载独立 PNG 精灵，逐列切片驱动尾鳍摆波、背/臀鳍起伏与胸鳍划水）
     tang: {
-      sprite: Holo.makeLivingSprite(TANG_ROWS, TANG_PAL, {
+      sprite: assets.livingSprite('sprites/blue-tang.png', 24, 12, {
         tail: { cols: 7, amp: 1.85, waveLen: 2.2, power: 1.25, swayX: 0.7 },
         dorsal: { x0: 7, x1: 19, yMax: 1, amp: 0.95, freq: 1.6, step: 0.24, swayX: 0.8 },
         anal: { x0: 7, x1: 19, yMin: 10, amp: 0.95, freq: 1.6, step: 0.24, swayX: 0.8 },
@@ -468,7 +149,7 @@
       speed: 13.8, turn: 0.28, yMin: 10, yMax: 46, bob: 0.9, waveK: 0.62
     },
     ytang: {
-      sprite: Holo.makeLivingSprite(YTANG_ROWS, YTANG_PAL, {
+      sprite: assets.livingSprite('sprites/yellow-tang.png', 22, 14, {
         tail: { cols: 6, amp: 1.7, waveLen: 2.1, power: 1.25, swayX: 0.65 },
         dorsal: { x0: 4, x1: 17, yMax: 2, amp: 1.05, freq: 1.55, step: 0.24, swayX: 1.0 },
         anal: { x0: 5, x1: 16, yMin: 11, amp: 1.05, freq: 1.55, step: 0.24, swayX: 1.0 },
@@ -477,7 +158,7 @@
       speed: 9.8, turn: 0.30, yMin: 18, yMax: 54, bob: 0.9, waveK: 0.74
     },
     clown: {
-      sprite: Holo.makeLivingSprite(CLOWN_ROWS, CLOWN_PAL, {
+      sprite: assets.livingSprite('sprites/clownfish.png', 20, 13, {
         tail: { cols: 5, amp: 1.7, waveLen: 2.1, power: 1.2, swayX: 0.65 },
         dorsal: { x0: 5, x1: 15, yMax: 2, amp: 1.0, freq: 1.7, step: 0.25, swayX: 0.9 },
         anal: { x0: 5, x1: 15, yMin: 10, amp: 1.0, freq: 1.7, step: 0.25, swayX: 0.9 },
@@ -486,7 +167,7 @@
       speed: 6.8, turn: 0.28, yMin: 60, yMax: 76, bob: 1.0, waveK: 1.15
     },
     chromis: {
-      sprite: Holo.makeLivingSprite(CHROMIS_A, CHROMIS_PAL, {
+      sprite: assets.livingSprite('sprites/chromis.png', 11, 6, {
         tail: { cols: 4, amp: 1.05, waveLen: 1.6, power: 1.15 },
         dorsal: { x0: 4, x1: 7, yMax: 0, amp: 0.75, freq: 1.75, step: 0.35 },
         anal: { x0: 4, x1: 6, yMin: 5, amp: 0.75, freq: 1.75, step: 0.35 },
@@ -495,7 +176,7 @@
     },
     // 迁移来的常驻 NPC
     angel: {
-      sprite: Holo.makeLivingSprite(ANGEL_ROWS, ANGEL_PAL, {
+      sprite: assets.livingSprite('sprites/angelfish.png', 26, 22, {
         tail: { cols: 10, amp: 1.55, waveLen: 2.2, power: 1.3, swayX: 0.7 },
         dorsal: { x0: 4, x1: 18, yMax: 5, amp: 1.1, freq: 1.3, step: 0.2, swayX: 1.8 },
         anal: { x0: 3, x1: 20, yMin: 15, amp: 1.1, freq: 1.3, step: 0.2, swayX: 1.9 },
@@ -504,7 +185,7 @@
       speed: 5.0, turn: 0.42, yMin: 8, yMax: 40, bob: 0.7, waveK: 0.72
     },
     discus: {
-      sprite: Holo.makeLivingSprite(DISCUS_ROWS, DISCUS_PAL, {
+      sprite: assets.livingSprite('sprites/discus.png', 21, 19, {
         tail: { cols: 5, amp: 1.6, waveLen: 2.1, power: 1.25, swayX: 0.6 },
         dorsal: { x0: 4, x1: 16, yMax: 3, amp: 1.0, freq: 1.4, step: 0.24, swayX: 1.0 },
         anal: { x0: 4, x1: 16, yMin: 15, amp: 1.0, freq: 1.4, step: 0.24, swayX: 1.0 },
@@ -513,7 +194,7 @@
       speed: 5.8, turn: 0.38, yMin: 34, yMax: 58, bob: 0.75, waveK: 0.76
     },
     neon: {
-      sprite: Holo.makeLivingSprite(NEON_A, NEON_PAL, {
+      sprite: assets.livingSprite('sprites/neon-tetra.png', 12, 5, {
         tail: { cols: 4, amp: 1.0, waveLen: 1.5, power: 1.1 },
         dorsal: { x0: 4, x1: 8, yMax: 0, amp: 0.7, freq: 1.85, step: 0.35 },
         anal: { x0: 4, x1: 6, yMin: 4, amp: 0.7, freq: 1.85, step: 0.35 },
@@ -521,11 +202,10 @@
       })
     },
     cory: {
-      sprite: Holo.makeLivingSprite(CORY_ROWS, CORY_PAL, {
+      sprite: assets.livingSprite('sprites/corydoras.png', 15, 7, {
         tail: { cols: 5, amp: 1.25, waveLen: 1.8, power: 1.2 },
         dorsal: { x0: 6, x1: 10, yMax: 1, amp: 0.9, freq: 1.75, step: 0.3, swayX: 0.9 },
         pecFin: { x: 9, y: 5, len: 3, color: '#bba995', shade: '#5e5242', hi: '#e4e5e0', freq: 2.1, baseAngle: 2.55, sweep: 0.75 },
-        // 吻端口须抖动探沙
         transform: function (x, y, phase, ampScale) {
           if (x >= 13 && y >= 5) {
             return [
@@ -543,7 +223,7 @@
   var VISITOR_KINDS = [
     {
       name: 'turtle',
-      sprite: Holo.makeLivingSprite(TURTLE_ROWS, TURTLE_PAL, {
+      sprite: assets.livingSprite('sprites/sea-turtle.png', 36, 19, {
         transform: function (x, y, phase, ampScale) {
           if (x >= 19 && y >= 9) {
             var pf = (y - 9) / 9;
@@ -573,7 +253,7 @@
     },
     {
       name: 'manta',
-      sprite: Holo.makeLivingSprite(MANTA_ROWS, MANTA_PAL, {
+      sprite: assets.livingSprite('sprites/manta-ray.png', 44, 27, {
         transform: function (x, y, phase, ampScale) {
           if (x < 16 && y < 14) {
             var lwf = (16 - x) / 16;
@@ -610,365 +290,8 @@
     }
   ];
 
-  /* ============================== 礁岩与多样有机珊瑚 ============================== */
-
-  var SAND = { light: '#c9a86a', mid: '#9c7d48', dark: '#6f5731', deep: '#4a3a20' };
-  var REEF = { hi: '#b8a9b8', mid: '#786c7d', lo: '#423a48', moss: '#4d665e' };
-
-  /** 沙面高度：中间高、两端渐低，像一片没入黑水的沙洲。 */
+  /** 沙面高度曲线：供海草、海葵、底栖鼠鱼对齐五层背景 PNG 的海床轮廓。 */
   function surf(x) { return 96 + 0.0016 * (x - CX) * (x - CX); }
-
-  /** 不规则层叠礁岩：每块礁石拥有独特的双峰/台阶轮廓、暗缝与珊瑚藻斑块，绝不重复。 */
-  function rock(g, rng, cx, h, w) {
-    var base = Math.round(surf(cx)) + 2;
-    var lean = rng.range(-0.22, 0.22);
-    var skew = rng.range(0.75, 1.3);
-    var bumpPos = rng.range(-0.45, 0.45);
-    var bumpH = rng.range(0.12, 0.32);
-    var ph1 = rng() * TAU, ph2 = rng() * TAU;
-    var halfW = Math.max(4, Math.round(w * 0.5));
-    for (var dx = -halfW - 2; dx <= halfW + 2; dx++) {
-      var u = dx / halfW;
-      var us = u < 0 ? u * skew : u / skew;
-      if (Math.abs(us) > 1.05) continue;
-      var arch = Math.sqrt(Math.max(0, 1 - us * us));
-      var lobe = Math.exp(-Math.pow((u - bumpPos) * 2.6, 2)) * bumpH;
-      var crag = Math.sin(dx * 0.65 + ph1) * 0.09 + Math.cos(dx * 1.15 + ph2) * 0.05;
-      var colH = Math.round(h * Math.max(0, arch * (0.85 + crag) + lobe));
-      if (colH <= 0) continue;
-      var x = Math.round(cx + dx + lean * (h - colH));
-      for (var j = 0; j < colH; j++) {
-        var y = base - colH + j;
-        var c;
-        if (j === 0 || (j === 1 && dx < 0 && rng() < 0.6)) c = REEF.hi;
-        else if (j >= colH - 2 || dx > halfW * 0.55) c = REEF.lo;
-        else if (((dx * 7 + y * 13) & 15) === 0) c = REEF.lo;
-        else if (j < 3 && rng() < 0.14) c = REEF.moss;
-        else c = rng() < 0.15 ? REEF.hi : REEF.mid;
-        g.fillStyle = c;
-        g.fillRect(x, y, 1, 1);
-      }
-    }
-  }
-
-  /** 绘制一段带自然弯曲、由粗到细渐变的珊瑚枝条（避免僵硬直线与统一粗细）。 */
-  function drawOrganicLimb(g, x0, y0, x1, y1, bend, r0, r1, pal) {
-    var dist = Math.hypot(x1 - x0, y1 - y0);
-    var steps = Math.max(6, Math.ceil(dist * 1.6));
-    var mx = (x0 + x1) * 0.5 + bend;
-    var my = (y0 + y1) * 0.5 - Math.abs(bend) * 0.28;
-    for (var s = 0; s <= steps; s++) {
-      var t = s / steps, it = 1 - t;
-      var x = it * it * x0 + 2 * it * t * mx + t * t * x1;
-      var y = it * it * y0 + 2 * it * t * my + t * t * y1;
-      var r = Math.max(1, Math.round(r0 + (r1 - r0) * t));
-      var ix = Math.round(x - (r - 1) * 0.5);
-      var iy = Math.round(y - (r - 1) * 0.5);
-      g.fillStyle = t > 0.80 ? pal[2] : (t > 0.34 ? pal[1] : pal[0]);
-      g.fillRect(ix, iy, r, r);
-      if (r >= 2 && t <= 0.80) {
-        g.fillStyle = pal[0];
-        g.fillRect(ix + r - 1, iy + r - 1, 1, 1);
-      }
-    }
-  }
-
-  /** 有机随机鹿角珊瑚（Acropora）：每株独立生长出弯曲主干与错落二级分叉，绝无雷同换色。 */
-  function branchCoral(g, rng, cx, by, pal, opts) {
-    opts = opts || {};
-    var h = opts.h || rng.range(14, 22);
-    var spread = opts.spread || rng.range(8, 13);
-    var nMain = opts.arms || rng.int(3, 5);
-    var lean = opts.lean != null ? opts.lean : rng.range(-3.5, 3.5);
-    // 粗短基部贴礁附着
-    g.fillStyle = pal[0];
-    g.fillRect(cx - 2, by - 1, 5, 2);
-    for (var a = 0; a < nMain; a++) {
-      var frac = nMain === 1 ? 0 : (a / (nMain - 1) * 2 - 1);
-      var tx = cx + frac * spread * rng.range(0.75, 1.15) + lean;
-      var ty = by - h * (1 - 0.24 * Math.abs(frac)) * rng.range(0.78, 1.08);
-      var bend = frac * rng.range(1.2, 3.8) + rng.range(-1.5, 1.5);
-      drawOrganicLimb(g, cx + Math.round(frac * 1.5), by, tx, ty, bend, 2, 1, pal);
-      // 错落二级小叉（左右不对称）
-      var subCount = rng.int(1, 2);
-      for (var s = 0; s < subCount; s++) {
-        var st = rng.range(0.36, 0.72);
-        var sx = cx + (tx - cx) * st + bend * 2 * st * (1 - st);
-        var sy = by + (ty - by) * st;
-        var side = (s === 0 ? (frac >= 0 ? 1 : -1) : -1) * (rng() < 0.7 ? 1 : -1);
-        var ex = sx + side * rng.range(2.5, 6.0);
-        var ey = sy - rng.range(3.5, 7.5);
-        drawOrganicLimb(g, sx, sy, ex, ey, side * rng.range(0.5, 1.8), 1, 1, pal);
-      }
-    }
-  }
-
-  /** 麋角珊瑚（Elkhorn）：宽扁掌状舒展大叶枝，与细枝鹿角形成强烈剪影对比。 */
-  function elkhornCoral(g, rng, cx, by, pal, scale) {
-    var sc = scale || 1;
-    var lean = rng.range(-3, 3) * sc;
-    // 粗壮底座
-    drawOrganicLimb(g, cx, by, cx + lean * 0.4, by - 7 * sc, lean * 0.3, 3, 2, pal);
-    var paddles = [
-      { dx: -11 * sc, dy: -13 * sc, b: -3 * sc },
-      { dx: -4 * sc,  dy: -17 * sc, b: -1.5 * sc },
-      { dx: 5 * sc,   dy: -16 * sc, b: 2 * sc },
-      { dx: 12 * sc,  dy: -11 * sc, b: 3 * sc }
-    ];
-    for (var i = 0; i < paddles.length; i++) {
-      var p = paddles[i];
-      var tx = cx + p.dx * rng.range(0.82, 1.16) + lean;
-      var ty = by + p.dy * rng.range(0.84, 1.12);
-      drawOrganicLimb(g, cx + lean * 0.35, by - 5 * sc, tx, ty, p.b, 2, 2, pal);
-      // 宽扁掌缘末端：1~2 个小指尖突起 + 亮边
-      g.fillStyle = pal[2];
-      g.fillRect(Math.round(tx) - 1, Math.round(ty) - 1, 3, 1);
-      g.fillRect(Math.round(tx + (p.dx < 0 ? -2 : 2)), Math.round(ty), 1, 1);
-    }
-  }
-
-  /** 柱状指形珊瑚（Pillar Coral）：高低错落、略带倾角的圆顶立柱簇，顶缘毛茸亮色。 */
-  function pillarCoral(g, rng, cx, by, pal, count) {
-    var n = count || rng.int(4, 6);
-    for (var i = 0; i < n; i++) {
-      var u = (i - (n - 1) * 0.5);
-      var px = Math.round(cx + u * rng.range(2.6, 3.4));
-      var ph = Math.round((13 - Math.abs(u) * 2.1) * rng.range(0.75, 1.18));
-      var pw = rng() < 0.45 ? 3 : 2;
-      var tilt = u * rng.range(0.06, 0.16);
-      for (var j = 0; j < ph; j++) {
-        var x = Math.round(px + tilt * j);
-        var y = by - j;
-        var w = (j === ph - 1 && pw === 3) ? 2 : pw;
-        var ox = (j === ph - 1 && pw === 3) ? 0 : 0;
-        for (var k = 0; k < w; k++) {
-          var c = j >= ph - 2 ? pal[2] : (k === w - 1 ? pal[0] : pal[1]);
-          if (j < ph - 2 && k === 0 && (j & 2)) c = pal[2];
-          g.fillStyle = c;
-          g.fillRect(x + ox + k, y, 1, 1);
-        }
-      }
-    }
-  }
-
-  /** 层叠盘状珊瑚（Foliose / Plate Coral）：2~3 层错位起伏的波浪珊瑚盘，拒绝僵硬 T 字形。 */
-  function plateCoral(g, rng, cx, by, halfW, stemH, pal, tiers) {
-    var nTiers = tiers || rng.int(2, 3);
-    var lean = rng.range(-2.2, 2.2);
-    drawOrganicLimb(g, cx, by, cx + lean, by - stemH, lean * 0.5, 3, 2, pal);
-    for (var tr = 0; tr < nTiers; tr++) {
-      var f = tr / Math.max(1, nTiers - 1);
-      var ox = Math.round(cx + lean * (0.4 + 0.6 * f) + (tr % 2 === 0 ? -1 : 1) * rng.range(1, 3.5));
-      var oy = Math.round(by - stemH * (0.52 + 0.55 * f) - tr * 2);
-      var lw = Math.max(4, Math.round(halfW * (1.05 - tr * 0.22) * rng.range(0.85, 1.12)));
-      var rw = Math.max(4, Math.round(halfW * (1.05 - tr * 0.22) * rng.range(0.85, 1.12)));
-      var ph = rng() * TAU;
-      for (var dx = -lw; dx <= rw; dx++) {
-        var edge = dx < 0 ? Math.abs(dx) / lw : dx / rw;
-        var waveY = Math.round(Math.sin(dx * 0.48 + ph) * 0.75 + edge * edge * 1.4);
-        var thick = edge > 0.78 ? 1 : (edge > 0.42 ? 2 : 3);
-        for (var dy = 0; dy < thick; dy++) {
-          g.fillStyle = dy === 0 ? pal[2] : (dy === 1 ? pal[1] : pal[0]);
-          g.fillRect(ox + dx, oy + waveY + dy, 1, 1);
-        }
-      }
-    }
-  }
-
-  /** 扭曲迷宫纹脑珊瑚：不对称椭圆隆起 + 蜿蜒曲折的亮色脑回纹。 */
-  function brainCoral(g, rng, cx, by, rx, ry, pal) {
-    var ph = rng() * TAU;
-    var freqX = rng.range(0.55, 0.85);
-    var freqY = rng.range(0.65, 1.05);
-    var skew = rng.range(0.82, 1.2);
-    for (var dy = -ry; dy <= 0; dy++) {
-      for (var dx = -rx - 1; dx <= rx + 1; dx++) {
-        var nx = (dx < 0 ? dx * skew : dx / skew) / rx;
-        var ny = dy / ry;
-        var d2 = nx * nx + ny * ny;
-        if (d2 > 1) continue;
-        var warp = Math.sin(dx * freqX + Math.cos(dy * freqY + ph) * 2.1 + ph) + Math.cos(dy * 0.9 - dx * 0.35 + ph);
-        var groove = Math.abs(warp) < 0.42;
-        var lit = ny < -0.58 && nx < 0.45;
-        g.fillStyle = groove ? pal[0] : (lit ? pal[2] : pal[1]);
-        g.fillRect(Math.round(cx + dx), Math.round(by + dy), 1, 1);
-      }
-    }
-  }
-
-  /** 有机簇生管状海绵：略微弯曲外撇的 2~4 根高低错落空心管，管壁带横肋与暗口。 */
-  function tubeSponge(g, rng, cx, by, pal, cluster) {
-    var n = cluster || rng.int(2, 4);
-    for (var t = 0; t < n; t++) {
-      var u = t - (n - 1) * 0.5;
-      var ox = cx + Math.round(u * rng.range(2.8, 3.8));
-      var h = Math.round(rng.range(7, 14) - Math.abs(u) * 1.4);
-      var w = h > 10 ? 4 : 3;
-      var lean = u * rng.range(0.14, 0.30);
-      for (var j = 0; j < h; j++) {
-        var x0 = Math.round(ox + lean * j);
-        var y = by - j;
-        for (var i = 0; i < w; i++) {
-          var c;
-          if (j === h - 1) {
-            c = (i > 0 && i < w - 1) ? '#261233' : pal[2];
-          } else if (i === w - 1) {
-            c = pal[0];
-          } else if (i === 0 && (j % 3 !== 2)) {
-            c = pal[2];
-          } else {
-            c = (j % 3 === 0) ? pal[0] : pal[1];
-          }
-          g.fillStyle = c;
-          g.fillRect(x0 + i, y, 1, 1);
-        }
-      }
-    }
-  }
-
-  /** 有机柳珊瑚（海扇）：偏斜弯曲主脉 + 错落分叉扇骨 + 不规则蕾丝网眼，绝非呆板对称三角形。 */
-  function fanCoral(g, rng, cx, by, pal, opts) {
-    opts = opts || {};
-    pal = pal || ['#7c3aed', '#a855f7', '#e3b8ff'];
-    var h = opts.h || rng.range(13, 18);
-    var spread = opts.spread || rng.range(8, 12);
-    var lean = opts.lean != null ? opts.lean : rng.range(-4, 4);
-    var ph = rng() * TAU;
-    // 主干与 5~7 根放射弯脉
-    var ribs = rng.int(5, 7);
-    for (var r = 0; r < ribs; r++) {
-      var frac = (r / (ribs - 1)) * 2 - 1;
-      var rx = cx + frac * spread * rng.range(0.78, 1.15) + lean;
-      var ry = by - h * (1 - 0.32 * frac * frac) * rng.range(0.82, 1.08);
-      var bend = frac * rng.range(1.5, 3.5) + lean * 0.35;
-      drawOrganicLimb(g, cx, by, rx, ry, bend, 1, 1, pal);
-    }
-    // 脉间不规则蕾丝网孔（沿弯曲外轮廓填充）
-    for (var j = 3; j < h; j++) {
-      var f = j / h;
-      var centerX = cx + lean * f * f;
-      var envW = Math.sin(f * Math.PI * 0.85) * spread * (0.9 + 0.16 * Math.sin(j * 0.8 + ph));
-      var lEdge = Math.round(-envW * rng.range(0.85, 1.08));
-      var rEdge = Math.round(envW * rng.range(0.85, 1.08));
-      for (var dx = lEdge; dx <= rEdge; dx++) {
-        var hole = ((dx * 5 + j * 7 + Math.round(ph * 10)) & 3) === 0;
-        if (hole && Math.abs(dx) < envW - 1.5) continue;
-        if (((dx + j) & 1) === 0 || Math.abs(dx) >= envW - 1) {
-          g.fillStyle = f > 0.78 ? pal[2] : (((dx * 3 + j) & 3) === 0 ? pal[1] : pal[0]);
-          g.fillRect(Math.round(centerX + dx), Math.round(by - j), 1, 1);
-        }
-      }
-    }
-  }
-
-  /** 皮革菇珊瑚（Mushroom / Cup Coral）：礁石上波浪褶皱的低矮杯状软珊瑚。 */
-  function mushroomCoral(g, rng, cx, by, pal) {
-    var w = rng.int(5, 8);
-    var stem = rng.int(2, 4);
-    g.fillStyle = pal[0];
-    g.fillRect(cx - 1, by - stem, 3, stem + 1);
-    var ph = rng() * TAU;
-    for (var dx = -w; dx <= w; dx++) {
-      var e = Math.abs(dx) / w;
-      var wy = Math.round(Math.sin(dx * 0.9 + ph) * 0.85 - (1 - e * e) * 1.6);
-      g.fillStyle = pal[2];
-      g.fillRect(cx + dx, by - stem + wy, 1, 1);
-      g.fillStyle = pal[1];
-      g.fillRect(cx + dx, by - stem + wy + 1, 1, 1);
-      if (e < 0.65) {
-        g.fillStyle = pal[0];
-        g.fillRect(cx + dx, by - stem + wy + 2, 1, 1);
-      }
-    }
-  }
-
-  /** 砗磲贝（Tridacna）：浅海沙床上的波纹贝壳与电光蓝/紫外套膜唇缘。 */
-  function giantClam(g, cx, by, mantleA, mantleB) {
-    mantleA = mantleA || '#18d4ff';
-    mantleB = mantleB || '#a8f8ff';
-    g.fillStyle = '#5c4e66';
-    g.fillRect(cx - 4, by - 1, 9, 2);
-    g.fillStyle = '#8f7d9c';
-    g.fillRect(cx - 3, by - 2, 7, 1);
-    g.fillStyle = mantleA;
-    g.fillRect(cx - 3, by - 3, 7, 1);
-    g.fillStyle = mantleB;
-    g.fillRect(cx - 2, by - 3, 1, 1);
-    g.fillRect(cx, by - 3, 1, 1);
-    g.fillRect(cx + 2, by - 3, 1, 1);
-  }
-
-  /** 125m 极远景（z=0）：远处珊瑚礁群山脊与多元朦胧珊瑚剪影（各株造型互异）。 */
-  function buildFarReef(rng) {
-    var cv = Holo.el('canvas');
-    cv.width = W; cv.height = H;
-    var g = cv.getContext('2d');
-    g.globalAlpha = 0.34;
-    // 远景不规则淡青紫礁脊
-    for (var x = 6; x < W - 6; x++) {
-      var ridgeY = Math.round(85 - Math.sin(x * 0.048 + 0.4) * 4.2 - Math.cos(x * 0.115) * 2.8 - Math.sin(x * 0.23) * 1.1);
-      g.fillStyle = '#3b4a66';
-      g.fillRect(x, ridgeY, 1, 2);
-      g.fillStyle = '#232d42';
-      g.fillRect(x, ridgeY + 2, 1, Math.max(1, 98 - ridgeY));
-    }
-    elkhornCoral(g, rng, 34, 86, ['#2b465c', '#456b87', '#719ab8'], 0.9);
-    pillarCoral(g, rng, 66, 85, ['#3a2d54', '#58447a', '#8570ad'], 5);
-    plateCoral(g, rng, 98, 86, 12, 6, ['#263e52', '#3d617d', '#6893b3'], 3);
-    branchCoral(g, rng, 130, 84, ['#2b465c', '#456b87', '#719ab8'], { h: 17, spread: 10, arms: 4, lean: 2 });
-    fanCoral(g, rng, 162, 86, ['#472d4d', '#6d4475', '#9e70a8'], { h: 15, spread: 10, lean: -2.5 });
-    g.globalAlpha = 1;
-    return cv;
-  }
-
-  /** 64m 远中景（z=1）：远中景错落礁石、偏斜海扇、柱状珊瑚、层叠盘珊瑚与鹿角珊瑚。 */
-  function buildMidFarReef(rng) {
-    var cv = Holo.el('canvas');
-    cv.width = W; cv.height = H;
-    var g = cv.getContext('2d');
-    g.globalAlpha = 0.52;
-    rock(g, rng, 50, 7, 17);
-    rock(g, rng, 82, 8, 20);
-    rock(g, rng, 114, 7, 15);
-    rock(g, rng, 144, 9, 21);
-    fanCoral(g, rng, 50, Math.round(surf(50)) - 6, ['#9c2254', '#d9487f', '#ff9ec2'], { h: 15, spread: 10, lean: -3 });
-    tubeSponge(g, rng, 67, Math.round(surf(67)) - 4, ['#4d2075', '#8c4cd4', '#cfa8ff'], 3);
-    pillarCoral(g, rng, 82, Math.round(surf(82)) - 7, ['#5b2e8a', '#965ce0', '#dbbfff'], 5);
-    brainCoral(g, rng, 97, Math.round(surf(97)) - 4, 6, 4, ['#8c5b14', '#d49a2a', '#ffe08a']);
-    elkhornCoral(g, rng, 114, Math.round(surf(114)) - 6, ['#8c3718', '#c75a26', '#eba065'], 0.85);
-    plateCoral(g, rng, 144, Math.round(surf(144)) - 7, 11, 5, ['#18686e', '#2ca8ad', '#7ff0eb'], 3);
-    g.globalAlpha = 1;
-    return cv;
-  }
-
-  /** 8m 近中景（z=3）：中前层丰茂的层叠珊瑚盘、脑珊瑚、蕾丝海扇与不规则麋角珊瑚。 */
-  function buildMidNearReef(rng) {
-    var cv = Holo.el('canvas');
-    cv.width = W; cv.height = H;
-    var g = cv.getContext('2d');
-    g.globalAlpha = 0.90;
-    plateCoral(g, rng, 34, Math.round(surf(34)) - 6, 10, 5, ['#a8265c', '#eb5790', '#ffc4db'], 2);
-    mushroomCoral(g, rng, 51, Math.round(surf(51)) - 2, ['#a84f0e', '#f29838', '#ffe6a3']);
-    brainCoral(g, rng, 76, Math.round(surf(76)) - 1, 6, 4, ['#1c7848', '#42c97a', '#b8ffd2']);
-    fanCoral(g, rng, 130, Math.round(surf(130)) - 5, ['#a81d48', '#f24b78', '#ffb8cb'], { h: 16, spread: 11, lean: 2.5 });
-    elkhornCoral(g, rng, 163, Math.round(surf(163)) - 6, ['#127a78', '#2fd4c6', '#b8fff5'], 0.95);
-    g.globalAlpha = 1;
-    return cv;
-  }
-
-  /** 1m 近景（z=4）：左右底角贴近镜头的鲜明前景珊瑚丛（左侧宽枝鹿角+脑珊瑚，右侧指柱+金管海绵+斜枝）。 */
-  function buildNearReef(rng) {
-    var cv = Holo.el('canvas');
-    cv.width = W; cv.height = H;
-    var g = cv.getContext('2d');
-    rock(g, rng, 11, 10, 24);
-    rock(g, rng, 181, 9, 23);
-    branchCoral(g, rng, 11, Math.round(surf(11)) - 7, ['#b81d62', '#ff599e', '#ffd4e7'], { h: 21, spread: 11, arms: 4, lean: 2.5 });
-    brainCoral(g, rng, 23, Math.round(surf(23)) - 2, 6, 4, ['#9e1c6b', '#eb52a8', '#ffc2e6']);
-    tubeSponge(g, rng, 171, Math.round(surf(171)) - 3, ['#9e630c', '#f0aa24', '#fff0a6'], 3);
-    branchCoral(g, rng, 182, Math.round(surf(182)) - 7, ['#c94f0c', '#ff9633', '#ffe6ad'], { h: 19, spread: 10, arms: 4, lean: -3 });
-    return cv;
-  }
 
   // 五层海草丛：在 125m~1m 每个图层都配有随水流摇曳的细草叶
   var KELP_CLUSTERS = [
@@ -999,49 +322,6 @@
       }
       g.globalAlpha = 1;
     }
-  }
-
-  /** 27m 主景（z=2）：沙洲、主礁岩与繁茂多元珊瑚群只画一次。 */
-  function buildGround(rng) {
-    var cv = Holo.el('canvas');
-    cv.width = W;
-    cv.height = H;
-    var g = cv.getContext('2d');
-    var x, y;
-
-    for (x = 0; x < W; x++) {
-      var top = Math.round(surf(x));
-      for (y = top; y < H; y++) {
-        var d = y - top, n = rng(), c;
-        if (d === 0) c = n < 0.6 ? SAND.light : SAND.mid;
-        else if (d < 3) c = n < 0.16 ? SAND.light : SAND.mid;
-        else c = n < 0.08 ? SAND.mid : (n > 0.9 ? SAND.deep : SAND.dark);
-        g.fillStyle = c;
-        g.fillRect(x, y, 1, 1);
-      }
-    }
-
-    rock(g, rng, 36, 11, 29);
-    rock(g, rng, 55, 6, 15);
-    rock(g, rng, 107, 5, 16);
-    rock(g, rng, 148, 10, 27);
-    rock(g, rng, 132, 5, 13);
-
-    fanCoral(g, rng, 46, Math.round(surf(46)) - 7, ['#7c3aed', '#a855f7', '#e3b8ff'], { h: 15, spread: 9, lean: -2 });
-    tubeSponge(g, rng, 40, Math.round(surf(40)) - 9, ['#995e0a', '#eba624', '#fff0a6'], 2);
-    branchCoral(g, rng, 28, Math.round(surf(28)) - 9, ['#b51b5a', '#ff4f94', '#ffc7df'], { h: 20, spread: 11, arms: 4, lean: -1.5 });
-    pillarCoral(g, rng, 71, Math.round(surf(71)) - 4, ['#117373', '#2cc4ba', '#a8fff2'], 5);
-    brainCoral(g, rng, 61, Math.round(surf(61)) - 1, 7, 5, ['#9e5b08', '#f5b82e', '#fff0a6']);
-    giantClam(g, 85, Math.round(surf(85)), '#18d4ff', '#a8f8ff');
-    plateCoral(g, rng, 116, Math.round(surf(116)) - 3, 11, 5, ['#ba4e12', '#ff8c38', '#ffe3a8'], 2);
-    mushroomCoral(g, rng, 126, Math.round(surf(126)) - 4, ['#9e1c4a', '#e8487c', '#ffb5ce']);
-    tubeSponge(g, rng, 140, Math.round(surf(140)) - 3, ['#5b2185', '#b15cf0', '#ead0ff'], 4);
-    elkhornCoral(g, rng, 156, Math.round(surf(156)) - 8, ['#c44d0e', '#ff8c2e', '#ffe0a3'], 0.95);
-    brainCoral(g, rng, 162, Math.round(surf(162)) - 1, 5, 4, ['#1d7845', '#42cf7a', '#baffd4']);
-    giantClam(g, 108, Math.round(surf(108)) - 4, '#a64dff', '#f0d6ff');
-    STARFISH.draw(g, 126, Math.round(surf(126)) - 2);
-    STARFISH.draw(g, 78, Math.round(surf(78)) - 1);
-    return cv;
   }
 
   /* ================================ 海葵 ================================ */
@@ -1555,14 +835,10 @@
     height: H,
     fps: 30,
     seed: 19,
+    preload: function () { return assets.ready(); },
 
     create: function (env) {
       var rng = env.rng;
-      var farReef = buildFarReef(rng);
-      var midFarReef = buildMidFarReef(rng);
-      var ground = buildGround(rng);
-      var midNearReef = buildMidNearReef(rng);
-      var nearReef = buildNearReef(rng);
       var big = [
         makeFish(rng, KINDS.tang, null, Holo.DEPTH_LAYERS[4]),
         makeFish(rng, KINDS.tang, null, Holo.DEPTH_LAYERS[1]),
@@ -1714,24 +990,24 @@
         }
         g.globalAlpha = 1;
 
-        // ---- 图层 0（125m 极远景）：远方珊瑚礁剪影 + 远海草 + 125m 生物 ----
-        g.drawImage(farReef, 0, 0);
+        // ---- 图层 0（125m 极远景）：独立背景 PNG + 远海草 + 125m 生物 ----
+        Holo.drawImageLayer(g, BG_LAYERS[0], BG_ALPHAS[0]);
         drawKelpAt(g, 0, t);
         drawDepthLayer(g, 0, t);
 
-        // ---- 图层 1（64m 远中景）：远中礁石、海扇、桌形珊瑚 + 64m 海草 + 64m 生物 ----
-        g.drawImage(midFarReef, 0, 0);
+        // ---- 图层 1（64m 远中景）：独立背景 PNG + 64m 海草 + 64m 生物 ----
+        Holo.drawImageLayer(g, BG_LAYERS[1], BG_ALPHAS[1]);
         drawKelpAt(g, 1, t);
         drawDepthLayer(g, 1, t);
 
-        // ---- 图层 2（27m 中景）：主沙洲礁岩与繁茂珊瑚群 + 右侧粉海葵 + 27m 生物 ----
-        g.drawImage(ground, 0, 0);
+        // ---- 图层 2（27m 中景）：独立背景 PNG + 右侧粉海葵 + 27m 生物 ----
+        Holo.drawImageLayer(g, BG_LAYERS[2], BG_ALPHAS[2]);
         drawAnemone(g, ANEMONES[1], t, 'back');
         drawAnemone(g, ANEMONES[1], t, 'front');
         drawDepthLayer(g, 2, t);
 
-        // ---- 图层 3（8m 近中景）：8m 珊瑚群 + 橘色小海葵 + 中央大海葵后排触手 + 8m 海草 + 8m 生物 + 海葵前排触手 ----
-        g.drawImage(midNearReef, 0, 0);
+        // ---- 图层 3（8m 近中景）：独立背景 PNG + 橘色小海葵 + 中央大海葵 + 8m 海草 + 8m 生物 ----
+        Holo.drawImageLayer(g, BG_LAYERS[3], BG_ALPHAS[3]);
         drawAnemone(g, ANEMONES[2], t, 'back');
         drawAnemone(g, ANEMONES[2], t, 'front');
         drawAnemone(g, ANEMONES[0], t, 'back');
@@ -1739,10 +1015,10 @@
         drawDepthLayer(g, 3, t);
         drawAnemone(g, ANEMONES[0], t, 'front');
 
-        // ---- 图层 4（1m 贴近前景）：1m 生物与近景气泡 + 贴屏珊瑚枝与前景海草 ----
+        // ---- 图层 4（1m 贴近前景）：1m 生物与近景气泡 + 独立前景 PNG + 前景海草 ----
         drawDepthLayer(g, 4, t);
         for (i = 0; i < pops.length; i++) POP.draw(g, pops[i].x - 1, pops[i].y - 1);
-        g.drawImage(nearReef, 0, 0);
+        Holo.drawImageLayer(g, BG_LAYERS[4], BG_ALPHAS[4]);
         drawKelpAt(g, 4, t);
       }
 

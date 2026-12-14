@@ -1,0 +1,7 @@
+# bubble-l (3x3) — '.' 为透明像素，改完运行 node tools/assets/build.js 重新生成 PNG
+w = #fffaf0
+C = #bdf3ff
+
+.w.
+C.C
+.C.

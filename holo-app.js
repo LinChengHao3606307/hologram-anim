@@ -493,16 +493,27 @@
   };
 
   App.prototype._ensureScene = function (id) {
-    if (Holo.getScene(id)) return Promise.resolve(Holo.getScene(id));
     if (this._loading[id]) return this._loading[id];
     var self = this;
+    function finish(def) {
+      if (typeof def.preload === 'function') {
+        return Promise.resolve(def.preload()).then(function () { return def; });
+      }
+      return Promise.resolve(def);
+    }
+    var existing = Holo.getScene(id);
+    if (existing) {
+      var p0 = finish(existing);
+      this._loading[id] = p0;
+      return p0;
+    }
     var dir = this.manifest.dirOf(id);
     if (!dir) return Promise.reject(new Error('manifest.js 里没有登记这个目录名'));
     var rel = dir + '/scene.js';
     var p = loadScript(ROOT + encodeURI(dir) + '/scene.js').then(function () {
       var def = Holo.getScene(id);
       if (!def) throw new Error(rel + ' 加载了，但没有登记 id 为「' + id + '」的动画');
-      return def;
+      return finish(def);
     }, function () {
       throw new Error('找不到 ' + rel);
     });

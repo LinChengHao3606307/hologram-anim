@@ -1,0 +1,29 @@
+# hammerhead-shark (54x17) — '.' 为透明像素，改完运行 node tools/assets/build.js 重新生成 PNG
+a = #38495c
+b = #4c6278
+c = #637c96
+d = #7d98b3
+e = #9eb6cc
+f = #c4d6e6
+g = #263442
+w = #e8f2fa
+K = #101620
+W = #ffffff
+
+...........................bb.........................
+bb........................bcbc........................
+.bbc.....................bbccd........................
+..bbcd..................bbbccd.................bbWK...
+...bbcd................bbbccdd................bccdeW..
+....bbcd.....bc.......bbbbccdd...............bbccdeef.
+.....bbcd...bbcd....aabbbbcccddaaa..........abccdddeef
+......bbcd..bbccdaaabbbbbccccdddddddbaaaaaabbcccdddeef
+.......bbcdbbcccddbbbbcccccdddddeeeeeeeeeedddddeeeefff
+.......bcccdccccdddccccdddeeeeeeffffffffffffeefffffww.
+......bccc...bccdddddeeeffffffwwwwwwwwwwfffffggggcd...
+.....bccc.....bbcd..effffffffwwwwwwffeedddccbb.bccdd..
+....bccc......bb.....bccc..ddeeeeef..ddccbb.....ccdWK.
+...bcc.....................bbccdd....ccbb........ccde.
+..bb........................bbccdd....................
+.............................bbccd....................
+..............................bb......................

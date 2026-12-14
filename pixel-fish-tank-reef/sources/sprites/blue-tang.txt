@@ -1,0 +1,25 @@
+# blue-tang (24x12) — '.' 为透明像素，改完运行 node tools/assets/build.js 重新生成 PNG
+a = #1e3046
+b = #21406a
+c = #285293
+d = #2762c0
+e = #407dde
+f = #9b8419
+g = #5d91e1
+h = #81a7dd
+i = #9fbce3
+j = #fbd50b
+K = #0d121a
+
+........bcccbbbccdc.....
+.......bcbaabbbccdddb...
+j.....ccaaaabbcddddddc..
+jjj..bcaaaaddacdddddKcd.
+jjjj.baaaabdcabddddecee.
+.jjjjfaaaaaaaabbcdceeeee
+.jjjjjbaabbcdddbbbbdeegg
+.jjjjhgedddeeeedbbddegh.
+jjj..cegeeeeeeegeeeegh..
+jj....ceegggggggggghi...
+.......cdeggghhhhhii....
+........bcddehiccg......

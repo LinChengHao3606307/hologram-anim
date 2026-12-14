@@ -1,0 +1,14 @@
+# neon-tetra (12x5) — '.' 为透明像素，改完运行 node tools/assets/build.js 重新生成 PNG
+g = #4b6862
+C = #00e8ff
+r = #ff2034
+R = #ff1426
+s = #c0d4e0
+t = #8aa4b0
+k = #12161e
+
+....ggggg...
+t..CCCCCCkC.
+.tRRRRRRssC.
+t..rrrrrr...
+....rrr.....

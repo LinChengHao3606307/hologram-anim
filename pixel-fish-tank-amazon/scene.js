@@ -28,289 +28,59 @@
   var TAU = Math.PI * 2;
   var clamp = Holo.util.clamp;
 
-  /* ================================ 精灵 ================================ */
+  /* ================================ 独立 PNG 素材与五层景深背景 ================================ */
 
-  var P = {
-    k: '#140c06',   // 眼珠
-    w: '#fff9ed',   // 亮白（牙齿、腹面、侧线）
-    y: '#ffd55e',   // 金黄眼环
-    // 巨骨舌鱼：深青灰装甲鳞 + 后半身鲜红鳞缘
-    a: '#24362d',   // 深暗青绿
-    g: '#436954',   // 橄榄青鳞
-    G: '#72a384',   // 亮青绿鳞光
-    r: '#c9242b',   // 暗猩红
-    R: '#ff3b38',   // 亮红尾鳞
-    // 红腹食人鱼：金属银灰背 + 猩红橙腹
-    s: '#92acc2',   // 银灰
-    S: '#d8ebf7',   // 银白背光
-    o: '#ff7b24',   // 亮橙（红尾猫鱼尾、食人鱼喉）
-    // 红尾猫鱼：深褐背 + 乳白侧带 + 橙红尾
-    d: '#4f3b2e',   // 深褐背
-    b: '#7a5f4c',   // 暖褐高光
-    c: '#dfd3be',   // 乳白阴影
-    // 淡水珍珠魟：暖褐圆盘 + 橙黄黑圈珍珠斑
-    O: '#ffae2b',   // 珍珠斑亮橙黄
-    t: '#786240',   // 魟鱼细尾
-    // 亚马逊粉红河豚：标志性暖粉红
-    p: '#e87aa6',   // 柔粉红
-    P: '#ffb3d1',   // 亮粉高光
-    // 孔雀鲈（Tucunaré）：金黄底 + 深色竖带 + 尾柄黑缘金眼斑
-    j: '#c9962e',   // 金黄底
-    J: '#f0cf66',   // 亮金高光
-    K: '#241a10',   // 深色竖带 / 黑鳍 / 巨脂鲤黑鳍
-    y2: '#ffd55e',
-    // 巨脂鲤（Tambaqui）：暗橄榄圆身
-    M: '#405844',   // 橄榄深
-    m: '#5e7a5e',   // 橄榄中
-    // 宝莲灯鱼：青蓝背线 + 通体鲜红
-    C: '#5ce6ff',   // 宝莲灯蓝线
-    Q: '#ff2136',   // 宝莲灯鲜红
-    // 气泡
-    B: '#c8f5ff'
-  };
+  var assets = Holo.createAssetLoader('pixel-fish-tank-amazon');
 
-  function sp(rows) { return Holo.makeSprite(rows, P); }
+  // 五个景深距离的独立透明 PNG 背景层（125m / 64m / 27m / 8m / 1m）
+  var BG_LAYERS = assets.layers([
+    'backgrounds/layer-0-125m.png',
+    'backgrounds/layer-1-64m.png',
+    'backgrounds/layer-2-27m.png',
+    'backgrounds/layer-3-8m.png',
+    'backgrounds/layer-4-1m.png'
+  ]);
+  var BG_ALPHAS = [0.34, 0.52, 1.00, 0.86, 1.00];
 
-  /* ---------------------- 行拼装工具（保证每行等宽、头尾对齐） ---------------------- */
-
-  function rep(n, s) {
-    s = s || ' ';
-    var out = '';
-    for (var i = 0; i < n; i++) out += s;
-    return out;
-  }
-
-  /** left + 填充到 w - right.length + right，宽度恒为 w。 */
-  function rowOf(w, left, fill, right) {
-    var n = w - left.length - right.length;
-    if (n < 0) n = 0;
-    var mid = '';
-    while (mid.length < n) mid += fill;
-    mid = mid.slice(0, n);
-    return left + mid + right;
-  }
-
-  /* ---------------- 尾部微摆帧生成（保持主体轮廓与真实比例不变） ---------------- */
-
-  function wagTail(rows, tailCols, dy) {
-    var h = rows.length, w = rows[0].length, grid = [], x, y;
-    for (y = 0; y < h; y++) {
-      var arr = [];
-      for (x = 0; x < w; x++) arr.push('.');
-      grid.push(arr);
-    }
-    for (y = 0; y < h; y++) {
-      for (x = 0; x < w; x++) {
-        var ch = rows[y].charAt(x);
-        if (ch === '.' || ch === ' ') continue;
-        var off = x < tailCols ? Math.round(dy * (1 - x / tailCols)) : 0;
-        var ny = y + off;
-        if (ny >= 0 && ny < h) grid[ny][x] = ch;
-      }
-    }
-    return grid.map(function (r) { return r.join(''); });
-  }
-
-  function spOf(rows, pal) { return Holo.makeSprite(rows, pal); }
-
-  /* ============================ 巨骨舌鱼（60 × 13） ============================ */
-
-  var ARAPAIMA_PAL = { a: '#262e33', b: '#4a2326', c: '#32443e', d: '#4c6358', e: '#9e3529', f: '#687f70', g: '#7a9087', h: '#8c9c88', i: '#adc0b6', j: '#a8b49f', k: '#c0cab4', l: '#d4dcc8', K: '#100c08', Y: '#ffe066', W: '#fff9e6' };
-  var ARAPAIMA_ROWS = [
-    '.......baaaad.......jkkkkkklllkkjkkklllllll.................',
-    '.....eeaaaaaadfhjjjjjjjjhhhklljjjjhjlllkllllklkl............',
-    '....eebaaaaabdhhjjhhfhhfdfffffffhfffhkjhhjjjhjllkkkk........',
-    '....ebaaabaehhhhhhffdddaccccccdffffffhhffffffjllkjkjkkk.....',
-    '.bbbeaaabbbbbcddbbcacbaacccccccddddddfddaaaddhjjljkjKjjhfkk.',
-    'ebaaaabaaaaabbaaabacacccaaadacaccaaacaaaaaaabfhhjhkjllkkkjjj',
-    'eeababbaaaaaaaaaaaacaaaababaacccccadcddaaadfhhfggggiiiiiiiii',
-    'eeaaaaaebbaaabbbbbabaaaaacbaccccddddfgfcccdggiiiiiiiiiiiii..',
-    'bbeaaabbbebebebbbbbbabbaacccddddgggggiiggggiiiiiiiiii.......',
-    'eebaaaabbbbbbbbbbaaaaaccccadggiiiiiiiiiiidddgii.............',
-    '.bbaaaaaaaaaabbbbaacccdaaacgii..........cccccdf.............',
-    '......aaaaaaaaaaaaaac..accc.............cccccc..............',
-    '............aaaaaaa....aa.................dc................'
+  var BUBBLE = [
+    assets.sprite('sprites/bubble-s.png', 1, 1),
+    assets.sprite('sprites/bubble-m.png', 2, 2),
+    assets.sprite('sprites/bubble-l.png', 3, 3)
   ];
 
-  /* ============================ 红腹食人鱼（12 × 7） ============================ */
-
-  var PIRANHA_A = [
-    '....sss.....',
-    '.s.sSSSs....',
-    'ssgSSsSsyg..',
-    'gggsSRRRRkw.',
-    '.s.rrRRRRRw.',
-    '...oRRRRRo..',
-    '.....rr.....'
-  ];
-  var PIRANHA_B = [
-    '....sss.....',
-    '..ssSSSs....',
-    '.sgSSsSsyg..',
-    '.ggsSRRRRkw.',
-    '..srrRRRRRw.',
-    '...oRRRRRo..',
-    '.....rr.....'
-  ];
-
-  /* ========================= 红尾猫鱼（40 × 15，配动态长须） ========================= */
-
-  var REDTAIL_PAL = { a: '#3c3228', b: '#544638', c: '#a83c18', d: '#7a6450', e: '#ff480c', f: '#9d8a78', g: '#bfa996', h: '#d6cbc0', i: '#ece6dc', j: '#fbf8f2', K: '#120e0a', Y: '#f5d472' };
-  var REDTAIL_ROWS = [
-    '....................jih.................',
-    '....................hbbg................',
-    '....................faabf...............',
-    '...................haaabdabb............',
-    '..........fc....bbbbaaaabbaaaaa.........',
-    'eeeee.....baaaaaaaabbbbbbaaaaaaabb......',
-    '.eeeeecc.daaaaaabbbbbdfgfdbbaaaaaaabbb..',
-    '..eeecgdaaabbbdfghijjjjjhdbbddbbbaKbbbbb',
-    '...eecjjiijjjjjjjjjjhfdbaaabbhbbbbbddfgf',
-    '...eecijjihhijjihfdbabbbaaaabgigiiijiih.',
-    '..eeecdgggbdhiibabffffjjhgddhijijiiiiih.',
-    '..eeeee...fadhhbfiiiidijhdbfijiiii......',
-    '.eeee.....hbabgdgigbbgiiiiiiii..........',
-    '..........ifdg....faf...................',
-    '..................ig....................'
-  ];
-
-  /* ============================ 孔雀鲈 Tucunaré（30 × 14） ============================ */
-
-  var TUCUNARE_PAL = { a: '#1b180e', b: '#6d5b14', c: '#f04a12', d: '#a87c10', e: '#c2961e', f: '#e2b218', g: '#dcc47c', h: '#f2c836', i: '#f9da62', j: '#f6e49e', W: '#fffbe0' };
-  var TUCUNARE_ROWS = [
-    '..................eeeee...........',
-    '.........jihfeeddddddddbbb........',
-    '........iheadddabddabdddbbbb......',
-    '.jfdd...hedabbbadffabhhfeeddbb....',
-    'jheddjb.edaadebaehhaahffddedaabb..',
-    'gfddjajeedbaefbadffabhffdfeeedddb.',
-    'gedddjfffffaffdaffhadfddffffffefeb',
-    'geddddfhihhihhfahhieffcdffffhhigg.',
-    'jeccc...hccfhiiiiiiiiihffhiijjj...',
-    '........eccccfh.jjjjifcfiii.......',
-    '........gecc........ccc...........',
-    '...................jcc............'
-  ];
-
-  /* ========================= 巨脂鲤 Tambaqui（30 × 15） ========================= */
-
-  var TAMBAQUI_PAL = { a: '#383e38', b: '#4b5349', c: '#5f6755', d: '#747047', e: '#8c8656', f: '#a49c69', g: '#bbb27e', h: '#cdc69a', i: '#dfd9b8', j: '#f0ead0', K: '#101210' };
-  var TAMBAQUI_ROWS = [
-    '.............aaa..............',
-    '.............bbbbb............',
-    'aa..........bbbbbbeeedd.......',
-    '.aaa........dbdeffggggfeb.....',
-    '.abaa..dbdddeeeefffggggfeb....',
-    '.abaaabdddeeeeeeeefffffeddba..',
-    '..aaaefffffgffgggggggfeddKebb.',
-    '..aaaehiiiiihhhhhgghgfdeeffdfh',
-    '..aaabbbbbbbbbbbhhhhiihiiiiiii',
-    '.aaaab.bbbbbbbbbbbbhiihiiiiii.',
-    '.aaaa...aaaaaaaabbbiabhjjjjj..',
-    'aaaa....aaaaaaaaaaaaajjjjh....',
-    'aa.......aaaaaaaaaaajjjjh.....',
-    '.........aaa....aaaaf.........',
-    '.........aa.....a.............'
-  ];
-
-  /* ========================= 淡水珍珠魟（30 × 12） ========================= */
-
-  var RAY_PAL = { a: '#6e4522', b: '#82552d', c: '#946438', d: '#a37146', e: '#b07b52', f: '#b58362', g: '#bf8a62', h: '#c99772', i: '#d8b090', j: '#f0decb', K: '#261408', O: '#ffb020', W: '#fff6e0' };
-  var RAY_ROWS = [
-    '................ggggggghh.....',
-    '.............eeKddcdKccddeg...',
-    'ihhgedd....ecbKOKddKOKcdccdg..',
-    '.....igdccccbcbKbbbbKccKdbddg.',
-    '.......jihdaKbbaKbbbKbcdbKddeh',
-    '.........idKOKcKOKaKOKcaKOKdei',
-    '.........hcbKbbcKbccKbbccKKcei',
-    '.........idcacKcabKccbKabKOKhj',
-    '.........jfdcKOKdKOKaKOKccKhj.',
-    '..........iffdKddcKKccKcehij..',
-    '...........ihfffeeKOKhggii....',
-    '..............hhhhgKhhij......'
-  ];
-
-  /* ========================= 宝莲灯鱼（8 × 4） ========================= */
-
-  var CARDINAL_PAL = { s: '#88a8b8', C: '#28ecff', B: '#00b8ff', Q: '#ff2036', q: '#c81628', k: '#140c06', W: '#e8ffff' };
-  var CARDINAL_A = [
-    '..CCCC..',
-    'sCBBBWkC',
-    'sQQQQQQ.',
-    '..qQQq..'
-  ];
-  var CARDINAL_B = [
-    '..CCCC..',
-    '.sCBBWkC',
-    '.sQQQQQ.',
-    '..qQQq..'
-  ];
-
-  /* ========================= 稀客：粉红河豚 Boto（40 × 10） ========================= */
-
-  var BOTO_PAL = { a: '#cf6882', b: '#c27187', c: '#e67892', d: '#f28ca4', e: '#da92a4', f: '#fa9eb4', g: '#ffb6c6', h: '#ffd6e0', K: '#1e0b12', W: '#fff0f4' };
-  var BOTO_ROWS = [
-    '................cdffccccdddd..............',
-    '.............acccddddfgghhhggfc..cddc.....',
-    '..........aaccdddfffgghhhhhhhggfdffggf....',
-    '........ccddddfffgggghhhhhhhhhggffgghgd...',
-    '.....ccdddddfffgggggghhhhhhgggffdfggKWd...',
-    '..ccddddffffggggggggghhhhhgggffddfddffgggf',
-    'ccddaa..aaabbbbbdfffffffggggfffddbaaaaaaad',
-    '.caa.........bbeeeeeeeeeffffggfb..........',
-    '.......................bffffggf...........',
-    '........................cfffgg............',
-    '.........................dffg.............'
-  ];
-
-  /* ========================= 稀客：电鳗（48 × 6） ========================= */
-
-  var EEL_PAL = { a: '#26231c', b: '#3b352a', c: '#52493a', d: '#6c614c', e: '#867960', o: '#d9541e', O: '#ff7e2e', K: '#0e0c0a' };
-  var EEL_ROWS = [
-    '..............deeeeeeeddddddcccccccbbbbbb...........',
-    '....bbbbcccccccddddddddddcccccccbbbbbbccbbbbb.......',
-    '.bbbbccccccccccccccccccccccccccccccccccccccbbKcb....',
-    '..aabbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbooooOOOc...',
-    '.....aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaoooOO.....'
-  ];
-
-  var BUBBLE = [['w'], ['wB', 'BB'], ['.w.', 'B.B', '.B.']].map(sp);
-
-  // 活体动态精灵：逐像素驱动尾鳍摆波、背鳍/臀鳍起伏与胸鳍划水，
-  // 盲测导出时传 { straight: true } 即退回静态原图，保持 100% 辨识度。
-  var ARAPAIMA_LIVING = Holo.makeLivingSprite(ARAPAIMA_ROWS, ARAPAIMA_PAL, {
+  // 活体动态精灵：均直载独立 PNG 精灵图并逐列切片驱动尾鳍摆波、背/臀鳍起伏与胸鳍划水
+  var ARAPAIMA_LIVING = assets.livingSprite('sprites/arapaima.png', 60, 13, {
     tail: { cols: 26, amp: 1.9, waveLen: 2.6, power: 1.35, swayX: 0.7 },
     dorsal: { x0: 5, x1: 23, yMax: 2, amp: 1.0, freq: 1.7, step: 0.24, swayX: 0.9 },
     anal: { x0: 6, x1: 24, yMin: 10, amp: 1.0, freq: 1.7, step: 0.24, swayX: 0.9 },
     pectoral: { x0: 38, x1: 48, y0: 10, y1: 12, dx: 2.2, dy: 1.2, freq: 1.45, phaseOff: 0.6 }
   });
-  var PIRANHA_LIVING = Holo.makeLivingSprite(PIRANHA_A, P, {
+  var PIRANHA_LIVING = assets.livingSprite('sprites/piranha.png', 12, 7, {
     tail: { cols: 4, amp: 1.05, waveLen: 1.5, power: 1.15 },
     dorsal: { x0: 4, x1: 7, yMax: 1, amp: 0.85, freq: 1.65, step: 0.35, swayX: 0.7 },
     anal: { x0: 4, x1: 7, yMin: 6, amp: 0.85, freq: 1.65, step: 0.35, swayX: 0.7 },
     pecFin: { x: 8, y: 4, len: 2, color: '#ff8e52', shade: '#b33818', hi: '#ffe4c4', freq: 2.1, baseAngle: 2.45, sweep: 0.75 }
   });
-  var REDTAIL_LIVING = Holo.makeLivingSprite(REDTAIL_ROWS, REDTAIL_PAL, {
+  var REDTAIL_LIVING = assets.livingSprite('sprites/redtail-catfish.png', 40, 15, {
     tail: { cols: 13, amp: 2.0, waveLen: 2.5, power: 1.3, swayX: 0.8 },
     dorsal: { x0: 17, x1: 27, yMax: 3, amp: 1.1, freq: 1.45, step: 0.22, swayX: 1.3 },
     anal: { x0: 9, x1: 15, yMin: 12, amp: 1.0, freq: 1.55, step: 0.25, swayX: 0.9 },
     pectoral: { x0: 17, x1: 23, y0: 12, y1: 14, dx: 2.2, dy: 1.2, freq: 1.5, phaseOff: 0.8 },
     pecFin: { x: 27, y: 10, len: 4, color: '#bfa996', shade: '#7a6450', hi: '#fbf8f2', freq: 1.5, phaseOff: 0.8, baseAngle: 2.5, sweep: 0.7 }
   });
-  var TUCUNARE_LIVING = Holo.makeLivingSprite(TUCUNARE_ROWS, TUCUNARE_PAL, {
+  var TUCUNARE_LIVING = assets.livingSprite('sprites/tucunare.png', 34, 12, {
     tail: { cols: 10, amp: 1.9, waveLen: 2.4, power: 1.3, swayX: 0.8 },
     dorsal: { x0: 8, x1: 26, yMax: 2, amp: 1.05, freq: 1.6, step: 0.22, swayX: 1.0 },
     anal: { x0: 8, x1: 23, yMin: 9, amp: 1.0, freq: 1.55, step: 0.24, swayX: 0.9 },
     pecFin: { x: 23, y: 7, len: 4, color: '#e2b218', shade: '#a87c10', hi: '#fffbe0', freq: 1.75, baseAngle: 2.45, sweep: 0.72 }
   });
-  var TAMBAQUI_LIVING = Holo.makeLivingSprite(TAMBAQUI_ROWS, TAMBAQUI_PAL, {
+  var TAMBAQUI_LIVING = assets.livingSprite('sprites/tambaqui.png', 30, 15, {
     tail: { cols: 8, amp: 1.85, waveLen: 2.3, power: 1.25, swayX: 0.75 },
     dorsal: { x0: 12, x1: 22, yMax: 2, amp: 1.05, freq: 1.5, step: 0.24, swayX: 1.1 },
     anal: { x0: 8, x1: 22, yMin: 11, amp: 1.0, freq: 1.5, step: 0.24, swayX: 1.0 },
     pecFin: { x: 20, y: 9, len: 4, color: '#8c8656', shade: '#4b5349', hi: '#dfd9b8', freq: 1.6, baseAngle: 2.5, sweep: 0.7 }
   });
-  var RAY_LIVING = Holo.makeLivingSprite(RAY_ROWS, RAY_PAL, {
+  var RAY_LIVING = assets.livingSprite('sprites/freshwater-ray.png', 30, 12, {
     transform: function (x, y, phase, ampScale) {
       if (x <= 10) {
         var tf = (10 - x) / 10;
@@ -324,7 +94,7 @@
       return null;
     }
   });
-  var CARDINAL_LIVING = Holo.makeLivingSprite(CARDINAL_A, CARDINAL_PAL, {
+  var CARDINAL_LIVING = assets.livingSprite('sprites/cardinal-tetra.png', 8, 4, {
     tail: { cols: 3, amp: 0.95, waveLen: 1.4, power: 1.1 },
     dorsal: { x0: 2, x1: 5, yMax: 0, amp: 0.65, freq: 1.8, step: 0.4 },
     pecFin: { x: 5, y: 2, len: 1, color: '#e8ffff', shade: '#28ecff', freq: 2.2, baseAngle: 2.4, sweep: 0.8 }
@@ -332,22 +102,18 @@
   // 粉红河豚：原图静态轮廓的整个下半身与尾柄呈下弯姿态（尾叶比躯干中线低约 2.6px）。
   // 动态游泳时先沿整个后半身（x < 25，约占体长 60%）施加拉直中位偏置 unbend，
   // 再绕水平体轴做对称的上下海豚式波浪推进（上扬与下压幅值均衡），同时前躯配轻微反向点头。
-  var BOTO_LIVING = Holo.makeLivingSprite(BOTO_ROWS, BOTO_PAL, {
+  var BOTO_LIVING = assets.livingSprite('sprites/pink-dolphin.png', 42, 11, {
     pectoral: { x0: 21, x1: 32, y0: 7, y1: 10, dx: 2.4, dy: 1.4, freq: 1.25, phaseOff: 0.5 },
     transform: function (x, y, phase, ampScale) {
       var pivot = 25;
       if (x < pivot) {
         var f = (pivot - x) / pivot;
-        // 抵消原图后半身与尾叶的静态下垂，使中位姿态拉平至水平体轴
         var unbend = -2.65 * Math.pow(f, 1.55);
-        // 全下半身行波式上下拍水：中段到尾叶整体顺滑上拱与下压
         var wave = Math.sin(phase - f * 2.15) * 3.6 * ampScale * Math.pow(f, 1.25);
         var dy = unbend + wave;
-        // 弯曲极大值时沿体轴轻微前收，避免像素拉长
         var dx = Math.round(Math.min(1, Math.abs(wave) / 3.6) * 1.1 * f);
         return [dx, Math.round(dy)];
       }
-      // 前躯与长吻配合下半身推进做极轻微反向俯仰，泳姿更自然
       if (y <= 7) {
         var ff = (x - pivot) / 16;
         return [0, Math.round(-Math.sin(phase) * 0.75 * ampScale * ff)];
@@ -355,216 +121,13 @@
       return null;
     }
   });
+  var EEL_IMG = assets.image('sprites/electric-eel.png');
+  var EEL_W = 52, EEL_H = 5;
 
-  /* ======================== 亚马逊洪泛林河床地貌 ======================== */
+  /* ======================== 亚马逊河床基线 ======================== */
 
-  var SILT = { light: '#be894e', mid: '#8f5f31', dark: '#5c3a1d', deep: '#361f0e' };
-  var WOOD = { hi: '#b57b45', mid: '#7d4d27', lo: '#472812' };
-  var PEBBLE = { hi: '#a39382', mid: '#6e6155', lo: '#3d342d' };
-  var LEAF_PAL = ['#d68b38', '#b85d24', '#8f3d17', '#e6b255', '#a6632b'];
-
-  /** 河床沙面高度：中部略平缓、两端自然沉入黑水。 */
+  /** 河床沙面高度：供水草、伏底珍珠魟、鱼影与五层背景 PNG 精确贴合。 */
   function surf(x) { return 97 + 0.0014 * (x - CX) * (x - CX); }
-
-  function branch(g, x0, y0, x1, y1, r0, r1) {
-    var steps = Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0)) * 2;
-    for (var s = 0; s <= steps; s++) {
-      var t = s / steps;
-      var cx = x0 + (x1 - x0) * t, cy = y0 + (y1 - y0) * t;
-      var r = r0 + (r1 - r0) * t, ir = Math.ceil(r);
-      for (var dy = -ir; dy <= ir; dy++) {
-        for (var dx = -ir; dx <= ir; dx++) {
-          if (dx * dx + dy * dy > r * r) continue;
-          g.fillStyle = dy <= -r * 0.42 ? WOOD.hi : (dy >= r * 0.45 ? WOOD.lo : WOOD.mid);
-          g.fillRect(Math.round(cx + dx), Math.round(cy + dy), 1, 1);
-        }
-      }
-    }
-  }
-
-  /**
-   * 断裂的枯干顶端：在树干末端画出高低错落的劈裂木刺，
-   * 让人一眼看出它是被折断的，而不是被画框硬生生切掉。
-   */
-  function brokenTop(g, rng, cx, topY, halfW) {
-    for (var i = -halfW; i <= halfW; i++) {
-      if (rng() < 0.28) continue;
-      var h = rng.int(1, 5) + (Math.abs(i) < halfW - 1 ? 2 : 0);
-      var x = cx + i;
-      for (var j = 1; j <= h; j++) {
-        g.fillStyle = j >= h - 1 ? '#d8a05d' : (j === 1 ? WOOD.lo : WOOD.hi);
-        g.fillRect(x, topY - j, 1, 1);
-      }
-      if (rng() < 0.5 && i !== halfW) {
-        g.fillStyle = WOOD.lo;
-        g.fillRect(x + 1, topY - 1, 1, 1);
-      }
-    }
-    // 断口内侧一圈新鲜的浅色木质
-    g.fillStyle = '#e4b878';
-    for (var x2 = cx - halfW + 1; x2 <= cx + halfW - 1; x2++) {
-      if (rng() < 0.55) g.fillRect(x2, topY, 1, 1);
-    }
-  }
-
-  function pebble(g, cx, h, w) {
-    var base = Math.round(surf(cx)) + 1;
-    for (var j = 0; j < h; j++) {
-      var half = Math.round(w / 2 * (0.55 + 0.45 * Math.sqrt((j + 1) / h)));
-      for (var i = -half; i < half; i++) {
-        g.fillStyle = j === 0 ? PEBBLE.hi : (j >= h - 1 || i >= half - 1 ? PEBBLE.lo : PEBBLE.mid);
-        g.fillRect(cx + i, base - h + j, 1, 1);
-      }
-    }
-  }
-
-  /** 河底落叶（洪泛林 Igapó 最典型的河床铺垫）。 */
-  function drawLeafCluster(g, rng, cx, count) {
-    for (var k = 0; k < count; k++) {
-      var lx = Math.round(cx + rng.range(-10, 10));
-      var ly = Math.round(surf(lx)) - rng.int(0, 2);
-      var w = rng.int(3, 6);
-      var c1 = rng.pick(LEAF_PAL);
-      g.fillStyle = c1;
-      g.fillRect(lx, ly, w, 1);
-      if (w >= 4) {
-        g.fillStyle = '#e8ba62';
-        g.fillRect(lx + 1, ly - 1, w - 2, 1);
-      }
-    }
-  }
-
-  /** 静态地形：断裂的浸水巨树、交错的板根、倒木、河沙、鹅卵石与厚落叶层。 */
-  function buildGround(rng) {
-    var cv = Holo.el('canvas');
-    cv.width = W;
-    cv.height = H;
-    var g = cv.getContext('2d');
-    var x, y;
-
-    // 河沙与河泥
-    for (x = 0; x < W; x++) {
-      var top = Math.round(surf(x));
-      for (y = top; y < H; y++) {
-        var d = y - top, n = rng(), c;
-        if (d === 0) c = n < 0.55 ? SILT.light : SILT.mid;
-        else if (d < 3) c = n < 0.16 ? SILT.light : SILT.mid;
-        else c = n < 0.09 ? SILT.mid : (n > 0.88 ? SILT.deep : SILT.dark);
-        g.fillStyle = c;
-        g.fillRect(x, y, 1, 1);
-      }
-    }
-
-    // ---- 左侧：断口向上的雨林巨树枯干 + 盘错板根 ----
-    branch(g, 8, 12, 20, 104, 4.7, 5.5);      // 主干（顶端在画面内被折断）
-    branch(g, 20, 62, 54, 102, 3.0, 1.4);     // 向右伸展的大板根
-    branch(g, 22, 78, 76, 98, 2.4, 1.0);      // 贴地长根
-    branch(g, 16, 40, 46, 56, 2.2, 0.9);      // 中层横枝
-    branch(g, 34, 51, 56, 43, 1.5, 0.8);      // 细枝杈
-    branch(g, 15, 74, 3, 100, 2.4, 1.2);      // 向左扎入沙里的侧根
-    brokenTop(g, rng, 8, 12, 4);
-
-    // 主干竖向树皮纹理
-    g.fillStyle = WOOD.lo;
-    for (y = 14; y < 98; y += 3) {
-      var bx = Math.round(8 + (20 - 8) * ((y - 12) / 92));
-      g.fillRect(bx - 1, y, 1, 2);
-      if (y % 6 === 0) g.fillRect(bx + 2, y + 1, 1, 2);
-    }
-
-    // ---- 中部：第二根断裂枯木（近中间，稍细，断口在画面内） ----
-    branch(g, 103, 44, 108, 99, 1.6, 2.6);
-    branch(g, 105, 66, 113, 56, 0.9, 0.4);    // 一根短短的残枝
-    branch(g, 106, 84, 114, 92, 1.0, 0.6);    // 基部侧根
-    brokenTop(g, rng, 103, 44, 2);
-    g.fillStyle = WOOD.lo;
-    for (y = 48; y < 94; y += 4) {
-      g.fillRect(105 + ((y * 7) % 2), y, 1, 2);
-    }
-
-    // ---- 右侧：沉入河底的倒木与枯枝 ----
-    branch(g, 188, 76, 134, 99, 3.6, 1.4);
-    branch(g, 162, 87, 142, 68, 2.1, 0.9);
-    branch(g, 152, 78, 166, 66, 1.3, 0.7);
-    branch(g, 174, 82, 186, 56, 2.2, 1.0);
-
-    // 中部零星沉枝与鹅卵石
-    branch(g, 92, 99, 118, 92, 1.8, 0.9);
-    pebble(g, 56, 4, 9);
-    pebble(g, 84, 3, 8);
-    pebble(g, 134, 4, 10);
-    pebble(g, 166, 4, 9);
-
-    // 河床上丰富的落叶层
-    drawLeafCluster(g, rng, 38, 7);
-    drawLeafCluster(g, rng, 72, 9);
-    drawLeafCluster(g, rng, 120, 9);
-    drawLeafCluster(g, rng, 148, 8);
-    drawLeafCluster(g, rng, 172, 5);
-    return cv;
-  }
-
-  /* ======================== 五层远近景物（125m / 64m / 27m / 8m / 1m） ======================== */
-
-  /** 125m 极远景（z=0）：远处朦胧水下枯林剪影与淡沙脊。 */
-  function buildFarScenery() {
-    var cv = Holo.el('canvas');
-    cv.width = W; cv.height = H;
-    var g = cv.getContext('2d');
-    g.globalAlpha = 0.34;
-    // 远方淡河床地平线
-    for (var x = 16; x < W - 16; x++) {
-      var y0 = Math.round(88 + Math.sin(x * 0.045) * 1.6);
-      g.fillStyle = '#4a3019';
-      g.fillRect(x, y0, 1, 2);
-      g.fillStyle = '#2d1a0b';
-      g.fillRect(x, y0 + 2, 1, 3);
-    }
-    // 125m 远处细瘦枯木剪影
-    branch(g, 56, 90, 54, 24, 1.5, 0.8);
-    branch(g, 55, 52, 66, 42, 0.9, 0.4);
-    branch(g, 102, 89, 105, 32, 1.4, 0.7);
-    branch(g, 103, 62, 92, 50, 0.8, 0.4);
-    branch(g, 142, 90, 145, 22, 1.6, 0.8);
-    branch(g, 144, 48, 134, 38, 0.9, 0.4);
-    g.globalAlpha = 1;
-    return cv;
-  }
-
-  /** 64m 远中景（z=1）：中远景水下斜枝与暗色卵石。 */
-  function buildMidFarScenery() {
-    var cv = Holo.el('canvas');
-    cv.width = W; cv.height = H;
-    var g = cv.getContext('2d');
-    g.globalAlpha = 0.52;
-    branch(g, 22, 94, 48, 72, 2.2, 0.9);
-    branch(g, 170, 93, 144, 68, 2.1, 0.9);
-    branch(g, 82, 94, 86, 62, 1.6, 0.7);
-    branch(g, 84, 76, 96, 67, 1.0, 0.4);
-    // 中远景河石
-    var stones = [[64, 92, 4], [116, 92, 5], [134, 93, 3]];
-    for (var i = 0; i < stones.length; i++) {
-      var st = stones[i];
-      g.fillStyle = '#5c4e43';
-      g.fillRect(st[0] - st[2], st[1], st[2] * 2, 2);
-      g.fillStyle = '#3d332b';
-      g.fillRect(st[0] - st[2] + 1, st[1] + 2, st[2] * 2 - 2, 1);
-    }
-    g.globalAlpha = 1;
-    return cv;
-  }
-
-  /** 1m 近景（z=4）：左右底角贴近镜头的亮色枯枝梢，框出全息近景纵深。 */
-  function buildNearScenery() {
-    var cv = Holo.el('canvas');
-    cv.width = W; cv.height = H;
-    var g = cv.getContext('2d');
-    branch(g, 4, 106, 22, 86, 2.6, 1.1);
-    branch(g, 14, 95, 28, 92, 1.3, 0.6);
-    branch(g, 188, 106, 170, 84, 2.5, 1.0);
-    branch(g, 178, 94, 164, 90, 1.2, 0.6);
-    return cv;
-  }
 
   /* ============================== 水下皇冠草（分布于 125m~1m 五个图层） ============================== */
 
@@ -1329,27 +892,41 @@
     }
   }
 
-  /** 绘制电鳗：52×5 无背鳍平滑长身 + 橙红喉部 + 连续长臀鳍推进波纹 + 腮后小胸鳍轻摇，波动频率与游速成正比。 */
+  /** 绘制电鳗（52×5，直载 sprites/electric-eel.png）：平滑长身 + 连续长臀鳍推进波纹 + 腮后小胸鳍轻摇 + 放电电弧。 */
   function drawElectricEel(g, v, t) {
-    var h = EEL_ROWS.length, w = EEL_ROWS[0].length;
+    if (!EEL_IMG || !EEL_IMG.complete || !EEL_IMG.naturalWidth) return;
+    var h = EEL_H, w = EEL_W;
     var zapping = v.zapLife > 0;
     var amp = v.straight ? 0 : 1.75;
     var ep = v.phase || 0;
+    g.imageSmoothingEnabled = false;
+    if (v.straight) {
+      if (v.dir > 0) {
+        g.drawImage(EEL_IMG, Math.round(v.x), Math.round(v.baseY));
+      } else {
+        g.save();
+        g.translate(Math.round(v.x) + w / 2, Math.round(v.baseY) + h / 2);
+        g.scale(-1, 1);
+        g.drawImage(EEL_IMG, -w / 2, -h / 2);
+        g.restore();
+      }
+      return;
+    }
     for (var col = 0; col < w; col++) {
       var tailFrac = 1 - col / (w - 1);          // 尾端=1，头端=0
-      var wave = amp ? Math.round(Math.sin(ep - tailFrac * 5.6 + v.ph) * amp * Math.pow(tailFrac, 0.9)) : 0;
+      var wave = Math.round(Math.sin(ep - tailFrac * 5.6 + v.ph) * amp * Math.pow(tailFrac, 0.9));
       var sx = Math.round(v.x + (v.dir > 0 ? col : (w - 1 - col)));
-      for (var row = 0; row < h; row++) {
-        var ch = EEL_ROWS[row].charAt(col);
-        if (ch === '.') continue;
-        // 招牌连续腹臀鳍（row 4）沿游动反方向从头端向尾端传播推进波纹，频率与游速同步
-        var finWave = (amp && row === 4) ? Math.round(Math.sin(ep * 2.1 + col * 0.65 + v.ph) * 0.85) : 0;
-        var sy = Math.round(v.baseY + row + wave + finWave);
-        g.fillStyle = (zapping && row <= 1 && ((col + Math.floor(t * 30)) & 3) === 0) ? '#a8f8ff' : EEL_PAL[ch];
-        g.fillRect(sx, sy, 1, 1);
+      var sy0 = Math.round(v.baseY + wave);
+      // 躯干前 4 行整列切片一次贴图
+      g.drawImage(EEL_IMG, col, 0, 1, 4, sx, sy0, 1, 4);
+      // 招牌连续腹臀鳍（row 4）沿游动反方向从头端向尾端传播推进波纹
+      var finWave = Math.round(Math.sin(ep * 2.1 + col * 0.65 + v.ph) * 0.85);
+      g.drawImage(EEL_IMG, col, 4, 1, 1, sx, sy0 + 4 + finWave, 1, 1);
+      if (zapping && col >= 5 && col <= 45 && ((col + Math.floor(t * 30)) & 3) === 0) {
+        g.fillStyle = '#a8f8ff';
+        g.fillRect(sx, sy0 + 1, 1, 1);
       }
       if (zapping && ((col * 7 + Math.floor(t * 28)) % 11) === 0) {
-        var sy0 = Math.round(v.baseY + wave);
         g.fillStyle = '#e8ffff';
         g.fillRect(sx, sy0 - 1 - (col & 1), 1, 1);
         g.fillStyle = '#5ee8ff';
@@ -1357,17 +934,15 @@
       }
     }
     // 腮后小圆胸鳍轻摇
-    if (!v.straight) {
-      var pc = w - 11;
-      var pTailFrac = 1 - pc / (w - 1);
-      var pWave = Math.round(Math.sin(ep - pTailFrac * 5.6 + v.ph) * amp * Math.pow(pTailFrac, 0.9));
-      var px = Math.round(v.x + (v.dir > 0 ? pc : (w - 1 - pc)));
-      var py = Math.round(v.baseY + 3 + pWave);
-      var fDy = Math.round(Math.sin(ep * 1.7 + v.ph) * 0.9);
-      g.fillStyle = '#867960';
-      g.fillRect(px - v.dir, py + fDy, 1, 1);
-      g.fillRect(px - v.dir * 2, py + fDy, 1, 1);
-    }
+    var pc = w - 11;
+    var pTailFrac = 1 - pc / (w - 1);
+    var pWave = Math.round(Math.sin(ep - pTailFrac * 5.6 + v.ph) * amp * Math.pow(pTailFrac, 0.9));
+    var px = Math.round(v.x + (v.dir > 0 ? pc : (w - 1 - pc)));
+    var py = Math.round(v.baseY + 3 + pWave);
+    var fDy = Math.round(Math.sin(ep * 1.7 + v.ph) * 0.9);
+    g.fillStyle = '#867960';
+    g.fillRect(px - v.dir, py + fDy, 1, 1);
+    g.fillRect(px - v.dir * 2, py + fDy, 1, 1);
   }
 
   function drawVisitor(g, vc, t) {
@@ -1405,13 +980,10 @@
     height: H,
     fps: 30,
     seed: 29,
+    preload: function () { return assets.ready(); },
 
     create: function (env) {
       var rng = env.rng;
-      var farScenery = buildFarScenery();
-      var midFarScenery = buildMidFarScenery();
-      var ground = buildGround(rng);
-      var nearScenery = buildNearScenery();
       var arapaima = makeArapaima(rng, Holo.DEPTH_LAYERS[2]);
       // 各物种独立初始推进准线 waveK（rad/px）：大鱼摆频/游速比更低，小鱼更高
       var KIND_REDTAIL = { sprite: REDTAIL_LIVING, speed: 5.4, w: 40, yMin: 70, yMax: 86, turn: 0.5, waveK: 0.54, barbels: true };
@@ -1522,18 +1094,18 @@
         }
         g.globalAlpha = 1;
 
-        // ---- 图层 0（125m 极远景）：远方枯林剪影 + 远水草 + 125m 生物 ----
-        g.drawImage(farScenery, 0, 0);
+        // ---- 图层 0（125m 极远景）：独立背景 PNG + 远水草 + 125m 生物 ----
+        Holo.drawImageLayer(g, BG_LAYERS[0], BG_ALPHAS[0]);
         drawSwordsAt(g, 0, t);
         drawDepthLayer(g, 0, t);
 
-        // ---- 图层 1（64m 远中景）：远中斜枝卵石 + 64m 水草 + 64m 生物 ----
-        g.drawImage(midFarScenery, 0, 0);
+        // ---- 图层 1（64m 远中景）：独立背景 PNG + 64m 水草 + 64m 生物 ----
+        Holo.drawImageLayer(g, BG_LAYERS[1], BG_ALPHAS[1]);
         drawSwordsAt(g, 1, t);
         drawDepthLayer(g, 1, t);
 
-        // ---- 图层 2（27m 中景）：主河床沉木板根 + 阴影 + 27m 水草 + 27m 生物 ----
-        g.drawImage(ground, 0, 0);
+        // ---- 图层 2（27m 中景）：独立背景 PNG + 阴影 + 27m 水草 + 27m 生物 ----
+        Holo.drawImageLayer(g, BG_LAYERS[2], BG_ALPHAS[2]);
         drawFlotsamShadow(g, t);
         if (arapaima.depth.z >= 2) {
           var af = Holo.edgeFade(arapaima.x, 60 * arapaima.depth.scale, W, 24);
@@ -1570,19 +1142,20 @@
         drawSwordsAt(g, 2, t);
         drawDepthLayer(g, 2, t);
 
-        // ---- 图层 3（8m 近中景）：漂动浮萍叶垫与垂根帘 + 8m 水草 + 8m 生物 ----
+        // ---- 图层 3（8m 近中景）：独立背景 PNG + 漂动浮萍叶垫与垂根帘 + 8m 水草 + 8m 生物 ----
+        Holo.drawImageLayer(g, BG_LAYERS[3], BG_ALPHAS[3]);
         drawFlotsam(g, t);
         for (i = 0; i < DUCKWEED.length; i++) drawDuckweed(g, DUCKWEED[i]);
         drawSwordsAt(g, 3, t);
         drawDepthLayer(g, 3, t);
 
-        // ---- 图层 4（1m 贴近前景）：1m 生物 + 近景气泡 + 近景枯枝梢与大叶皇冠草 ----
+        // ---- 图层 4（1m 贴近前景）：1m 生物 + 近景气泡 + 独立前景 PNG + 大叶皇冠草 ----
         drawDepthLayer(g, 4, t);
         for (i = 0; i < bubbles.length; i++) {
           b = bubbles[i];
           BUBBLE[b.r - 1].draw(g, b.x + Math.sin(t * 4.5 + b.ph) * 1.1, b.y);
         }
-        g.drawImage(nearScenery, 0, 0);
+        Holo.drawImageLayer(g, BG_LAYERS[4], BG_ALPHAS[4]);
         drawSwordsAt(g, 4, t);
       }
 

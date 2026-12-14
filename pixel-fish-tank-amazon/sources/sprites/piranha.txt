@@ -1,0 +1,18 @@
+# piranha (12x7) — '.' 为透明像素，改完运行 node tools/assets/build.js 重新生成 PNG
+k = #140c06
+w = #fff9ed
+y = #ffd55e
+g = #436954
+r = #c9242b
+R = #ff3b38
+s = #92acc2
+S = #d8ebf7
+o = #ff7b24
+
+....sss.....
+.s.sSSSs....
+ssgSSsSsyg..
+gggsSRRRRkw.
+.s.rrRRRRRw.
+...oRRRRRo..
+.....rr.....

@@ -1,0 +1,20 @@
+# corydoras (15x7) — '.' 为透明像素，改完运行 node tools/assets/build.js 重新生成 PNG
+a = #3b3328
+b = #5e5242
+c = #8d8073
+d = #9f8f7f
+e = #aa9f8e
+f = #bba995
+g = #b6afa3
+h = #c9c0ac
+i = #cec9bd
+j = #e4e5e0
+K = #141210
+
+.......ig......
+.......igb.....
+ebb.hbabaaaaa..
+.geccccbbabbKa.
+.dedgfeeedddcdb
+eb..jifihfdg..d
+.......ji......

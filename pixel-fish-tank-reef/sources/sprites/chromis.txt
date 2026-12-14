@@ -1,0 +1,14 @@
+# chromis (11x6) — '.' 为透明像素，改完运行 node tools/assets/build.js 重新生成 PNG
+d = #35a8a0
+c = #66dfd4
+m = #9cf4ec
+s = #d8f8f6
+w = #f0ffff
+k = #16242a
+
+....ddd....
+m..dmmmd...
+.cmmmmmmkm.
+.cmmssssmwm
+m..cssss...
+....cc.....

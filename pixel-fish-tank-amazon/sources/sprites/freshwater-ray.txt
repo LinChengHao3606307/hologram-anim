@@ -1,0 +1,26 @@
+# freshwater-ray (30x12) — '.' 为透明像素，改完运行 node tools/assets/build.js 重新生成 PNG
+a = #6e4522
+b = #82552d
+c = #946438
+d = #a37146
+e = #b07b52
+f = #b58362
+g = #bf8a62
+h = #c99772
+i = #d8b090
+j = #f0decb
+K = #261408
+O = #ffb020
+
+................ggggggghh.....
+.............eeKddcdKccddeg...
+ihhgedd....ecbKOKddKOKcdccdg..
+.....igdccccbcbKbbbbKccKdbddg.
+.......jihdaKbbaKbbbKbcdbKddeh
+.........idKOKcKOKaKOKcaKOKdei
+.........hcbKbbcKbccKbbccKKcei
+.........idcacKcabKccbKabKOKhj
+.........jfdcKOKdKOKaKOKccKhj.
+..........iffdKddcKKccKcehij..
+...........ihfffeeKOKhggii....
+..............hhhhgKhhij......

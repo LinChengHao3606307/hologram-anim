@@ -31,6 +31,10 @@
     try { ROOT = new URL('.', url).href; } catch (e) { ROOT = url.replace(/[^/]*$/, ''); }
   })();
   Holo.root = ROOT;
+  /** 返回某场景目录的根 URL（无论从首页画廊、子目录页还是 tools/verify 打开都能正确定位素材）。 */
+  Holo.sceneBase = function (sceneId) {
+    return ROOT + encodeURI(sceneId) + '/';
+  };
 
   /* ================================================================== *
    * 通用工具
@@ -380,6 +384,315 @@
         if (pecPx.length) drawList(g, pecPx, true, phase, ampScale, putScaled);
         drawPecFinOverlay(phase, ampScale, putScaled);
         g.restore();
+      }
+    };
+  };
+
+  /* ================================================================== *
+   * 独立 PNG 素材直载：支持普通精灵、逐像素切片活体精灵与五层景深背景
+   * 全程仅使用 drawImage（不调用 getImageData），file:// 与 http:// 均可直跑
+   * ================================================================== */
+
+  /** 加载一张 PNG 图片，返回 Image 并附带 _promise（加载成功或失败均安全 resolve，不阻塞启动）。 */
+  Holo.loadImage = function (url) {
+    var img = new global.Image();
+    img._ready = false;
+    img._failed = false;
+    img._promise = new Promise(function (resolve) {
+      img.onload = function () { img._ready = true; resolve(img); };
+      img.onerror = function () { img._failed = true; resolve(img); };
+    });
+    img.src = url;
+    if (img.complete && img.naturalWidth > 0) img._ready = true;
+    return img;
+  };
+
+  /** 绘制单层 192×108 景深背景 PNG（支持按景深层透明度混合，未就绪时静默跳过）。 */
+  Holo.drawImageLayer = function (g, img, alpha) {
+    if (!img || !img.complete || !img.naturalWidth) return;
+    g.imageSmoothingEnabled = false;
+    if (alpha != null && alpha < 0.999) {
+      var prev = g.globalAlpha;
+      g.globalAlpha = prev * alpha;
+      g.drawImage(img, 0, 0);
+      g.globalAlpha = prev;
+    } else {
+      g.drawImage(img, 0, 0);
+    }
+  };
+
+  /**
+   * Holo.makeImageSprite(img, w, h) → sprite
+   *   与 Holo.makeSprite 接口完全兼容，但像素直接来自独立 PNG 文件。
+   */
+  Holo.makeImageSprite = function (img, w, h) {
+    var sprite = { w: w || 0, h: h || 0, img: img };
+    if (img && img._promise) {
+      img._promise.then(function () {
+        if (img.naturalWidth > 0) {
+          sprite.w = img.naturalWidth;
+          sprite.h = img.naturalHeight;
+        }
+      });
+    }
+    sprite.draw = function (g, x, y, o) {
+      if (!img || !img.complete || !img.naturalWidth) return;
+      var cw = sprite.w || img.naturalWidth;
+      var ch = sprite.h || img.naturalHeight;
+      o = o || {};
+      var fx = o.flipX ? -1 : 1, fy = o.flipY ? -1 : 1;
+      var sx = o.scaleX == null ? 1 : o.scaleX, sy = o.scaleY == null ? 1 : o.scaleY;
+      if (sx <= 0 || sy <= 0) return;
+      x = Math.round(x);
+      y = Math.round(y);
+      g.imageSmoothingEnabled = false;
+      if (fx === 1 && fy === 1 && sx === 1 && sy === 1) {
+        g.drawImage(img, x, y);
+        return;
+      }
+      g.save();
+      g.translate(x + cw / 2, y + ch / 2);
+      g.scale(fx * sx, fy * sy);
+      g.drawImage(img, -cw / 2, -ch / 2);
+      g.restore();
+    };
+    return sprite;
+  };
+
+  /**
+   * Holo.makeLivingImageSprite(img, w, h, rig) → livingSprite
+   *   从独立 PNG 精灵图直接驱动尾鳍摆波、背/臀鳍行波、胸鳍划水及自定义肢体变形。
+   *   通过列向行程合并（vertical run-length）+ drawImage 切片绘制，
+   *   像素结果与 Holo.makeLivingSprite 完全一致且 100% 兼容 file:// 协议。
+   */
+  Holo.makeLivingImageSprite = function (img, w, h, rig) {
+    rig = rig || {};
+    var base = Holo.makeImageSprite(img, w, h);
+    var pecBox = rig.pectoral || null;
+
+    var sprite = {
+      w: w || 0,
+      h: h || 0,
+      img: img,
+      base: base
+    };
+    if (img && img._promise) {
+      img._promise.then(function () {
+        if (img.naturalWidth > 0) {
+          sprite.w = img.naturalWidth;
+          sprite.h = img.naturalHeight;
+        }
+      });
+    }
+
+    function drawPecFinOverlay(phase, ampScale, put) {
+      var pf = rig.pecFin;
+      if (!pf) return;
+      var len = pf.len || 3;
+      var ang0 = pf.baseAngle == null ? 2.55 : pf.baseAngle;
+      var sweep = pf.sweep == null ? 0.65 : pf.sweep;
+      var p = phase * (pf.freq || 1.65) + (pf.phaseOff || 0.9);
+      var s = Math.sin(p) * ampScale;
+      var ang = ang0 + s * sweep;
+      var ca = Math.cos(ang), sa = Math.sin(ang);
+      var wide = Math.cos(p) > -0.05;
+      put(pf.x, pf.y, pf.shade || pf.color);
+      var steps = Math.max(2, len * 2);
+      for (var k = 1; k <= steps; k++) {
+        var r = (k / steps) * len;
+        var px = Math.round(pf.x + ca * r);
+        var py = Math.round(pf.y + sa * r);
+        var col = (k >= steps - 1 && pf.hi) ? pf.hi : pf.color;
+        put(px, py, col);
+        if (wide && r >= 1.1 && r <= len) {
+          put(px, py + 1, pf.shade || pf.color);
+        }
+      }
+    }
+
+    function drawBodyAndPec(cw, ch, phase, ampScale, blit) {
+      var tail = rig.tail;
+      var dorsal = rig.dorsal;
+      var anal = rig.anal;
+      var xform = rig.transform;
+      var x, y, dx, dy, gapDy, frac, df, af, pf, pAng;
+
+      // 1. 躯干 + 尾鳍 + 背/臀鳍（每列自动合并相同偏移的连续行，极少 drawImage 调用）
+      for (x = 0; x < cw; x++) {
+        var tailDx = 0, tailDy = 0;
+        if (tail && x < tail.cols) {
+          frac = (tail.cols - x) / tail.cols;
+          var tp = phase * (tail.freq || 1) - frac * (tail.waveLen || 2.2);
+          tailDy = Math.round(Math.sin(tp) * (tail.amp || 1.5) * ampScale * Math.pow(frac, tail.power || 1.35));
+          if (tail.swayX && frac > 0.4) {
+            tailDx = Math.round(Math.abs(Math.sin(phase * (tail.freq || 1))) * tail.swayX * ampScale * ((frac - 0.4) / 0.6));
+          }
+        }
+        var inDorsalX = !!(dorsal && x >= dorsal.x0 && x <= dorsal.x1);
+        var inAnalX = !!(anal && x >= anal.x0 && x <= anal.x1);
+        var inPecX = !!(pecBox && x >= pecBox.x0 && x <= pecBox.x1);
+
+        var runY = -1, runH = 0, runDx = 0, runDy = 0;
+        for (y = 0; y < ch; y++) {
+          if (inPecX && y >= pecBox.y0 && y <= pecBox.y1) {
+            if (runH > 0) { blit(x, runY, runH, x + runDx, runY + runDy); runH = 0; }
+            continue;
+          }
+          dx = tailDx;
+          dy = tailDy;
+          gapDy = 0;
+
+          if (inDorsalX && y <= dorsal.yMax) {
+            df = (dorsal.yMax - y) / Math.max(1, dorsal.yMax);
+            var dfreq = dorsal.freq || 1.45;
+            var dp = phase * dfreq - (dorsal.x1 - x) * (dorsal.step || 0.24);
+            var ddy = Math.round(Math.sin(dp) * (dorsal.amp || 1.0) * ampScale * (0.25 + 0.75 * df));
+            dy += ddy;
+            if (dorsal.swayX) {
+              dx -= Math.round((0.5 + 0.5 * Math.sin(phase * dfreq * 0.85 - 0.6)) * dorsal.swayX * ampScale * df);
+            }
+            if (ddy < 0) gapDy = 1;
+          }
+          if (inAnalX && y >= anal.yMin) {
+            af = (y - anal.yMin) / Math.max(1, ch - 1 - anal.yMin);
+            var afreq = anal.freq || 1.35;
+            var ap = phase * afreq - (anal.x1 - x) * (anal.step || 0.24) + 1.1;
+            var ady = Math.round(Math.sin(ap) * (anal.amp || 1.0) * ampScale * (0.25 + 0.75 * af));
+            dy += ady;
+            if (anal.swayX) {
+              dx -= Math.round((0.5 + 0.5 * Math.sin(phase * afreq * 0.85 + 0.8)) * anal.swayX * ampScale * af);
+            }
+            if (ady > 0) gapDy = -1;
+          }
+          if (xform) {
+            var off = xform(x, y, phase, ampScale);
+            if (off) { dx += off[0]; dy += off[1]; }
+          }
+
+          if (gapDy !== 0) {
+            if (runH > 0) { blit(x, runY, runH, x + runDx, runY + runDy); runH = 0; }
+            blit(x, y, 1, x + dx, y + dy + gapDy);
+            blit(x, y, 1, x + dx, y + dy);
+          } else if (runH > 0 && dx === runDx && dy === runDy) {
+            runH++;
+          } else {
+            if (runH > 0) blit(x, runY, runH, x + runDx, runY + runDy);
+            runY = y; runH = 1; runDx = dx; runDy = dy;
+          }
+        }
+        if (runH > 0) blit(x, runY, runH, x + runDx, runY + runDy);
+      }
+
+      // 2. 原生外露胸鳍区域后绘，自然压在躯干侧前方
+      if (pecBox) {
+        var px0 = Math.max(0, pecBox.x0), px1 = Math.min(cw - 1, pecBox.x1);
+        var py0 = Math.max(0, pecBox.y0), py1 = Math.min(ch - 1, pecBox.y1);
+        pAng = phase * (pecBox.freq || 1.25) + (pecBox.phaseOff || 0.7);
+        var cosP = Math.cos(pAng) * (pecBox.dx || 1.6) * ampScale;
+        var sinP = Math.sin(pAng) * (pecBox.dy || 1.0) * ampScale;
+        var spanY = Math.max(1, pecBox.y1 - pecBox.y0);
+        for (x = px0; x <= px1; x++) {
+          for (y = py0; y <= py1; y++) {
+            pf = (y - pecBox.y0) / spanY;
+            dx = Math.round(cosP * pf);
+            dy = Math.round(sinP * pf);
+            if (y === pecBox.y0 && (dx !== 0 || dy !== 0)) {
+              blit(x, y, 1, x, y);
+            }
+            if (xform) {
+              var poff = xform(x, y, phase, ampScale);
+              if (poff) { dx += poff[0]; dy += poff[1]; }
+            }
+            blit(x, y, 1, x + dx, y + dy);
+          }
+        }
+      }
+    }
+
+    sprite.draw = function (g, x0, y0, o) {
+      if (!img || !img.complete || !img.naturalWidth) return;
+      o = o || {};
+      if (o.straight) {
+        base.draw(g, x0, y0, o);
+        return;
+      }
+      var cw = sprite.w || img.naturalWidth;
+      var ch = sprite.h || img.naturalHeight;
+      var flipX = !!o.flipX;
+      var sx = o.scaleX == null ? 1 : o.scaleX;
+      var sy = o.scaleY == null ? 1 : o.scaleY;
+      if (sx <= 0 || sy <= 0) return;
+
+      var phase = o.phase || 0;
+      var ampScale = o.ampScale == null ? 1 : o.ampScale;
+      var bx = Math.round(x0), by = Math.round(y0);
+      var lastColor = null;
+      function setC(c) {
+        if (c !== lastColor) { g.fillStyle = c; lastColor = c; }
+      }
+      g.imageSmoothingEnabled = false;
+
+      if (sx >= 0.999 && sy >= 0.999) {
+        var blitFast = flipX
+          ? function (srcX, srcY, runH, dstX, dstY) {
+              g.drawImage(img, srcX, srcY, 1, runH, bx + (cw - 1 - dstX), by + dstY, 1, runH);
+            }
+          : function (srcX, srcY, runH, dstX, dstY) {
+              g.drawImage(img, srcX, srcY, 1, runH, bx + dstX, by + dstY, 1, runH);
+            };
+        var putFast = flipX
+          ? function (lx, ly, c) { setC(c); g.fillRect(bx + (cw - 1 - lx), by + ly, 1, 1); }
+          : function (lx, ly, c) { setC(c); g.fillRect(bx + lx, by + ly, 1, 1); };
+        drawBodyAndPec(cw, ch, phase, ampScale, blitFast);
+        drawPecFinOverlay(phase, ampScale, putFast);
+        return;
+      }
+
+      g.save();
+      g.translate(bx + cw / 2, by + ch / 2);
+      g.scale((flipX ? -1 : 1) * sx, sy);
+      g.imageSmoothingEnabled = false;
+      var blitScaled = function (srcX, srcY, runH, dstX, dstY) {
+        g.drawImage(img, srcX, srcY, 1, runH, dstX - cw / 2, dstY - ch / 2, 1, runH);
+      };
+      var putScaled = function (lx, ly, c) {
+        setC(c);
+        g.fillRect(lx - cw / 2, ly - ch / 2, 1, 1);
+      };
+      drawBodyAndPec(cw, ch, phase, ampScale, blitScaled);
+      drawPecFinOverlay(phase, ampScale, putScaled);
+      g.restore();
+    };
+    return sprite;
+  };
+
+  /**
+   * Holo.createAssetLoader(sceneId) → loader
+   *   统一管理一个场景下所有独立 PNG 精灵与五层景深背景的相对路径加载与预加载等待。
+   */
+  Holo.createAssetLoader = function (sceneId) {
+    var base = Holo.sceneBase(sceneId);
+    var imgs = [];
+    function image(relPath) {
+      var im = Holo.loadImage(base + relPath);
+      imgs.push(im);
+      return im;
+    }
+    return {
+      base: base,
+      images: imgs,
+      image: image,
+      sprite: function (relPath, w, h) {
+        return Holo.makeImageSprite(image(relPath), w, h);
+      },
+      livingSprite: function (relPath, w, h, rig) {
+        return Holo.makeLivingImageSprite(image(relPath), w, h, rig);
+      },
+      layers: function (relPaths) {
+        return relPaths.map(image);
+      },
+      ready: function () {
+        return Promise.all(imgs.map(function (im) { return im._promise; }));
       }
     };
   };

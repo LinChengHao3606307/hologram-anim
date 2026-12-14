@@ -176,6 +176,8 @@
   loadScript('../../' + SCENE + '/scene.js').then(function () {
     var def = Holo.getScene(SCENE);
     if (!def) throw new Error('场景未注册：' + SCENE);
+    return Promise.resolve(typeof def.preload === 'function' ? def.preload() : null).then(function () { return def; });
+  }).then(function (def) {
     var tmp = document.createElement('canvas');
     tmp.width = def.width; tmp.height = def.height;
     var inst = def.create({

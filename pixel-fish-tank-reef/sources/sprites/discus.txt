@@ -1,0 +1,36 @@
+# discus (21x19) — '.' 为透明像素，改完运行 node tools/assets/build.js 重新生成 PNG
+a = #a3472d
+b = #d34b14
+c = #ad6652
+d = #db6021
+e = #c8663d
+f = #28e4ff
+g = #bf8167
+h = #e07e32
+i = #df8748
+j = #e7a960
+k = #f4d1a2
+l = #f6e4cb
+T = #18b8d8
+K = #1e0808
+R = #ff2418
+
+........bbeeb........
+......bbaTTTffe......
+.....dbaaTfTTgTT.....
+....hdbfTfefgfgTT....
+...kjdfefefefeffTa...
+...ljdeeeeddeegffTa..
+lk..khbebbbbbdefffT..
+lkjhkhebbbbdddddgfRa.
+lkjhhddddeddhhhhgaKR.
+ljjjiiheeeehhhhieTahb
+lkjiihhiihihihiigggij
+lkihjhhhiiiiiieigggj.
+lkjkjdiihiiiiihhhjj..
+...kideiiiiiihdhhjh..
+...jiecfgfgfifdiji...
+....iTTTfgfgfgig.....
+.....eTTfffff.ee.....
+.....eTTfffTe.d......
+.......eTTe..........
