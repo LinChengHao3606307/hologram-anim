@@ -69,10 +69,10 @@
     anal: { x0: 21, x1: 29, yMin: 12, amp: 0.9, freq: 1.2, step: 0.25, swayX: 0.8 },
     pectoral: { x0: 39, x1: 48, y0: 13, y1: 16, dx: 2.3, dy: 1.3, freq: 1.15, phaseOff: 0.7 }
   });
-  var WHALE_LIVING = assets.livingSprite('sprites/sperm-whale.png', 64, 16, {
-    tail: { cols: 22, amp: 2.7, waveLen: 2.5, power: 1.35, swayX: 0.9 },
-    dorsal: { x0: 19, x1: 28, yMax: 3, amp: 0.7, freq: 1.1, step: 0.22 },
-    pectoral: { x0: 24, x1: 34, y0: 12, y1: 15, dx: 2.2, dy: 1.2, freq: 1.1, phaseOff: 0.6 }
+  var WHALE_LIVING = assets.livingSprite('sprites/sperm-whale.png', 64, 20, {
+    tail: { cols: 22, amp: 2.8, waveLen: 2.5, power: 1.35, swayX: 0.7 },
+    dorsal: { x0: 21, x1: 28, yMax: 4, amp: 0.5, freq: 1.0, step: 0.25 },
+    pectoral: { x0: 34, x1: 43, y0: 15, y1: 19, dx: 2.0, dy: 1.1, freq: 1.05, phaseOff: 0.6 }
   });
   var SUB_SPRITE = assets.sprite('sprites/submarine.png', 32, 14);
   var SQUID_IMG = assets.image('sprites/giant-squid.png');
@@ -704,7 +704,7 @@
       return;
     }
     var fade = Holo.edgeFade(w.x, 64 * d.scale, W, 26);
-    Holo.drawScaledLayer(g, w.x, y, 64, 16, 6, d.scale, d.alpha * fade, function (ctx, ox, oy) {
+    Holo.drawScaledLayer(g, w.x, y, 64, 20, 7, d.scale, d.alpha * fade, function (ctx, ox, oy) {
       WHALE_LIVING.draw(ctx, ox, oy, {
         flipX: w.dir < 0,
         phase: w.phase
