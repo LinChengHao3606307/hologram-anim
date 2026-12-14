@@ -168,46 +168,51 @@
 
   /* ==================== 浮萍 / 水葫芦藤垫（随水流漂移） ==================== */
 
-  // 两个漂浮植物群，轻微顺流漂移、随波起伏；每片叶垫都垂下细根。
+  // 两个漂浮植物群，稳稳贴在水面带（y=2~4）内随波轻漂，叶垫连贯、不越出顶边或左右画框，每缕根须都直接挂在叶垫下方。
+  var FLOTSAM_Y = 3;
   var FLOTSAM = [
     {
-      cx: 27, ph: 0.4, drift: 5,
+      cx: 32, ph: 0.4, drift: 4.5,
       pads: [
-        { dx: -10, dy: 1, n: 2, ph: 0.2 },
-        { dx: -2, dy: 0, n: 3, ph: 1.3 },
-        { dx: 7, dy: 1, n: 2, ph: 2.1 },
-        { dx: 14, dy: 0, n: 2, ph: 3.5 }
+        { dx: -11, dy: 1, n: 3, ph: 0.2 },
+        { dx: -7,  dy: 0, n: 3, ph: 0.8 },
+        { dx: -2,  dy: 0, n: 4, ph: 1.3 },
+        { dx: 3,   dy: 1, n: 3, ph: 1.9 },
+        { dx: 7,   dy: 0, n: 3, ph: 2.5 },
+        { dx: 11,  dy: 1, n: 3, ph: 3.3 }
       ],
       roots: [
-        { dx: -9, len: 15, ph: 0.3 }, { dx: -5, len: 9, ph: 1.1 },
-        { dx: 0, len: 17, ph: 2.0 }, { dx: 3, len: 12, ph: 2.8 },
-        { dx: 8, len: 14, ph: 3.4 }, { dx: 12, len: 8, ph: 4.2 }
+        { dx: -10, len: 14, ph: 0.3 }, { dx: -6, len: 10, ph: 1.1 },
+        { dx: -1,  len: 17, ph: 2.0 }, { dx: 4,  len: 12, ph: 2.8 },
+        { dx: 8,   len: 14, ph: 3.4 }, { dx: 12, len: 9,  ph: 4.2 }
       ]
     },
     {
-      cx: 165, ph: 1.7, drift: 7,
+      cx: 158, ph: 1.7, drift: 4.5,
       pads: [
-        { dx: -12, dy: 0, n: 2, ph: 0.6 },
-        { dx: -4, dy: 1, n: 3, ph: 1.5 },
-        { dx: 5, dy: 0, n: 2, ph: 2.6 },
-        { dx: 12, dy: 1, n: 3, ph: 3.8 }
+        { dx: -12, dy: 1, n: 3, ph: 0.6 },
+        { dx: -8,  dy: 0, n: 3, ph: 1.1 },
+        { dx: -4,  dy: 0, n: 4, ph: 1.5 },
+        { dx: 1,   dy: 1, n: 3, ph: 2.2 },
+        { dx: 5,   dy: 0, n: 3, ph: 2.9 },
+        { dx: 9,   dy: 1, n: 4, ph: 3.8 }
       ],
       roots: [
-        { dx: -10, len: 11, ph: 0.9 }, { dx: -6, len: 18, ph: 1.6 },
-        { dx: 0, len: 13, ph: 2.3 }, { dx: 4, len: 16, ph: 3.1 },
-        { dx: 9, len: 9, ph: 3.9 }, { dx: 13, len: 12, ph: 4.6 }
+        { dx: -11, len: 11, ph: 0.9 }, { dx: -7, len: 17, ph: 1.6 },
+        { dx: -2,  len: 14, ph: 2.3 }, { dx: 2,  len: 16, ph: 3.1 },
+        { dx: 6,   len: 10, ph: 3.9 }, { dx: 11, len: 13, ph: 4.6 }
       ]
     }
   ];
 
-  /** 缓慢漂移的浮萍叶垫：叶面的波浪高光 + 边缘缺刻。 */
+  /** 缓慢漂移的浮萍叶垫：叶面的波浪高光 + 边缘缺刻，严格绘制在画框水面带内。 */
   function drawPad(g, x, y, n) {
     x = Math.round(x);
-    y = Math.round(y);
+    y = Math.max(2, Math.round(y));
     g.fillStyle = '#2e8b46';
     g.fillRect(x, y, n, 1);
     g.fillStyle = '#8be87e';
-    g.fillRect(x + (n > 2 ? 1 : 0), y, n > 2 ? n - 1 : 1, 1);
+    g.fillRect(x + (n > 2 ? 1 : 0), y, n > 2 ? n - 2 : 1, 1);
     if (n > 2) {
       g.fillStyle = '#1d5c30';
       g.fillRect(x + n - 1, y + 1, 1, 1);
@@ -222,7 +227,7 @@
   function flotsamDrift(f, t) {
     return {
       dx: Math.sin(t * 0.16 + f.ph) * f.drift,              // 整簇顺流缓漂
-      dy: Math.sin(t * 0.5 + f.ph * 2) * 0.7                // 随波起伏
+      dy: Math.sin(t * 0.5 + f.ph * 2) * 0.55               // 柔和随波起伏（永不越出顶边）
     };
   }
 
@@ -233,41 +238,48 @@
       var dx = o.dx, dy = o.dy;
       var p, k;
 
-      // 根须先画（在叶垫下面）
+      // 根须先画（严格从叶垫下方垂落）
       for (k = 0; k < f.roots.length; k++) {
         var rt = f.roots[k];
         var rx = f.cx + rt.dx + dx;
-        for (var j = 2; j < rt.len; j++) {
+        for (var j = 1; j < rt.len; j++) {
           var q = j / rt.len;
-          var sw = Math.sin(t * 1.25 + rt.ph + j * 0.18) * q * 2.6 + q * 1.2;
+          var sw = Math.sin(t * 1.25 + rt.ph + j * 0.18) * q * 2.4 + q * 1.1;
           g.fillStyle = q < 0.35 ? '#8f7245' : (q < 0.75 ? '#6e5633' : '#4a3820');
-          g.fillRect(Math.round(rx + sw), Math.round(j + dy), 1, 1);
+          g.fillRect(Math.round(rx + sw), Math.round(FLOTSAM_Y + 1 + j + dy), 1, 1);
         }
       }
       // 叶垫
       for (k = 0; k < f.pads.length; k++) {
         p = f.pads[k];
-        drawPad(g, f.cx + p.dx + dx, p.dy + dy, p.n);
+        drawPad(g, f.cx + p.dx + dx, FLOTSAM_Y + p.dy + dy, p.n);
       }
     }
   }
 
-  // 水面散落的零星浮叶，也在缓缓漂移
+  // 水面散落的零星浮叶，保持在同一水面带内轻漂，靠近左右边界柔和渐隐
   var DUCKWEED = [
-    { x: 60, y: 3, v: 1.4 }, { x: 120, y: 2, v: 0.9 }, { x: 82, y: 5, v: 1.1 }
+    { x: 64, y: 3, v: 1.3, ph: 0.4 },
+    { x: 118, y: 3, v: 0.9, ph: 1.9 },
+    { x: 88, y: 4, v: 1.1, ph: 3.1 }
   ];
 
   function updateDuckweed(d, dt) {
     d.x += d.v * dt;
-    if (d.x > W + 2) d.x = -2;
+    if (d.x > W - 4) d.x = 4;
   }
 
-  function drawDuckweed(g, d) {
-    var x = Math.round(d.x), y = Math.round(d.y);
+  function drawDuckweed(g, d, t) {
+    var x = Math.round(d.x);
+    var y = Math.max(2, Math.round(d.y + Math.sin((t || 0) * 0.7 + (d.ph || 0)) * 0.4));
+    var fade = Holo.edgeFade(x, 2, W, 14);
+    if (fade <= 0.02) return;
+    g.globalAlpha = fade;
     g.fillStyle = '#3f9e4e';
     g.fillRect(x, y, 2, 1);
     g.fillStyle = '#9af08a';
     g.fillRect(x, y, 1, 1);
+    g.globalAlpha = 1;
   }
 
   /* ==================== 河床光照阴影（浮萍与鱼挡光） ==================== */
@@ -1145,7 +1157,7 @@
         // ---- 图层 3（8m 近中景）：独立背景 PNG + 漂动浮萍叶垫与垂根帘 + 8m 水草 + 8m 生物 ----
         Holo.drawImageLayer(g, BG_LAYERS[3], BG_ALPHAS[3]);
         drawFlotsam(g, t);
-        for (i = 0; i < DUCKWEED.length; i++) drawDuckweed(g, DUCKWEED[i]);
+        for (i = 0; i < DUCKWEED.length; i++) drawDuckweed(g, DUCKWEED[i], t);
         drawSwordsAt(g, 3, t);
         drawDepthLayer(g, 3, t);
 
