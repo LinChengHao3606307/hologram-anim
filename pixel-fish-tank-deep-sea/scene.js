@@ -1046,8 +1046,132 @@
       var whale = makeSpermWhale(rng, Holo.DEPTH_LAYERS[2], 14);
       var sub = makeSubmarine(rng, Holo.DEPTH_LAYERS[3], 136);
       var visitor = makeVisitorCtrl(rng);
-      var snow = [], plumes = [];
+      var snow = [], plumes = [], smoke = [], embers = [];
       var plumeT = 0, i, p;
+
+      // 火山与热液黑烟囱喷口清单（与 backgrounds/layer-1-64m.png 和 layer-2-27m.png 精确对齐）
+      var VENTS = [
+        { z: 1, x: 48,  y: 84, scale: 0.72, alpha: 0.46, rate: 0.24, warm: false, timer: 0.05 },
+        { z: 2, x: 27,  y: 74, scale: 1.05, alpha: 0.88, rate: 0.12, warm: true,  timer: 0.02 },
+        { z: 2, x: 35,  y: 82, scale: 0.78, alpha: 0.78, rate: 0.18, warm: true,  timer: 0.08 },
+        { z: 2, x: 145, y: 75, scale: 1.15, alpha: 0.92, rate: 0.11, warm: true,  timer: 0.04 }
+      ];
+
+      function stepSmoke(dt) {
+        var vi, si, ei, v, s, e;
+        for (vi = 0; vi < VENTS.length; vi++) {
+          v = VENTS[vi];
+          v.timer -= dt;
+          while (v.timer <= 0) {
+            v.timer += v.rate * rng.range(0.72, 1.32);
+            smoke.push({
+              z: v.z,
+              x: v.x + rng.range(-1.1, 1.1),
+              y: v.y + rng.range(-0.6, 0.4),
+              vx: rng.range(0.8, 2.5) * v.scale,
+              vy: rng.range(7.8, 12.2) * v.scale,
+              age: 0,
+              life: rng.range(2.6, 4.4) * (0.85 + 0.25 * v.scale),
+              r0: rng.range(1.1, 1.5) * v.scale,
+              r1: rng.range(3.2, 4.7) * v.scale,
+              ph: rng() * TAU,
+              seed: rng.int(0, 31),
+              alpha: v.alpha,
+              warm: v.warm
+            });
+            if (v.warm && rng() < 0.34) {
+              embers.push({
+                z: v.z,
+                x: v.x + rng.range(-1.2, 1.2),
+                y: v.y,
+                vx: rng.range(-1.8, 2.8),
+                vy: rng.range(8.5, 14.5),
+                age: 0,
+                life: rng.range(0.55, 1.25),
+                ph: rng() * TAU
+              });
+            }
+          }
+        }
+        for (si = smoke.length - 1; si >= 0; si--) {
+          s = smoke[si];
+          s.age += dt;
+          if (s.age >= s.life) { smoke.splice(si, 1); continue; }
+          var u = s.age / s.life;
+          s.x += (s.vx * (0.65 + 0.75 * u) + Math.sin(s.age * 1.9 + s.ph) * 1.45) * dt;
+          s.y -= s.vy * (1 - 0.38 * u) * dt;
+        }
+        for (ei = embers.length - 1; ei >= 0; ei--) {
+          e = embers[ei];
+          e.age += dt;
+          if (e.age >= e.life) { embers.splice(ei, 1); continue; }
+          e.x += (e.vx + Math.sin(e.age * 6 + e.ph) * 2.2) * dt;
+          e.y -= e.vy * (1 - 0.45 * (e.age / e.life)) * dt;
+        }
+      }
+
+      // 预热 4.5 秒，使首帧起火山口与黑烟囱就已有自然飘散的连续烟柱
+      for (var wi = 0; wi < 45; wi++) stepSmoke(0.1);
+
+      function drawSmokeAt(g, z, t) {
+        var vi, si, ei, v, s, e, u, fade, r, ir, dx, dy, d2, cx, cy, col;
+        // 1. 火山/烟囱口的微弱熔岩脉动余晖
+        for (vi = 0; vi < VENTS.length; vi++) {
+          v = VENTS[vi];
+          if (v.z !== z || !v.warm) continue;
+          var glow = 0.55 + 0.45 * Math.sin(t * 4.2 + vi * 2.1);
+          g.globalAlpha = 0.28 * glow;
+          g.fillStyle = '#ff6a26';
+          g.fillRect(v.x - 2, v.y - 1, 5, 2);
+          g.globalAlpha = 0.55 * glow;
+          g.fillStyle = '#ffb357';
+          g.fillRect(v.x - 1, v.y, 3, 1);
+        }
+        // 2. 分层上升的像素化翻涌烟团（底缘受火口暖光映照，上升后转为深海冷灰蓝烟云并渐散）
+        for (si = 0; si < smoke.length; si++) {
+          s = smoke[si];
+          if (s.z !== z) continue;
+          u = s.age / s.life;
+          var riseIn = Math.min(1, u * 5.5);
+          fade = riseIn * Math.pow(1 - u, 1.28) * s.alpha;
+          if (fade < 0.04) continue;
+          r = s.r0 + (s.r1 - s.r0) * Math.pow(u, 0.72);
+          ir = Math.ceil(r);
+          cx = Math.round(s.x);
+          cy = Math.round(s.y);
+          var warmBand = s.warm && u < 0.20;
+          g.globalAlpha = fade * 0.78;
+          for (dy = -ir; dy <= ir; dy++) {
+            for (dx = -ir; dx <= ir; dx++) {
+              d2 = (dx * dx + dy * dy) / (r * r);
+              if (d2 > 1) continue;
+              // 边缘做细微像素缺刻，形成自然翻卷的像素烟团轮廓
+              if (d2 > 0.62 && (((dx * 5 + dy * 7 + s.seed) & 3) === 0)) continue;
+              if (warmBand && dy >= 0 && d2 < 0.65) {
+                col = u < 0.09 ? '#e86e34' : '#9c4c34';
+              } else if (dy < -r * 0.28 && dx <= 0) {
+                col = u < 0.55 ? '#6e89ab' : '#536c8a';
+              } else if (d2 < 0.36) {
+                col = u < 0.50 ? '#32445c' : '#2a3a4f';
+              } else {
+                col = u < 0.55 ? '#485f7d' : '#3a4e69';
+              }
+              g.fillStyle = col;
+              g.fillRect(cx + dx, cy + dy, 1, 1);
+            }
+          }
+        }
+        // 3. 火山口偶发升腾并迅速冷却的细小火星微粒
+        for (ei = 0; ei < embers.length; ei++) {
+          e = embers[ei];
+          if (e.z !== z) continue;
+          u = e.age / e.life;
+          g.globalAlpha = (1 - u) * 0.92;
+          g.fillStyle = u < 0.35 ? '#ffd46e' : (u < 0.70 ? '#ff7c32' : '#b84226');
+          g.fillRect(Math.round(e.x), Math.round(e.y), 1, 1);
+        }
+        g.globalAlpha = 1;
+      }
 
       // 海雪：缓缓下沉的微粒
       for (i = 0; i < 56; i++) {
@@ -1100,6 +1224,7 @@
           p.y -= p.vy * dt;
           if (p.age >= p.life) plumes.splice(i, 1);
         }
+        stepSmoke(dt);
       }
 
       function drawLanternSchool(g, t) {
@@ -1154,14 +1279,16 @@
         drawSeawhipsAt(g, 0, t);
         drawDepthLayer(g, 0, t);
 
-        // ---- 图层 1（64m 远中景）：独立背景 PNG + 64m 管虫与海鞭 + 64m 生物 ----
+        // ---- 图层 1（64m 远中景）：独立背景 PNG + 远中黑烟囱烟羽 + 64m 管虫与海鞭 + 64m 生物 ----
         Holo.drawImageLayer(g, BG_LAYERS[1], BG_ALPHAS[1]);
+        drawSmokeAt(g, 1, t);
         drawTubewormsAt(g, 1, t);
         drawSeawhipsAt(g, 1, t);
         drawDepthLayer(g, 1, t);
 
-        // ---- 图层 2（27m 中景）：独立背景 PNG + 动态宝箱旗带 + 27m 巨型管虫 + 27m 生物 ----
+        // ---- 图层 2（27m 中景）：独立背景 PNG + 火山与黑烟囱翻涌烟柱 + 动态宝箱旗带 + 27m 巨型管虫 + 27m 生物 ----
         Holo.drawImageLayer(g, BG_LAYERS[2], BG_ALPHAS[2]);
+        drawSmokeAt(g, 2, t);
         drawWreckAndChestDynamic(g, t);
         drawTubewormsAt(g, 2, t);
         drawDepthLayer(g, 2, t);
