@@ -468,6 +468,21 @@ function buildScene(sceneId, subFilter) {
     }
   }
 
+  // 非文本源素材生成器：<scene>/sources/builders.js（键名即子目标名，node tools/assets/build.js reef/manta-3d）
+  const buildersModPath = path.join(sceneDir, 'sources', 'builders.js');
+  if (fs.existsSync(buildersModPath)) {
+    delete require.cache[require.resolve(buildersModPath)];
+    const builders = require(buildersModPath);
+    for (const name of Object.keys(builders)) {
+      const match = wantAll || subFilter === 'builders' || subFilter === name;
+      if (!match) continue;
+      const info = builders[name]({ ROOT, sceneDir, encodePng, parseSpriteText });
+      const where = info && info.outPath ? path.relative(ROOT, info.outPath) : '';
+      console.log(`  [builder] ${sceneId}/sources/builders.js#${name}${where ? ' → ' + where : ''}`);
+      builtCount++;
+    }
+  }
+
   return builtCount;
 }
 

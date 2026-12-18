@@ -219,7 +219,30 @@
     }
   };
 
-  // 稀客：绿海龟 8 字形前桨划水 + 后舵鳍配合；蝠鲼大翼从翼根到翼尖行波振翅 + 鞭尾轻摇
+  // 帧表精灵：n 帧竖向堆叠的 PNG，按 phase 在 [0,TAU) 内均匀取帧整帧绘制（flipX 整帧镜像）
+  function makeFrameSheetSprite(img, fw, fh, n) {
+    return {
+      w: fw, h: fh,
+      draw: function (g, x, y, o) {
+        if (!img.complete || !img.naturalWidth) return;
+        o = o || {};
+        var f = Math.floor((((o.phase || 0) / TAU) % 1 + 1) % 1 * n) % n;
+        x = Math.round(x); y = Math.round(y);
+        g.imageSmoothingEnabled = false;
+        if (o.flipX) {
+          g.save();
+          g.translate(x + fw, y);
+          g.scale(-1, 1);
+          g.drawImage(img, 0, f * fh, fw, fh, 0, 0, fw, fh);
+          g.restore();
+        } else {
+          g.drawImage(img, 0, f * fh, fw, fh, x, y, fw, fh);
+        }
+      }
+    };
+  }
+
+  // 稀客：绿海龟 8 字形前桨划水 + 后舵鳍配合；蝠鲼侧视扁平（3D 帧表），近侧翼沿翼展传波振翅（翼根先动、翼尖如鞭梢最滞后；上扬露白腹面 / 下压露深蓝背面）+ 鞭尾轻摇
   var VISITOR_KINDS = [
     {
       name: 'turtle',
@@ -253,40 +276,19 @@
     },
     {
       name: 'manta',
-      sprite: assets.livingSprite('sprites/manta-ray.png', 44, 27, {
-        transform: function (x, y, phase, ampScale) {
-          if (x < 16 && y < 14) {
-            var lwf = (16 - x) / 16;
-            var lp = phase - lwf * 1.45;
-            return [
-              Math.round(Math.cos(lp) * 1.2 * ampScale * lwf),
-              Math.round(Math.sin(lp) * 4.6 * ampScale * Math.pow(lwf, 1.15))
-            ];
-          }
-          if (x > 28 && y < 13) {
-            var rwf = (x - 28) / 15;
-            var rp = phase - rwf * 1.45;
-            return [
-              Math.round(-Math.cos(rp) * 1.2 * ampScale * rwf),
-              Math.round(Math.sin(rp) * 4.6 * ampScale * Math.pow(rwf, 1.15))
-            ];
-          }
-          if (y >= 21) {
-            var tf = (y - 20) / 6;
-            var tp = phase * 1.25 - tf * 2.8;
-            return [
-              Math.round(Math.sin(tp) * 2.2 * ampScale * tf),
-              Math.round(Math.cos(tp) * 1.2 * ampScale * tf)
-            ];
-          }
-          return null;
-        }
-      }),
+      // 侧视扁平蝠鲼：sprites/manta-ray-3d.png（44 × 57·30）是离线 3D 软渲染烘焙的扑动周期帧表
+      // （sources/builders.js#manta-3d 生成）——躯干与双翼同属一张连续曲面，正交侧视下翼落在躯干
+      // 轮廓内的部分被躯干挡住、只从背线/腹线自然伸出，消除逐行 rig 里翼根硬贴躯干的拼接感；
+      // 展向传波扑动：翼根先动、翼尖如鞭梢滞后 ≈1/4 周期（过中线时根尖一上一下呈鞭形），
+      // 上扬露白腹面 / 下压露深蓝背面，鞭尾随帧一致摆动。这里只按相位整帧取帧播放。
+      sprite: makeFrameSheetSprite(assets.image('sprites/manta-ray-3d.png'), 44, 57, 30),
       speed: 8.4,
-      waveK: 0.22,
-      bobAmp: 2.6,
-      yMin: 6,
-      yMax: 30
+      waveK: 0.26,
+      bobAmp: 0.8,
+      heave: 1.5,
+      yMin: 5,
+      yMax: 24,
+      yLim: [2, 27]
     }
   ];
 
@@ -809,12 +811,19 @@
     }
   }
 
+  // 稀客纵向位置的通用夹取范围（精灵盒左上角 y）；蝠鲼的盒子上下各多出一段翼面，用 VISITOR_KINDS 里各自的 yLim
+  var VISITOR_Y_LIM = [4, 48];
+
   function drawVisitor(g, vc) {
     var v = vc.active;
     if (!v) return;
     var k = v.kind;
     var d = v.depth || Holo.DEPTH_LAYERS[2];
-    var y = clamp(v.baseY + Math.sin(v.phase * 0.48 + v.ph) * k.bobAmp * d.scale + v.age * v.slope * d.speed, 4, 48);
+    // 慢起伏之上，蝠鲼叠加与振翅同相的升沉：翼上扬到顶时身体最低、下压到顶时身体最高
+    var bob = Math.sin(v.phase * 0.48 + v.ph) * k.bobAmp * d.scale;
+    if (k.heave) bob += Math.sin(v.phase) * k.heave * d.scale;
+    var lim = k.yLim || VISITOR_Y_LIM;
+    var y = clamp(v.baseY + bob + v.age * v.slope * d.speed, lim[0], lim[1]);
     var fade = Holo.edgeFade(v.x, k.sprite.w * d.scale, W, 24);
     Holo.drawScaledLayer(g, v.x, y, k.sprite.w, k.sprite.h, 7, d.scale, d.alpha * fade, function (ctx, ox, oy) {
       k.sprite.draw(ctx, ox, oy, {
@@ -1036,7 +1045,12 @@
         hammerhead: { label: '锤头鲨', draw: function (g) { drawHammerhead(g, { x: 64, y: 40, dir: 1, phase: 0, bob: 0, wait: 0, straight: true }, 0); } },
         diver:      { label: '潜水员', draw: function (g) { drawDiver(g, { x: 74, y: 42, dir: 1, phase: 0, bob: 0, wait: 0, straight: true }); } },
         turtle:     { label: '绿海龟', draw: function (g) { VISITOR_KINDS[0].sprite.draw(g, 70, 40, { straight: true }); } },
-        manta:      { label: '蝠鲼', draw: function (g) { VISITOR_KINDS[1].sprite.draw(g, 70, 40, { straight: true }); } }
+        manta:      { label: '蝠鲼', draw: function (g) {
+          // 侧视扁平蝠鲼单帧只看得到一侧翼；波动沿翼展传播，取「上扬到位 · 鞭形过渡 · 下压到位」三姿态并排（头朝右）
+          VISITOR_KINDS[1].sprite.draw(g, 18, 36, { phase: Math.PI / 2 + 1.4 });
+          VISITOR_KINDS[1].sprite.draw(g, 72, 36, { phase: 0.7 });
+          VISITOR_KINDS[1].sprite.draw(g, 126, 36, { phase: Math.PI * 1.5 + 1.4 });
+        } }
       };
 
       return { update: update, draw: draw, specimens: specimens };
